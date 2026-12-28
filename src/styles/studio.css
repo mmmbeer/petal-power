@@ -1,3 +1,4 @@
+@font-face{font-family:'Berkshire Swash';src:url(../assets/fonts/BerkshireSwash-Regular.ttf) format('truetype');font-display:swap}
 @font-face{font-family:Fraunces;src:url(../assets/fonts/Fraunces_400Regular.ttf)}
 @font-face{font-family:Fraunces;font-style:italic;src:url(../assets/fonts/Fraunces_400Regular_Italic.ttf)}
 @font-face{font-family:Fraunces;font-weight:700;src:url(../assets/fonts/Fraunces_700Bold.ttf)}
@@ -36,8 +37,8 @@ header,.actions,.brand,.doc,.heading,.search,.foot,.history,.zoom,.foliage,.pock
 header,main{position:relative;display:grid;grid-template-columns:var(--left) minmax(0,1fr) var(--right)}
 header{height:var(--top);padding-top:5px}
 .identity{margin-left:var(--inset);width:max-content}
-.brand{font:700 clamp(25px,2.45vw,43px)/1 var(--serif);letter-spacing:-.055em;white-space:nowrap;gap:.16em}
-.brand i{font-weight:400}
+.brand{font-size:clamp(25px,2.45vw,43px);white-space:nowrap;gap:.16em}
+.wordmark{font:1.08em/1 'Berkshire Swash',var(--serif)}
 #openStudies{font-size:inherit;min-height:0;margin-right:.03em}
 #emblem{width:1.49em;height:auto}
 #openStudies:hover{transform:rotate(12deg) scale(1.1)}

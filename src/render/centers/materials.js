@@ -34,14 +34,6 @@ export function finishFold(c, o, rim, path, width, shade, glint, alpha, r) {
     edge(block, clamp(0.17 * width, 0.32, 4.8));
     if (width > 2)
       sweepMark(c, path(-0.56, 0.82, 0.12, 0.065), Math.min(width * 0.16, 3.3), paper, alpha, 4);
-  } else if (o.mode === 5) {
-    const n = clamp(Math.ceil(width / 5), 2, 8);
-    for (let j = 0; j < n; j++) {
-      const u = -1 + (2 * j) / n,
-        stop = 0.84 + 0.14 * r();
-      band(u, u + 2.18 / n, 0.045, stop, j === 0 ? glint : shade, 0.25 + 0.14 * r());
-      band(u, u + 2.14 / n, stop - 0.09, stop, shade, 0.28 * ((o.bleed ?? 100) / 100));
-    }
   } else if (o.mode === 6) {
     const weight = nibScale(o);
     edge(nib, clamp(width * 0.125, 0.82, 2.1) * weight);

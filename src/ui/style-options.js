@@ -4,12 +4,12 @@ import { modes, snapshot, studio } from '../editor/state.js';
 import { remember } from '../editor/history.js';
 import { drawAll } from '../editor/render.js';
 import { commitSlider } from '../editor/slider-session.js';
-import { controls } from '../media/options.js';
+import { controls, defaultValue, maxValue } from '../media/options.js';
 import { queueSamples } from './samples.js';
 import { $ } from './dom.js';
 
 let currentMode;
-const strength = (key) => studio.options[studio.mode]?.[key] ?? 100;
+const strength = (key) => studio.options[studio.mode]?.[key] ?? defaultValue(key);
 
 function apply(options) {
   if (studio.active) return syncOptions();
@@ -28,7 +28,7 @@ function makeSlider(key, name) {
   const output = document.createElement('output');
   input.type = 'range';
   input.min = 0;
-  input.max = 200;
+  input.max = maxValue(key);
   input.id = 'style-' + key;
   input.setAttribute('aria-label', name);
   output.htmlFor.add(input.id);
@@ -36,7 +36,7 @@ function makeSlider(key, name) {
   input.oninput = () => {
     output.value = input.value + '%';
     input.setAttribute('aria-valuetext', output.value);
-    input.style.setProperty('--value', input.value / 2 + '%');
+    input.style.setProperty('--value', 100 * input.value / input.max + '%');
   };
   onRangeCommit(input, () => {
     if (currentMode !== studio.mode || !input.isConnected) return;
@@ -58,7 +58,7 @@ export function syncOptions() {
     input.value = strength(key);
     input.oninput();
   }
-  $('#resetStyle').disabled = Object.keys(fields).every((key) => strength(key) === 100);
+  $('#resetStyle').disabled = Object.keys(fields).every((key) => strength(key) === defaultValue(key));
 }
 
 $('#resetStyle').onclick = () => {

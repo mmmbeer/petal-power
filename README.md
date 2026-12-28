@@ -1,14 +1,14 @@
-# Petal Power
+# PetalPower
 
-[Open Petal Studio](https://petals.fairway3games.com) · [Painting guide](docs/guide.md) · [Code map](docs/code-map.md)
+[Open PetalPower](https://petals.fairway3games.com) · [Painting guide](docs/guide.md) · [Code map](docs/code-map.md)
 
 Paint flowers one stroke at a time. Choose from 31 flower brushes, draw a petal from base to tip, then tap the guide ring to add the next petal. Each stroke stays editable. Switch the whole drawing between watercolor, colored pencil, vector, oil paint, woodblock ink, markers, pen, graphite, stained glass, and spray paint.
 
-[![Wildflower corner in Petal Studio with the Plumeria brush and watercolor controls](docs/images/studio.jpg)](docs/images/studio.jpg)
+[![Wildflower corner in PetalPower with the Plumeria brush and watercolor controls](docs/images/studio.jpg)](docs/images/studio.jpg)
 
 ## Try it
 
-1. Click the flower beside **Petal Studio** and open **Wildflower corner** to explore the drawing above.
+1. Click the flower beside **PetalPower** and open **Wildflower corner** to explore the drawing above.
 2. Press **6** to select a petal. Drag a white point to bend it or use the dotted handle in **Layers** to move it behind another petal.
 3. Press **I** to change illustration style. Press **X** to export a PNG with paper, a transparent PNG, or an SVG in vector style.
 4. Click the flower again and choose **Return to my drawing**.
@@ -37,4 +37,4 @@ Start with the [code map](docs/code-map.md). Edit [src](src/), then run `npm tes
 
 Issue and pull request creation is limited to collaborators. [Report security concerns privately](SECURITY.md).
 
-The studio includes [Caveat](src/assets/fonts/caveat-LICENSE.txt), [DM Sans](src/assets/fonts/dm-sans-LICENSE.txt), and [Fraunces](src/assets/fonts/fraunces-LICENSE.txt). Open **Brush styles** and choose **Brush references** for the research behind the procedural shapes and paint effects.
+The studio includes [Berkshire Swash](src/assets/fonts/berkshire-swash-LICENSE.txt), [Caveat](src/assets/fonts/caveat-LICENSE.txt), [DM Sans](src/assets/fonts/dm-sans-LICENSE.txt), and [Fraunces](src/assets/fonts/fraunces-LICENSE.txt). Open **Brush styles** and choose **Brush references** for the research behind the procedural shapes and paint effects.

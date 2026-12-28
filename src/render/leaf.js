@@ -266,7 +266,6 @@ function leafPaint(c, o, g, draft) {
     for (const margin of [left, right]) {
       if (pencil) dryEdge(c, margin, dark, L, grain);
       else if (water) washEdge(c, o, margin, dark, L, grain);
-      else if (o.mode === 5) shape(c, margin, dark, 0.47, Math.min(1.85, L * 0.0028));
     }
   }
 }

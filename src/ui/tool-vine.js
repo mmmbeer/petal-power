@@ -1,6 +1,6 @@
 import { fitNode, fitLeaves, twigRim } from './vine-layout.js';
 import { selectionLeaf, toolNodes, cacheLeaves } from './vine-art.js';
-import { clamp, interpolate, pi } from '../core/math.js';
+import { clamp, dist, interpolate, pi } from '../core/math.js';
 import { easePetal } from '../geometry/petal.js';
 import { petalGeometry } from '../geometry/shape.js';
 import { surface } from '../render/canvas.js';
@@ -110,6 +110,21 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     }
     return (delta * Math.min(1, 8 * u)) / scaleX;
   }
+  // Sample the visible margins after bending and growth. The main stalk
+  // uses drawing units while each twig uses CSS pixels.
+  function paintRibbon(inner, outer) {
+    const last = inner.length - 1;
+    if (!last) return;
+    function pt(t, side = 0) {
+      const u = t * last, i = Math.floor(u);
+      const across = (j) => interpolate(inner[j], outer[j], (1 + side) / 2);
+      return i === last ? across(last) : interpolate(across(i), across(i + 1), u - i);
+    }
+    const len = dist(pt(0), pt(1));
+    if (len < 0.01) return;
+    const stalk = inner.concat(outer.slice().reverse());
+    paintStem(ctx, stroke, { pt, len, stalk, parts: [] }, true);
+  }
   function stalk(progress) {
     const count = left.length - 1,
       inner = [],
@@ -125,33 +140,14 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
       inner.push(a);
       outer.push(b);
     }
-    const rim = (side) => inner.map((p, i) => interpolate(p, outer[i], (1 + side) / 2));
-    paintStem(
-      ctx,
-      stroke,
-      {
-        stalk: rim(-1).concat(rim(1).reverse()),
-        parts: [],
-        rim,
-      },
-      true,
-    );
+    paintRibbon(inner, outer);
   }
   function twig(n, f) {
     if (n.second || f <= 0) return;
     const [x, y] = vine.pt(n.u);
     const base = [(x + bend(n.u) - vine.origin[0]) * scaleX, (y - vine.origin[1]) * scaleY];
     const rim = twigRim(n, base, f);
-    paintStem(
-      ctx,
-      stroke,
-      {
-        stalk: rim(-1).concat(rim(1).reverse()),
-        parts: [],
-        rim,
-      },
-      true,
-    );
+    paintRibbon(rim(-1), rim(1));
   }
   function unfurl(n, dt) {
     const target = n.selected ? 1 : n.hover || n.focus ? 0.5 : 0;

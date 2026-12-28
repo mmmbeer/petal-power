@@ -38,6 +38,12 @@ export function coil(c, o, point, length) {
     Array.from({ length: start === end ? 1 : 101 }, (_, i) =>
       turn(start + (end - start) * i / 100, .022 * (1 + side)));
   const r = randomSource((o.variation ? o.seed : 632) ^ 0x524);
+  if (o.mode === 5) {
+    shape(c, rim, shadow, .94);
+    shape(c, spiral(0).concat(spiral(.016).reverse()), o.color, .8);
+    shape(c, spiral(.044), shadow, .62, width * (.28 + .002 * (o.bleed ?? 100)));
+    return;
+  }
   const paint = o.mode === 2 ? contour : shape;
   paint(c, rim, centerFill(c, o, shadow, rim[12], rim[88], width), o.mode === 0 ? .65 : 1);
   paint(c, spiral(0).concat(spiral(.016).reverse()), o.color, o.mode === 0 ? .73 : 1);

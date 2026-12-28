@@ -1,4 +1,4 @@
-# Petal Power code map
+# PetalPower code map
 
 [Overview](../README.md) · [Painting guide](guide.md) · [Tests](../tests/)
 
@@ -24,7 +24,7 @@ Start at [index.html](../src/index.html) for the controls and [main.js](../src/m
 | Fit the tool vine | [Layout](../src/ui/vine-layout.js), [animation](../src/ui/tool-vine.js) | Measure the button and attach the twig to its selection leaf |
 | Change watercolor | [Load](../src/wash/load.js), [settle](../src/wash/settle.js), [dry](../src/wash/dry.js), [paper effects](../src/media/watercolor.js) | Stroke drying precedes whole-image filtering |
 | Tune Red Rose | [Folds](../src/catalog/rose.js), [geometry](../src/geometry/rose.js), [paint](../src/render/rose.js) | Keep both margins attached to the same base and tip |
-| Tune pen, marker and graphite | [Stroke techniques](../src/render/techniques.js), [print](../src/media/print.js) | Keep tile noise in paper coordinates |
+| Tune pen, marker and graphite | [Stroke techniques](../src/render/techniques.js), [marker paths](../src/render/marker-paths.js), [marker ink](../src/render/marker.js), [print](../src/media/print.js) | Keep tile noise in paper coordinates |
 | Tune woodblock | [Carved shapes](../src/render/woodcut.js), [ink contact](../src/media/woodcut.js) | Carve in stroke coordinates and apply grain in paper coordinates |
 | Adjust glass and spray colour ramps | [Shared palette](../src/render/palette.js) | Preserve the selected hue through shaded folds and bright rims |
 | Tune stained glass | [Pane geometry](../src/render/glass.js), [glass lighting](../src/media/glass.js), [lead profile](../src/media/lead.js) | Changing lead width invalidates the stroke cache |
@@ -56,4 +56,4 @@ Run `npm test` before `npm run build`. [check.js](../scripts/check.js) checks ph
 - [Dry media](../src/render/dry-media.js) uses the blade surface to place crossing strokes. [Marks](../src/render/marks.js) models pressure, brush spread and individual tufts. [Oil](../src/media/oil.js) samples across local stroke directions for relief and along them for pigment.
 - [Shadow settings](../src/model/shadows.js) travel in `options.shadow`. Omitted settings use the default. Only `castShadow: false` opts a layer out. The [shadow map](../src/render/shadows.js) tracks prior coverage and occlusion during stroke replay. Apply it once after medium conversion. Include the blur and displacement in both damage and source intersection checks.
 - [SVG shadow masks](../src/export/shadows.js) refer to earlier layers by ID. Keep the shadow outside its own source group to avoid recursive references. [Shadow tests](../tests/shadows.test.js) cover ordering, storage and export.
-- Reference implementations include [p5.brush](https://github.com/acamposuribe/p5.brush), [libmypaint](https://github.com/mypaint/libmypaint) and Photocraft's artistic and oil filters. The design also draws on [Sousa and Buchanan's pencil model](https://doi.org/10.1111/1467-8659.00386) and [IMPaSTo](https://gamma-web.iacs.umd.edu/IMPASTO/). Petal Studio uses its own seeded paths and approximates relief without simulating fluid flow.
+- Reference implementations include [p5.brush](https://github.com/acamposuribe/p5.brush), [libmypaint](https://github.com/mypaint/libmypaint) and Photocraft's artistic and oil filters. The design also draws on [Sousa and Buchanan's pencil model](https://doi.org/10.1111/1467-8659.00386) and [IMPaSTo](https://gamma-web.iacs.umd.edu/IMPASTO/). PetalPower uses its own seeded paths and approximates relief without simulating fluid flow.

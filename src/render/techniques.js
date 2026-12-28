@@ -9,22 +9,7 @@ import { graffiti, underpaint } from './graffiti.js';
 import { aerosol } from './aerosol.js';
 import { throats } from '../catalog/species.js';
 import { coil } from './rose.js';
-
-// A broad chisel nib leaves darker overlaps and a short stop at the end.
-function marker(c, { pt, color, len, w }, r, bleed = 100) {
-  const count = clamp(Math.round(len * w / 12), 5, 24);
-  const ink = mix(color, '#30132e', .42);
-  for (let i = 0; i < count; i++) {
-    const s = i * 2 / count - 1, bow = -.14 * s;
-    const stop = .87 + .13 * r();
-    const pass = (u, a, b) => linePoints(pt, a, b, s + u / count, 0, bow);
-    shape(c, pass(0, .02, stop).concat(pass(2.45, stop - .025, .01)),
-      i % 4 === 1 ? '#fff5da' : ink, .16 + .16 * r());
-    shape(c, pass(0, .08, stop).concat(pass(.23, stop, .08)), ink, .21);
-    // A slow chisel turn leaves a wetter heel where the nib lifts.
-    shape(c, pass(0, stop-.056, stop).concat(pass(2.4, stop-.025, stop-.071)), ink, (.12 + .09*r()) * bleed / 100);
-  }
-}
+import { marker } from './marker.js';
 
 function sketch(c, g, r, o, draft) {
   const graphite = o.mode === 7;
@@ -65,7 +50,7 @@ export function technique(c, o, g, draft) {
   const throat = o.tulip || g.rose ? mix(g.color,'#530d32',.58) : throats[g.mark] || g.color;
   switch (o.mode) {
     case 4: woodcut(c, o, g, r, draft, throat); break;
-    case 5: marker(c, g, r, o.bleed); break;
+    case 5: marker(c, o, g, r, throat); break;
     case 6:
     case 7: sketch(c, g, r, o, draft); break;
     case 8: glassPanes(c, o, g, r, throat); break;
@@ -78,4 +63,4 @@ export function technique(c, o, g, draft) {
   c.restore();
 }
 
-export const usesOwnFill = mode => mode === 4 || mode === 8 || mode === 9;
+export const usesOwnFill = mode => mode === 4 || mode === 5 || mode === 8 || mode === 9;
