@@ -1,3 +1,4 @@
+import { redRose } from '../catalog/rose.js';
 import { bloomPlans, centerRatio } from '../catalog/plans.js';
 import { centerSpec, profiles } from '../catalog/species.js';
 import { clamp, dist, mix, pi, randomSource } from '../core/math.js';
@@ -51,6 +52,12 @@ function guidedCenter(o, guide, color) {
 function guideStroke(o, list, snap, tap, centerColor) {
   if (o.kind === 'brush' && o.id === 8) return tulipStroke(o, list, snap, tap);
   if (o.kind === 'center' && o.species === 8) return tulipCenter(o, list, snap, tap);
+  if (o.kind === 'center' && o.species === redRose) {
+    const guide = snap && tap && bloomGuide(o, list);
+    return { ...o, cupCenter: true, ...(guide && {
+      angle: guide.angle, radius: guide.length, inset: true,
+    }) };
+  }
   if (!snap || o.kind === 'leaf' || o.kind === 'stem' || o.kind === 'vine') return o;
   const id = o.species,
     plan = bloomPlans[profiles[id][0]];
@@ -88,23 +95,30 @@ function guideStroke(o, list, snap, tap, centerColor) {
           best = score;
         }
       }
-      if (!Number.isFinite(best)) return o;
+      // Continue building the rose when the artist repeats the upward
+      // gesture, even when the next petal folds far out to one side.
+      if (id === redRose && Math.cos(theta - angle) > .94 && size / length > .55 && size / length < 1.35)
+        index = next;
+      else if (!Number.isFinite(best)) return o;
     }
     const slot = plan[index],
       target = angle + slot.angle;
     const seed = randomSource(o.seed ^ 0x3a6b2c),
       v = (o.variation || 0) / 100;
-    const jitter = (seed() - 0.5) * v * (id === 26 ? 0.05 : 0.12);
-    const radius = length * slot.length * (1 + (seed() - 0.5) * v * 0.16);
+    const spread = id === redRose ? 0.24 : 1;
+    const jitter = spread * (seed() - 0.5) * v * (id === 26 ? 0.05 : 0.12);
+    const radius = length * slot.length * (1 + (seed() - 0.5) * v * spread * 0.16);
     if (tap) {
       points = [
         origin,
         [origin[0] + radius * Math.cos(target + jitter), origin[1] + radius * Math.sin(target + jitter)],
       ];
     } else {
+      const fit = id === redRose ? .95 : .36;
       const diff = target - theta,
-        a = 0.36 * Math.atan2(Math.sin(diff), Math.cos(diff));
-      const ratio = 0.74 + (0.26 * radius) / size,
+        a = fit * Math.atan2(Math.sin(diff), Math.cos(diff));
+      const weight = id === redRose ? .9 : .26;
+      const ratio = 1 - weight + (weight * radius) / size,
         c = Math.cos(a) * ratio,
         s = Math.sin(a) * ratio;
       const [x, y] = origin;

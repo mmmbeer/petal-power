@@ -1,3 +1,4 @@
+import { technique } from './techniques.js';
 import { TAU, clamp, interpolate, mix, pi, randomSource } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
 import { contour, lead, linePoints, loadedBrush, sweepMark } from './marks.js';
@@ -256,6 +257,7 @@ function leafPaint(c, o, g, draft) {
     );
   }
   c.restore();
+  if (o.mode >= 4) technique(c, o, g, draft);
   if (!vector) {
     for (const margin of [left, right]) {
       if (pencil) lead(c, margin, dark, L * 0.004, 0.76, grain);

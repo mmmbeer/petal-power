@@ -6,6 +6,12 @@ export const controls = [
   { grain: 'Paper grain', pressure: 'Pencil pressure' },
   { saturation: 'Color saturation', tint: 'Fill lightness' },
   { relief: 'Paint thickness', gloss: 'Gloss' },
+  { carving: 'Wood grain', ink: 'Ink load' },
+  { load: 'Ink saturation', bleed: 'Edge bleed' },
+  { hatch: 'Crosshatching', nib: 'Line weight' },
+  { tooth: 'Paper grain', softness: 'Lead softness' },
+  { leading: 'Lead weight', glow: 'Glass glow' },
+  { mist: 'Overspray', spatter: 'Droplets' },
 ];
 
 export function readOptions(raw) {

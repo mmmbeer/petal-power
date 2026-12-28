@@ -1,3 +1,5 @@
+import { modes } from '../src/editor/state.js';
+import { controls } from '../src/media/options.js';
 import assert from 'node:assert/strict';
 import { Media } from '../src/media/finish.js';
 
@@ -17,8 +19,8 @@ function render(mode, x, y, w, h, src = sample, options) {
     for (let i = 0; i < width; i++) pixels.set(src(x + i - pad, y + j - pad), 4 * (j * width + i));
   return Media.finish({ mode, options, x, y, w: width, h: height, pixels });
 }
-const modes = ['Watercolor', 'Colored pencil', 'Vector', 'Oil paint'];
-for (let i = 0; i < 4; i++) {
+assert.equal(controls.length, modes.length);
+for (let i = 0; i < modes.length; i++) {
   const full = render(i, 0, 0, W, H);
   assert.deepEqual(render(i, 0, 0, W, H), full);
   for (let y = 0; y < H; y += 39)
@@ -33,7 +35,9 @@ for (let i = 0; i < 4; i++) {
     for (let x = 0; x < W; x++) {
       const s = sample(x, y),
         k = (y * W + x) * 4;
-      if (!s[3]) assert.equal(full[k + 3], 0);
+      if (!s[3]) {
+        if (i !== 9) assert.equal(full[k + 3], 0);
+      }
       else assert.ok(full[k + 3] > 0 && full[k + 3] <= s[3]);
       if (i === 2) assert.deepEqual(Array.from(full.slice(k, k + 4)), s);
     }
@@ -80,6 +84,7 @@ for (const [mode, keys] of [
   [0, ['granulation', 'pooling']],
   [1, ['grain', 'pressure']],
   [3, ['relief', 'gloss']],
+  ...controls.slice(4).map((fields,i) => [i + 4, Object.keys(fields)]),
 ]) {
   const baseline = render(mode, 0, 0, W, H);
   for (const key of keys) {
@@ -94,3 +99,15 @@ for (const [mode, keys] of [
     }
   }
 }
+
+const mist = render(9, 0, 0, W, H);
+const clean = render(9, 0, 0, W, H, sample, { mist: 0 });
+let outside = 0;
+for (let y = 0; y < H; y++)
+  for (let x = 0; x < W; x++) {
+    if (sample(x,y)[3]) continue;
+    const k = 4*(y*W+x)+3;
+    assert.equal(clean[k],0);
+    if (mist[k]) outside++;
+  }
+assert.ok(outside > 0, 'spray carries pigment outside the painted edge');

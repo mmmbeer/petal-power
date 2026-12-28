@@ -1,3 +1,4 @@
+import { redRose } from '../catalog/rose.js';
 import { centerSpec } from '../catalog/species.js';
 import { clamp, dist, pi } from '../core/math.js';
 import { S, dc, draft, pendingInk } from './canvases.js';
@@ -8,7 +9,7 @@ import { drawAll } from './render.js';
 import { nearest } from './snapping.js';
 import { studio } from './state.js';
 import { traceTip } from '../geometry/axis.js';
-import { startAngle } from '../guides/bloom.js';
+import { bloomGuide, startAngle } from '../guides/bloom.js';
 import { tulipGuide } from '../guides/tulip.js';
 import { insertAt, insertionIndex } from '../model/layers.js';
 import { centerLimit } from '../model/transform.js';
@@ -31,14 +32,16 @@ export function beginStroke(type, raw) {
   studio.active.snap = $('#snap').checked;
   if (
     type === 'center' &&
-    studio.profile === 8 &&
+    [8, redRose].includes(studio.profile) &&
     studio.active.snap &&
     studio.active.o.points[0] === raw
   ) {
     // A tap anywhere on the painted cup can use its base. A deliberate
     // drag still starts under the pointer and controls the actual height.
     const target = studio.items[hitIndex(raw)];
-    if (target && (target.tulip || target.cupCenter) && tulipGuide(target, studio.items))
+    if (target && (studio.profile === redRose
+      ? target.id === redRose && bloomGuide(target, studio.items)
+      : (target.tulip || target.cupCenter) && tulipGuide(target, studio.items)))
       studio.active.cupBase = target.points[0];
   }
   studio.active.insert = insertionIndex(studio.items, studio.active.o);

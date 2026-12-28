@@ -1,3 +1,5 @@
+import { paintRose } from './rose.js';
+import { technique } from './techniques.js';
 import { throats } from '../catalog/species.js';
 import { dist, mix } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
@@ -25,6 +27,11 @@ function renderPetal(c, o, g, draft = false) {
     return;
   }
   if (g.mark === 'leaf') return leafPaint(c, o, g, draft);
+  if (g.rose) {
+    paintRose(c, o, g, draft);
+    if (o.mode >= 4) technique(c, o, g, draft);
+    return;
+  }
   const { pt, len: L, edge, left, right, w, color, mark, origin, tip, r } = g;
   const water = o.mode === 0,
     pencil = o.mode === 1,
@@ -100,9 +107,10 @@ function renderPetal(c, o, g, draft = false) {
   }
   paintThroat(c, o, g, base, white);
   if (water) pullWash(c, o, g, base, dark, draft);
-  else if (!vector) petalMarks(c, g, base, dark, white, o.mode, draft);
+  else if (pencil || oil) petalMarks(c, g, base, dark, white, o.mode, draft);
   paintSurface(c, o, g, dark, white, draft);
   c.restore();
+  if (o.mode >= 4) technique(c, o, g, draft);
   if (!vector) {
     if (pencil) {
       for (const side of [left, right]) {

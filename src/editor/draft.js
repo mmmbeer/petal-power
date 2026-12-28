@@ -1,3 +1,4 @@
+import { redRose } from '../catalog/rose.js';
 import { dist } from '../core/math.js';
 import { S, dc, draft } from './canvases.js';
 import { bladePaths, centerPaths } from './picking.js';
@@ -46,7 +47,7 @@ function fittedStroke(a, tap) {
       points: [a.cupBase],
     };
   o = guideStroke(o, studio.items, a.snap, tap, studio.colors.center);
-  if (o && (o.kind === 'center' || o.tulip)) {
+  if (o && (o.kind === 'center' || o.tulip || o.id === redRose)) {
     const index = insertionIndex(studio.items, o);
     if (index !== a.insert) {
       a.masked = false;

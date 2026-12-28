@@ -1,3 +1,4 @@
+import { redRose } from './rose.js';
 // Each profile describes one petal, from attachment to tip.
 // name, pigment, half-width, taper at base & tip, swept edge, frill, tip cleft, throat
 const profiles = [
@@ -32,9 +33,10 @@ const profiles = [
   ['Crocus', '#b989e7', 0.267, 0.93, 0.57, 0.01, 0.013, 0, 'beard'],
   ['Freesia', '#ffb750', 0.365, 1.23, 0.63, 0.1, 0.026, 0, 'ruby'],
   ['Leaf', '#53876e', 0.175, 0.87, 1, 0.13, 0.012, 0, 'leaf'],
+  ['Red Rose', '#ce102c', 0.36, 0.6, 0.48, 0.04, 0.02, 0, 'fold'],
 ];
 // ID 30 is the legacy generic leaf. Keep it reserved when appending new species.
-export const flowerIds = profiles.flatMap(([name], id) => (name === 'Leaf' ? [] : [id]));
+export const flowerIds = profiles.flatMap(([name], id) => (id === 1 ? [1, redRose] : name === 'Leaf' || id === redRose ? [] : [id]));
 
 const throats = {
   gold: '#ffb319',
@@ -53,6 +55,7 @@ const throats = {
 const foliage = {
   // color, width, base, tip, margin, veins, pairs
   Plumeria: ['#337052', 0.166, 1.04, 0.69, 'smooth', 'ribbed'],
+  'Red Rose': ['#275d3e', 0.26, 0.66, 0.96, 'saw', 'branch', 2],
   Rose: ['#377247', 0.275, 0.62, 0.94, 'saw', 'branch', 2],
   Daisy: ['#629046', 0.144, 1.45, 0.49, 'scallop', 'branch'],
   Hibiscus: ['#256840', 0.343, 0.53, 1.04, 'tooth', 'fan'],
@@ -88,6 +91,7 @@ const leafSpec = (id) => foliage[profiles[id][0]];
 // Shape, default pigment, accent, count and default radius for each center.
 const centers = {
   Plumeria: ['throat', '#ffbd25', '#dc6a0c', 5, 55],
+  'Red Rose': ['coil', '#bb0b28', '#6e0924', 3, 180],
   Rose: ['curls', '#ffb642', '#b32b42', 32, 50],
   Daisy: ['disk', '#ffca27', '#cf7b0d', 95, 72],
   Hibiscus: ['column', '#e84255', '#ffcc32', 28, 128],

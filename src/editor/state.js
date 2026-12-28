@@ -43,6 +43,7 @@ const studio = {
   sliderEdit: null,
   layerDrag: null,
 };
-const modes = ['Watercolor', 'Colored pencil', 'Vector', 'Oil paint'];
+const modes = ['Watercolor', 'Colored pencil', 'Vector', 'Oil paint',
+  'Woodblock ink', 'Markers', 'Pen', 'Graphite', 'Stained glass', 'Spray paint'];
 
 export { modes, naturalColors, snapshot, studio };

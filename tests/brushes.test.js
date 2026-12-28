@@ -1,5 +1,6 @@
+import { modes } from '../src/editor/state.js';
 import assert from 'node:assert/strict';
-import { profiles, leafSpec, centerSpec } from '../src/catalog/species.js';
+import { flowerIds, profiles, leafSpec, centerSpec } from '../src/catalog/species.js';
 import { petalGeometry } from '../src/geometry/shape.js';
 import { traceTip, axis } from '../src/geometry/axis.js';
 import { renderCenter } from '../src/render/centers/index.js';
@@ -47,10 +48,10 @@ const context = {
 };
 globalThis.document = { createElement: () => ({ getContext: () => context }) };
 {
-  assert.equal(profiles.length - 1, 30);
+  assert.equal(profiles.length - 1, 31);
   let list = [];
-  for (let id = 0; id < 30; id++)
-    for (let mode = 0; mode < 4; mode++) {
+  for (const id of flowerIds)
+    for (let mode = 0; mode < modes.length; mode++) {
       const item = {
         kind: 'brush',
         id,
@@ -85,12 +86,12 @@ globalThis.document = { createElement: () => ({ getContext: () => context }) };
   );
   assert.ok(/C[0-9-]/.test(svg));
   assert(!/NaN|Infinity|undefined|<image/.test(svg));
-  assert.equal((svg.match(/<g opacity=/g) || []).length, 122);
+  assert.equal((svg.match(/<g opacity=/g) || []).length, list.length + 2);
   assert.equal((svg.match(/<g /g) || []).length, (svg.match(/<\/g>/g) || []).length);
 }
-console.log('Passed 30 profiles × 4 styles, SVG groups and ' + count + ' numerical drawing checks');
+console.log('Passed 31 profiles × 10 styles, SVG groups and ' + count + ' numerical drawing checks');
 {
-  for (let id = 0; id < 31; id++) {
+  for (let id = 0; id < profiles.length; id++) {
     const item = {
       kind: id === 30 ? 'leaf' : 'brush',
       id,
@@ -133,16 +134,16 @@ console.log('Passed 30 profiles × 4 styles, SVG groups and ' + count + ' numeri
   assert(curved.sample(0.5)[0] > 30);
 }
 console.log(
-  'Passed repeated reversals for 30 petals and leaves, retracing the base and a 2,000-point drag',
+  'Passed repeated reversals for 31 petals and leaves, retracing the base and a 2,000-point drag',
 );
 {
   const leafShapes = new Set(),
     heads = new Set();
-  for (let species = 0; species < 30; species++) {
+  for (const species of flowerIds) {
     const leaf = leafSpec(species),
       head = centerSpec(species);
     assert(leaf && head, profiles[species][0]);
-    for (let mode = 0; mode < 4; mode++) {
+    for (let mode = 0; mode < modes.length; mode++) {
       let stem = {
         kind: 'leaf',
         id: 30,
@@ -200,10 +201,10 @@ console.log(
       }
     }
   }
-  assert.equal(leafShapes.size, 30);
-  assert.equal(heads.size, 30);
+  assert.equal(leafShapes.size, flowerIds.length);
+  assert.equal(heads.size, flowerIds.length);
 }
-console.log('Passed 30 leaf and center pairs in 4 media with distinct shapes and vector output');
+console.log('Passed 31 leaf and center pairs in 10 media with distinct shapes and vector output');
 // Changing medium or moving from preview to full detail must not rearrange
 // the seeds, anthers or lobes. The center eraser uses these same silhouettes.
 {
@@ -229,7 +230,7 @@ console.log('Passed 30 leaf and center pairs in 4 media with distinct shapes and
     renderCenter(pen, item, draft);
     return fills;
   }
-  for (let species = 0; species < 30; species++) {
+  for (const species of flowerIds) {
     const head = {
       kind: 'center',
       points: [[0, 0]],
@@ -244,7 +245,7 @@ console.log('Passed 30 leaf and center pairs in 4 media with distinct shapes and
     };
     const blank = { ...head, variation: 0 };
     assert.deepEqual(silhouettes(blank, true), silhouettes({ ...blank, seed: 701 }, true));
-    for (let mode = 0; mode < 4; mode++) {
+    for (let mode = 0; mode < modes.length; mode++) {
       const sample = { ...head, mode };
       const preview = silhouettes(sample, true),
         final = silhouettes(sample, false);

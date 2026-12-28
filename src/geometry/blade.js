@@ -1,3 +1,4 @@
+import { roseSurface } from './rose.js';
 import { profiles } from '../catalog/species.js';
 import { TAU, clamp, mix, pi, randomSource } from '../core/math.js';
 import { axis } from './axis.js';
@@ -50,6 +51,7 @@ function bladeGeometry(o, spec) {
   let color = spec
     ? mix(o.color, r() > 0.5 ? '#cee671' : '#0a473f', r() * v * 0.22)
     : mix(o.color, r() > 0.5 ? '#ffe78a' : '#a72370', r() * v * 0.18);
+  if (profile[0] === 'Red Rose') return roseSurface(o, frame, color, r);
   if (mark !== 'leaf')
     return petalSurface(o, frame, profile, r, w, A, B, normal, skew, phase, curl, color);
   let tip = sample(1),

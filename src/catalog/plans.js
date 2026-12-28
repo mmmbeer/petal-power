@@ -1,3 +1,4 @@
+import { rosePlan } from './rose.js';
 import { pi } from '../core/math.js';
 
 // Each entry is one possible stroke, in the local frame of the first
@@ -22,6 +23,7 @@ function whorl(n, length = 1, offset = 0, width = 1, tone = 0, bend = 0, form = 
 }
 const bloomPlans = {
   Plumeria: whorl(5, 1, 0, 1.04, 0, 0.036),
+  'Red Rose': rosePlan,
   Rose: [
     ...whorl(5, 1, 0, 1.03, 0.08, 0.22, 'roll'),
     ...whorl(5, 0.75, 39, 1.07, -0.05, 0.29, 'roll'),
@@ -129,6 +131,7 @@ const bloomPlans = {
 const centerRatio = [
   0.16, 0.24, 0.25, 0.76, 0.24, 0.34, 0.39, 0.5, 0, 0.19, 0.23, 0.38, 0.44, 0.23, 0.32, 0.18, 0.32, 0.25,
   0.18, 0.17, 0.24, 0.16, 0.11, 0.41, 0.175, 0.48, 0, 0.27, 0.31, 0.31,
+  0, 0, // Reserved leaf and side-view red rose
 ];
 
 export { bloomPlans, centerRatio };
