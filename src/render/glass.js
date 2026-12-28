@@ -113,9 +113,9 @@ export function glassPanes(c, o, g, r, throat) {
     edge,
     sheet(c, pt(0.08, 0.22), pt(0.94, -0.25), [deep, shadow, body, bright, mix(body, light, 0.36)]),
   );
-  if (len * w > 14 && len > 54) {
+  if (!g.shaft && len * w > 14 && len > 54) {
     if (mark === 'leaf') leafPanes(c, g, r, width, tones);
     else petalPanes(c, o, g, r, width, throat, tones);
   }
-  shape(c, edge.concat([edge[0]]), came, 1, width * 2.16);
+  shape(c, edge.concat([edge[0]]), came, 1, g.shaft ? Math.min(len * w * 0.95, width * 2.16) : width * 2.16);
 }

@@ -1,3 +1,4 @@
+import { centerFill, finishDab, finishFold } from './materials.js';
 import { centerSpec } from '../../catalog/species.js';
 import { TAU, clamp, dist, interpolate, mix, pi, randomSource } from '../../core/math.js';
 import { shape } from '../canvas.js';
@@ -22,7 +23,7 @@ function centerBrushes(c, o, draft = false) {
   const dark = mix(col, '#240d28', 0.69),
     light = mix(col, '#fff7ba', 0.63);
   const water = o.mode === 0,
-    pencil = o.mode === 1 || o.mode === 7 || o.mode === 6,
+    pencil = o.mode === 1 || o.mode === 7,
     oil = o.mode === 3,
     vector = o.mode === 2;
   const rot = (o.angle ?? -pi * 0.5) + (r() - 0.5) * v * (type === 'cup' ? 0 : 0.42);
@@ -47,38 +48,48 @@ function centerBrushes(c, o, draft = false) {
       glint = mix(ink, '#fffdee', 0.65);
     function path(side, start = 0, end = 1, rough = 0) {
       const list = [];
-      for (let i = 0; i <= n; i++) {
+      for (let i = 0; i <= (start === end ? 0 : n); i++) {
         const t = start + ((end - start) * i) / n,
           k = Math.sin(pi * t);
         const w = thread ? 0.88 - 0.53 * t : k ** 0.62 * (0.76 + 0.46 * t);
         const jitter = rough * (grain() - 0.5);
         const offset =
-          R * (bend * k + width * w * (side * (1 + 0.075 * Math.sin(10 * t + phase + side)) + jitter));
+          R *
+          (bend * k + width * w * (side * (1 + 0.075 * Math.sin(10 * t + phase + side)) + jitter));
         list.push([p[0] + (q[0] - p[0]) * t + dy * offset, p[1] + (q[1] - p[1]) * t - dx * offset]);
       }
       return list;
     }
     const area = (a, b, rough = 0) => path(a, 0, 1, rough).concat(path(b, 1, 0, rough));
     const rim = area(-1, 1, vector ? 0 : pencil ? 0.065 : 0.11);
-    fill(rim, ink, alpha * (water ? 0.61 : pencil ? 0.79 : 1));
+    fill(rim, centerFill(c, o, ink, p, q, width * R), alpha * (water ? 0.61 : pencil ? 0.79 : 1));
     if (draft) return;
     if (vector) {
       if (!small) fill(area(0.39, 1), shade, alpha * 0.52);
       if (!thread) fill(area(-0.87, -0.36), glint, alpha * 0.57);
     } else if (water) {
       fill(area(-0.67, 0.91, 0.32), ink, 0.51 * alpha);
-      shape(c, path(0.85, 0.02, 0.89, 0.21), shade, alpha * 0.43, R * width * 0.25);
+      shape(
+        c,
+        path(0.85, 0.02, 0.89, 0.21),
+        shade,
+        alpha * 0.43 * ((o.pooling ?? 100) / 100),
+        R * width * 0.25,
+      );
       if (!small) fill(area(-0.8, -0.27, 0.24), glint, 0.36 * alpha);
+    } else if (!pencil && !oil) {
+      finishFold(c, o, rim, path, width * R, shade, glint, alpha, grain);
     } else if (pencil) {
-      lead(c, path(0.94), shade, width * R * 0.16, 0.68 * alpha, grain);
-      for (let i = 0; i < (small ? 2 : 10); i++) {
+      const graphite = o.mode === 7;
+      lead(c, path(0.94), graphite ? '#282631' : shade, width * R * 0.16, 0.68 * alpha, grain);
+      for (let i = 0; i < (small ? 2 : graphite ? 17 : 10); i++) {
         const u = grain() * 1.86 - 0.93;
         lead(
           c,
           path(u, grain() * 0.16, 0.84 + grain() * 0.16, 0.044),
-          u < -0.48 ? glint : u > 0.36 ? shade : ink,
-          width * R * 0.27,
-          alpha * 0.64,
+          u < -0.48 ? glint : graphite ? '#3e3a3a' : u > 0.36 ? shade : ink,
+          graphite ? 0.54 + grain() * 0.78 : width * R * 0.27,
+          alpha * (graphite ? 0.34 : 0.64),
           grain,
         );
       }
@@ -97,7 +108,7 @@ function centerBrushes(c, o, draft = false) {
     }
   }
   // A pollen grain or floret is a small directional dab with a torn lip.
-  function dab(p, a, size, ink, aspect = 0.69) {
+  function dab(p, a, size, ink, aspect = 0.69, packed = false) {
     const b = r() * TAU,
       q = shift(p, a + pi * 0.5, size * aspect);
     const point = (u, v) => [
@@ -110,27 +121,23 @@ function centerBrushes(c, o, draft = false) {
         d = 1 + 0.16 * Math.sin(3 * t + b) + 0.07 * Math.cos(5 * t - b);
       pts.push(point(d * Math.cos(t), d * Math.sin(t)));
     }
-    fill(pts, ink, water ? 0.72 : pencil ? 0.84 : 1);
+    fill(pts, centerFill(c, o, ink, pts[7], pts[2], size * R), water ? 0.72 : pencil ? 0.84 : 1);
     if (draft) return;
     const bright = mix(ink, '#fffbd6', vector ? 0.46 : 0.61),
       shadow = mix(ink, '#210f25', 0.63);
-    if(o.mode===9 && o.graffiti!==0){
-      const amount=clamp((o.graffiti??100)/100,0,2);
-      shape(c,pts.concat([pts[0]]),'#160c2b',amount,clamp(size*R*.38*amount,.4,4));
-      fill([point(-.72,.1),point(-.29,-.75),point(.6,-.46),point(-.1,-.16)],'#fff8be',amount*.91);
-      return;
-    }
-    if (o.mode===4) {
-      const darkInk='#28212a';
-      shape(c,pts.concat([pts[0]]),darkInk,.97,clamp(size*R*.22,.54,2.7));
-      fill([point(-.68,-.04),point(-.19,-.78),point(.56,-.48),point(-.1,-.19)],bright);
-      return;
-    }
+    if (o.mode >= 4) return finishDab(c, o, pts, point, size * R, shadow, bright, grain, packed);
     if (pencil) {
       lead(c, pts.slice(0, 6), shadow, R * size * 0.18, 0.69, grain);
       lead(c, pts.slice(5), bright, R * size * 0.27, 0.78, grain);
     } else {
-      if (!vector) shape(c, pts.slice(1, 6), shadow, oil ? 0.56 : 0.31, R * size * (oil ? 0.38 : 0.24));
+      if (!vector)
+        shape(
+          c,
+          pts.slice(1, 6),
+          shadow,
+          oil ? 0.56 : 0.31 * ((o.pooling ?? 100) / 100),
+          R * size * (oil ? 0.38 : 0.24),
+        );
       if (oil)
         shape(
           c,
@@ -152,10 +159,9 @@ function centerBrushes(c, o, draft = false) {
       );
     }
   }
-  // Uneven lobes with nested glazes, displaced toward the light.
-  function mound(center, radius, ink, lobes = 7, ripple = 0.06, depth = 0.34) {
-    const b = r() * TAU,
-      steps = vector ? 3 : 8;
+  // A lobed disk with a raised, off-center crown.
+  function mound(center, radius, ink, lobes = 7, ripple = 0.06, depth = 0.34, b = r() * TAU) {
+    const steps = water ? 8 : 3;
     const outline = (scale, offset) =>
       Array.from(
         {
@@ -172,17 +178,33 @@ function centerBrushes(c, o, draft = false) {
       );
     const low = mix(ink, '#240d2d', depth),
       high = mix(ink, '#fff0a2', depth * 0.84);
-    for (let i = 0; i < steps; i++) {
-      const t = i / (steps - 1);
-      fill(
-        outline(1 - 0.71 * t, 0.42 * t),
-        t < 0.5 ? mix(low, ink, t * 2) : mix(ink, high, t * 2 - 1),
-        !i ? (water ? 0.73 : pencil ? 0.62 : 1) : vector ? 0.77 : water ? 0.34 : 0.57,
-      );
-    }
-    if (o.mode===4) {
-      const ring=outline(1,0);
-      shape(c,ring.concat([ring[0]]),'#28212a',1,clamp(radius*R*.08,1,6));
+    if (!water && !vector) {
+      const ring = outline(1, 0),
+        width = radius * R;
+      fill(ring, centerFill(c, o, ink, ring[51], ring[11], width));
+      // Work across the curved face in parallel arcs that stop inside the rim.
+      const path = (side, start = 0, end = 1) =>
+        Array.from({ length: start === end ? 1 : 25 }, (_, i) => {
+          const u = 2 * (start + ((end - start) * i) / 24) - 1;
+          const v = side * Math.sqrt(Math.max(0, 1 - u * u));
+          return shift(shift(center, -0.64, u * radius * 0.83), 0.93, v * radius * 0.83);
+        });
+      if (!pencil && !oil) {
+        finishFold(c, o, ring, path, width, low, high, 1, grain);
+        return;
+      }
+      fill(outline(0.72, 0.13), ink, 0.74);
+      fill(outline(0.48, 0.26), high, 0.52);
+      if (pencil) lead(c, ring, low, 1.1, 0.86, grain);
+    } else {
+      for (let i = 0; i < steps; i++) {
+        const t = i / (steps - 1);
+        fill(
+          outline(1 - 0.71 * t, 0.42 * t),
+          t < 0.5 ? mix(low, ink, t * 2) : mix(ink, high, t * 2 - 1),
+          !i ? (water ? 0.73 : 1) : vector ? 0.77 : water ? 0.34 : 0.57,
+        );
+      }
     }
     if (!vector && !draft) {
       for (let j = 0; j < (pencil ? 57 : oil ? 26 : 10); j++) {
@@ -190,12 +212,37 @@ function centerBrushes(c, o, draft = false) {
           d = grain() * 0.72;
         const p = shift(center, a, radius * d),
           q = shift(center, a + 0.27, radius * (d + 0.25));
+        if (pencil) {
+          lead(
+            c,
+            [p, interpolate(p, q, 0.5), q],
+            grain() < 0.5 ? high : low,
+            0.69 + grain() * 0.64,
+            0.56,
+            grain,
+          );
+          continue;
+        }
+        if (oil) {
+          loadedBrush(
+            c,
+            (t, u) => shift(interpolate(p, q, t), a + pi / 2, radius * u * 0.074),
+            radius * R * 0.074,
+            grain() < 0.5 ? high : ink,
+            low,
+            high,
+            grain,
+            false,
+            0.71,
+          );
+          continue;
+        }
         shape(
           c,
           [p, interpolate(p, q, 0.5), q],
           grain() < 0.5 ? high : low,
           0.4,
-          radius * R * (pencil ? 0.021 : oil ? 0.085 : 0.125),
+          radius * R * 0.125,
         );
       }
     }
@@ -235,10 +282,10 @@ function centerBrushes(c, o, draft = false) {
       const sun = clamp(0.69 * Math.sqrt(1 - d * d) + 0.64 * Math.cos(a + 2.19) * d);
       const pigment = mix(mix(tone, dark, 0.53 * (1 - sun)), light, sun * (0.09 + 0.32 * r()));
       const w = size * (0.87 + 0.38 * r());
-      dab(p, a + 0.46 + wobble(1.19), w, pigment, 0.82);
+      dab(p, a + 0.46 + wobble(1.19), w, pigment, 0.82, true);
       if (d > 0.76) {
         const opening = shift(p, a, w * 0.46);
-        dab(opening, a + 1.45, w * 0.51, mix(edge, light, 0.2 + r() * 0.42), 0.53);
+        dab(opening, a + 1.45, w * 0.51, mix(edge, light, 0.2 + r() * 0.42), 0.53, true);
       }
     }
   }
@@ -251,6 +298,7 @@ function centerBrushes(c, o, draft = false) {
     dark,
     light,
     vector,
+    water,
     rot,
     at,
     wobble,

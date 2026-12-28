@@ -49,7 +49,7 @@ export function beginStroke(type, raw) {
 }
 export function extendStroke(a, p, eventType) {
   let o = a.o;
-  if (o.kind === 'center') {
+  if (o.kind === 'center' && o.species !== redRose) {
     if (dist(p, a.raw) > 5) {
       a.dragged = true;
       const [x, y] = o.points[0];
@@ -69,7 +69,8 @@ export function extendStroke(a, p, eventType) {
 export function commitStroke(a) {
   let o = a.o,
     start = o.points[0];
-  if (o.kind !== 'center' && a.dragged && dist(start, o.points.at(-1)) < 3) return;
+  if (a.dragged && (o.kind !== 'center' || o.species === redRose) && dist(start, o.points.at(-1)) < 3)
+    return;
   if (o.kind !== 'center' && !a.dragged) {
     let theta = o.kind === 'brush' && a.snap ? startAngle(o.id) : -pi / 2;
     if ((start[1] < 220 && Math.sin(theta) < 0) || (start[1] > S - 220 && Math.sin(theta) > 0))

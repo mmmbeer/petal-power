@@ -27,7 +27,7 @@ export function readOptions(raw) {
   return result;
 }
 
-// Recolor the path before constructing vector facets so the SVG stays editable.
+// Adjust individual path colors so the SVG stays editable.
 export function vectorInk(color, { saturation = 100, tint = 100 } = {}) {
   if (saturation === 100 && tint === 100) return color;
   const channels = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
@@ -35,4 +35,46 @@ export function vectorInk(color, { saturation = 100, tint = 100 } = {}) {
   const neutral = '#' + gray.toString(16).padStart(2, '0').repeat(3);
   const pigment = mix(neutral, color, saturation / 100);
   return mix(pigment, tint > 100 ? '#ffffff' : '#000000', Math.abs(tint - 100) / 175);
+}
+
+// A stroke and its sample use the same medium. Never bake settings into a saved path.
+export function styledStroke(item, { mode, options }) {
+  const settings = options[mode];
+  return {
+    ...item,
+    ...settings,
+    mode,
+  };
+}
+
+// Settings that affect the painted layers require replay before the tile pass.
+// Pure paper/lighting filters can still reuse an unfiltered composite.
+const paintKeys = [
+  ['granulation', 'pooling'], [], ['saturation', 'tint'], [], [], ['bleed'],
+  ['hatch', 'nib'], [], ['leading'], ['graffiti', 'mist', 'spatter'],
+];
+export function samePaint(base, { mode, options }) {
+  return base?.mode === mode && base.options.shadow === options.shadow &&
+    paintKeys[mode].every(key => base.options[mode]?.[key] === options[mode]?.[key]);
+}
+
+// Apply the same color transform to every facet, including fixed accents,
+// highlights and center details generated after the base color is chosen.
+export function vectorPen(context, { saturation = 100, tint = 100 } = {}) {
+  if (saturation === 100 && tint === 100) return context;
+  const methods = new Map();
+  return new Proxy(context, {
+    get(target, key) {
+      const value = target[key];
+      if (typeof value !== 'function') return value;
+      if (!methods.has(key)) methods.set(key, value.bind(target));
+      return methods.get(key);
+    },
+    set(target, key, value) {
+      if ((key === 'fillStyle' || key === 'strokeStyle') && /^#[\da-f]{6}$/i.test(value))
+        value = vectorInk(value, { saturation, tint });
+      target[key] = value;
+      return true;
+    },
+  });
 }

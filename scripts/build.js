@@ -1,3 +1,4 @@
+import { daisyMarkup } from '../src/ui/daisy.js';
 import { createHash } from 'node:crypto';
 import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
@@ -21,6 +22,6 @@ for (const file of scripts)
 const release = 'modules-' + hash.digest('hex').slice(0, 16);
 for (const file of scripts) cpSync(new URL(file, source), new URL(release + '/' + file, output));
 const index = new URL('index.html', output);
-const html = readFileSync(index, 'utf8');
+const html = readFileSync(index, 'utf8').replace('<!--daisy-->', daisyMarkup());
 if (!html.includes('src="main.js"')) throw new Error('Missing module entry point');
 writeFileSync(index, html.replace('src="main.js"', 'src="' + release + '/main.js"'));

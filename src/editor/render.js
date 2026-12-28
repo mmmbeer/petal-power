@@ -1,3 +1,4 @@
+import { progress } from '../ui/progress.js';
 import { defaultShadow, shadowReach } from '../model/shadows.js';
 import { surface } from '../render/canvas.js';
 import { shadePixels } from '../render/shadows.js';
@@ -5,7 +6,7 @@ import { createTilePool } from './tile-pool.js';
 import { paintBounds, damage, expand, overlaps } from './bounds.js';
 import { S, art, back, bc, ctx, pendingInk } from './canvases.js';
 import { modes, snapshot, studio } from './state.js';
-import { vectorInk } from '../media/options.js';
+import { styledStroke, samePaint } from '../media/options.js';
 import { Media } from '../media/finish.js';
 import { drawStroke } from '../render/stroke.js';
 import { $ } from '../ui/dom.js';
@@ -14,13 +15,7 @@ const shadowMap = surface(S, S).getContext('2d', { willReadFrequently: true });
 function paint(c, o, draftScale = 1, isPreview = false) {
   drawStroke(
     c,
-    {
-      ...o,
-      color: studio.mode === 2 ? vectorInk(o.color, studio.options[2]) : o.color,
-      mode: studio.mode,
-      ...(studio.mode===9 ? studio.options[9] : {}),
-      leading: studio.options[8]?.leading,
-    },
+    styledStroke(o, isPreview ? studio : job?.snapshot ?? studio),
     draftScale,
     isPreview,
     null,
@@ -39,8 +34,7 @@ function schedule() {
   queue.port2.postMessage(0);
 }
 function busy(on) {
-  $('#progress').hidden = !on || !!job?.area;
-  $('#progress').textContent = on ? 'Rendering ' + modes[studio.mode].toLowerCase() + '…' : '';
+  progress('render', on && 'Applying ' + modes[studio.mode].toLowerCase() + '…');
   art.setAttribute('aria-busy', on);
   $('#png').disabled = $('#transparent').disabled = on;
 }
@@ -60,11 +54,7 @@ function drawAll() {
   const target = area ? expand(area, pad) : [0, 0, S, S];
   if (displayed?.items !== studio.items || displayed?.options !== studio.options) finishes.clear();
   const settings = studio.options.shadow ?? defaultShadow;
-  const sameBase = base?.mode === studio.mode &&
-    base.options.shadow === studio.options.shadow &&
-    (studio.mode !== 2 || base.options[2] === studio.options[2]) &&
-    (studio.mode !== 9 || base.options[9] === studio.options[9]) &&
-    (studio.mode !== 8 || base.options[8]?.leading === studio.options[8]?.leading);
+  const sameBase = samePaint(base, studio);
   const append =
     sameBase &&
     base.items.length <= studio.items.length &&
@@ -108,8 +98,9 @@ function complete() {
   pendingInk.clearRect(0, 0, S, S);
   displayed = job.snapshot;
   job = null;
-  busy(false);
-  if (displayed.items !== studio.items || displayed.mode !== studio.mode) drawAll();
+  if (displayed.items !== studio.items || displayed.mode !== studio.mode ||
+      displayed.options !== studio.options) drawAll();
+  else busy(false);
 }
 function renderBatch() {
   if (!job) return;
@@ -158,7 +149,7 @@ function renderBatch() {
     }
   }
   if (job.repair || job.append || !job.area) base = job.snapshot;
-  if (studio.mode === 2) {
+  if (job.snapshot.mode === 2) {
     present(bc.getImageData(x, y, X - x, Y - y), x, y);
     complete();
     return;
@@ -182,7 +173,7 @@ function sourceTile({ x, y, w, h }) {
   const r = job.pad;
   const im = bc.getImageData(x - r, y - r, w + 2 * r, h + 2 * r);
   return {
-    mode: studio.mode,
+    mode: job.snapshot.mode,
     options: job.snapshot.mode === 3 || job.snapshot.mode === 8
       ? { ...job.snapshot.options[job.snapshot.mode], angle: job.snapshot.options.shadow?.angle }
       : job.snapshot.options[job.snapshot.mode],
@@ -208,7 +199,7 @@ function collect({ x, y, w, h }, data) {
   if (--job.remaining === 0) {
     present(im, left, top);
     if (!job.area) {
-      finishes.set(studio.mode, im);
+      finishes.set(job.snapshot.mode, im);
       if (finishes.size > cacheLimit) finishes.delete(finishes.keys().next().value);
     }
     complete();

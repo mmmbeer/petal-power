@@ -1,41 +1,83 @@
-import { mix, randomSource } from '../core/math.js';
-import { lead, loadedBrush, linePoints } from './marks.js';
-import { shape } from './canvas.js';
+import { TAU, clamp, dist, mix, randomSource } from '../core/math.js';
+import { contour, linePoints, loadedBrush } from './marks.js';
+import { gradient, shape } from './canvas.js';
 import { leafPaint } from './leaf.js';
+import { technique, usesOwnFill } from './techniques.js';
+import { dryEdge, hatchSurface } from './dry-media.js';
+import { petalMarks, pullWash, washEdge } from './petal-detail.js';
 
-function paintStem(c, o, g, draft) {
-  const shadow = mix(o.color, '#132f35', 0.44),
-    light = mix(o.color, '#eef2a1', 0.56);
-  shape(c, g.stalk, shadow);
-  function band(x, y, color, alpha) {
-    shape(c, g.rim(x).concat(g.rim(y).reverse()), color, alpha);
+// A stem, the runner of a vine and the stalk of a compound leaf all have
+// a tapered ribbon. Paint it separately so clips never span its leaflets.
+function paintStalk(c, o, frame, draft) {
+  const { len, stalk: edge } = frame;
+  const pt = (t, u) => frame.pt(clamp(t), u);
+  const color = o.color,
+    seed = o.variation ? o.seed : 632;
+  const r = randomSource(seed ^ 0x824);
+  const width = dist(pt(0, -1), pt(0, 1)) / 2;
+  const g = {
+    pt,
+    len,
+    edge,
+    color,
+    w: width / len,
+    mark: 'leaf',
+    shaft: true,
+    detailSeed: seed,
+    r,
+    form: { reach: 0, pleats: 0, phase: r() * TAU },
+  };
+  if (usesOwnFill(o.mode)) return technique(c, o, g, draft);
+  const shadow = mix(color, '#092734', 0.54);
+  const light = mix(color, '#eef2a1', 0.62);
+  const rim = (side) => linePoints(pt, 0, 1, side, 0, 0, 80);
+  if (o.mode === 2) {
+    contour(c, edge, shadow);
+    contour(c, rim(-1).concat(rim(0.56).reverse()), color);
+    contour(c, rim(-0.78).concat(rim(-0.37).reverse()), light, 0.78);
+    return;
   }
-  band(-0.98, 0.65, o.color, 1);
-  band(-0.76, -0.34, light, 0.76);
-  if (!draft && o.mode !== 2) {
-    const r = randomSource(o.variation ? o.seed : 632);
-    if (o.mode === 3) {
-      loadedBrush(c, (t, v) => g.pt(t, .8*v), Math.min(15, g.len*.012), o.color, shadow, light, r, draft);
-    }
-    for (let j = 0; j < 6; j++) {
-      const x = r() * 1.7 - 0.9;
-      if ([1,6,7].includes(o.mode)) {
-        const points = linePoints(g.pt, r()*.29, .65+r()*.35, x, .04, .09, 48);
-        lead(c, points, j % 2 ? light : shadow, .46 + r()*.64, .61, r);
-      } else band(x, x + 0.08, j % 2 ? light : shadow, 0.34);
-    }
+  if (o.mode === 6) {
+    shape(c, edge, mix(color, '#fffdf4', 0.48));
+    return technique(c, o, g, draft);
   }
-  if (o.mode === 8 || o.mode === 4) {
-    const ink = o.mode === 8 ? '#121821' : '#28212a';
-    const size = Math.min(3.9,g.len*.005);
-    for (const s of [-1,1]) shape(c,g.rim(s),ink,1,size);
+  const base = gradient(c, pt(0, 0), pt(1, 0), [
+    [0, shadow],
+    [0.38, color],
+    [0.88, mix(color, light, 0.38)],
+    [1, color],
+  ]);
+  shape(c, edge, base, o.mode === 0 ? 0.73 : o.mode === 1 ? 0.85 : 1);
+  if (o.mode >= 4) return technique(c, o, g, draft);
+  c.save();
+  c.clip();
+  if (o.mode === 0) pullWash(c, o, g, shadow, shadow, draft);
+  if (o.mode === 1) {
+    petalMarks(c, g, shadow, shadow, light, 1, draft);
+    hatchSurface(c, g, seed, 1, draft);
   }
-  if(o.mode===9 && o.graffiti!==0){
-    const strength=(o.graffiti??100)/100;
-    for(const side of [-1,1])
-      shape(c,g.rim(side),'#160c2b',strength,Math.min(7,g.len*.009)*strength);
+  if (o.mode === 3) {
+    loadedBrush(c, pt, width, color, shadow, light, r, draft);
+    loadedBrush(
+      c,
+      (t, u) => pt(0.04 + 0.87 * t, -0.45 + u * 0.23),
+      width * 0.23,
+      light,
+      color,
+      '#fff6d1',
+      r,
+      draft,
+      0.72,
+    );
   }
-  for (const blade of g.parts) leafPaint(c, o, blade, draft);
+  c.restore();
+  for (const side of [-1, 1]) {
+    if (o.mode === 0) washEdge(c, o, rim(side), shadow, len, r);
+    if (o.mode === 1) dryEdge(c, rim(side), shadow, len, r);
+  }
 }
 
-export { paintStem };
+export function paintStem(c, o, g, draft) {
+  paintStalk(c, o, g.shaft || g, draft);
+  for (const blade of g.parts) leafPaint(c, o, blade, draft);
+}

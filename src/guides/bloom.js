@@ -1,4 +1,4 @@
-import { redRose } from '../catalog/rose.js';
+import { redRose, rosePlan } from '../catalog/rose.js';
 import { bloomPlans, centerRatio } from '../catalog/plans.js';
 import { centerSpec, profiles } from '../catalog/species.js';
 import { clamp, dist, mix, pi, randomSource } from '../core/math.js';
@@ -49,15 +49,39 @@ function guidedCenter(o, guide, color) {
     radius: clamp(guide.length * centerRatio[id], 6, 600),
   };
 }
+function plannedStroke(o, points, plan, index) {
+  const slot = plan[index];
+  return {
+    ...o,
+    points,
+    bloom: {
+      index,
+      width: slot.width,
+      tone: slot.tone,
+      bend: slot.bend,
+      form: slot.form,
+    },
+  };
+}
+// Both tools create the same editable first fold. Older saved spiral-only
+// centers still use their original center renderer.
+function roseBud(o, list, snap, tap) {
+  const guide = snap && bloomGuide(o, list);
+  if (guide && guide.taken.has(0)) return null;
+  const { radius = centerSpec(redRose)[4], angle = -pi / 2, ...stroke } = o;
+  let points = o.points;
+  if (points.length === 1) {
+    const [x, y] = points[0];
+    const height = guide && tap ? guide.length : radius;
+    const tilt = guide && tap ? guide.angle : angle;
+    points = [points[0], [x + height * Math.cos(tilt), y + height * Math.sin(tilt)]];
+  }
+  return plannedStroke({ ...stroke, kind: 'brush' }, points, rosePlan, 0);
+}
 function guideStroke(o, list, snap, tap, centerColor) {
   if (o.kind === 'brush' && o.id === 8) return tulipStroke(o, list, snap, tap);
   if (o.kind === 'center' && o.species === 8) return tulipCenter(o, list, snap, tap);
-  if (o.kind === 'center' && o.species === redRose) {
-    const guide = snap && tap && bloomGuide(o, list);
-    return { ...o, cupCenter: true, ...(guide && {
-      angle: guide.angle, radius: guide.length, inset: true,
-    }) };
-  }
+  if (o.kind === 'center' && o.species === redRose) return roseBud(o, list, snap, tap);
   if (!snap || o.kind === 'leaf' || o.kind === 'stem' || o.kind === 'vine') return o;
   const id = o.species,
     plan = bloomPlans[profiles[id][0]];
@@ -125,18 +149,7 @@ function guideStroke(o, list, snap, tap, centerColor) {
       points = points.map(([X, Y]) => [x + c * (X - x) - s * (Y - y), y + s * (X - x) + c * (Y - y)]);
     }
   }
-  const slot = plan[index];
-  return {
-    ...o,
-    points,
-    bloom: {
-      index,
-      width: slot.width,
-      tone: slot.tone,
-      bend: slot.bend,
-      form: slot.form,
-    },
-  };
+  return plannedStroke(o, points, plan, index);
 }
 
 export { bloomGuide, guideStroke, startAngle };

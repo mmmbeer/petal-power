@@ -9,7 +9,9 @@ const hitPaths = new WeakMap();
 function centerPaths(o) {
   // Use the actual painted shapes, so an eraser can reach between stamens.
   const leading = studio.mode === 8 ? studio.options[8]?.leading : undefined;
-  if (hitPaths.get(o)?.mode !== studio.mode || hitPaths.get(o)?.leading !== leading) {
+  const graffiti = studio.mode === 9 ? studio.options[9]?.graffiti : undefined;
+  const cached = hitPaths.get(o);
+  if (cached?.mode !== studio.mode || cached?.leading !== leading || cached?.graffiti !== graffiti) {
     const fills = [],
       lines = [];
     let path;
@@ -42,6 +44,7 @@ function centerPaths(o) {
         ...o,
         mode: studio.mode,
         leading,
+        graffiti,
       },
       true,
     );
@@ -50,6 +53,7 @@ function centerPaths(o) {
       lines,
       mode: studio.mode,
       leading,
+      graffiti,
     });
   }
   return hitPaths.get(o);

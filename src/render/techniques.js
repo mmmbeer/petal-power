@@ -1,4 +1,4 @@
-import { hatchSurface, dryEdge } from './dry-media.js';
+import { hatchSurface, dryEdge, nibScale } from './dry-media.js';
 import { clamp, mix, randomSource } from '../core/math.js';
 import { shape } from './canvas.js';
 import { lead, linePoints, sweepMark } from './marks.js';
@@ -11,7 +11,7 @@ import { throats } from '../catalog/species.js';
 import { coil } from './rose.js';
 
 // A broad chisel nib leaves darker overlaps and a short stop at the end.
-function marker(c, { pt, color, len, w }, r) {
+function marker(c, { pt, color, len, w }, r, bleed = 100) {
   const count = clamp(Math.round(len * w / 12), 5, 24);
   const ink = mix(color, '#30132e', .42);
   for (let i = 0; i < count; i++) {
@@ -22,14 +22,17 @@ function marker(c, { pt, color, len, w }, r) {
       i % 4 === 1 ? '#fff5da' : ink, .16 + .16 * r());
     shape(c, pass(0, .08, stop).concat(pass(.23, stop, .08)), ink, .21);
     // A slow chisel turn leaves a wetter heel where the nib lifts.
-    shape(c, pass(0, stop-.056, stop).concat(pass(2.4, stop-.025, stop-.071)), ink, .12 + .09*r());
+    shape(c, pass(0, stop-.056, stop).concat(pass(2.4, stop-.025, stop-.071)), ink, (.12 + .09*r()) * bleed / 100);
   }
 }
 
-function sketch(c, g, r, graphite, draft) {
+function sketch(c, g, r, o, draft) {
+  const graphite = o.mode === 7;
+  const width = graphite ? 1 : nibScale(o);
   const { pt, len, w, edge } = g;
-  hatchSurface(c, g, Math.floor(r()*4294967296), graphite ? 7 : 6, draft);
-  const count = clamp(Math.round(len * w * (graphite ? .72 : .23)), 12, draft ? 18 : 125);
+  hatchSurface(c, g, Math.floor(r()*4294967296), o.mode, draft, o.hatch, width);
+  // Leave a strip of paper between the two rims of narrow stems.
+  const count = clamp(Math.round(len * w * (graphite ? .72 : .23)), g.shaft ? 2 : 12, draft ? 18 : 125);
   const shade = graphite ? '#3e3a3a' : '#151621';
   for (let i = 0; i < count; i++) {
     const u = (i + r() * .5) * 2 / count - 1;
@@ -37,14 +40,17 @@ function sketch(c, g, r, graphite, draft) {
     const end = .13 + .43 * u * u + .24 * r();
     const arc = linePoints(pt, start, end, u, -.06 * u, .09 * u);
     if (graphite) lead(c, arc, shade, .7 + r(), .22 + .24 * r(), r);
-    else sweepMark(c, arc, clamp(len * .0022, .48, 1.25), shade, .86, 6);
+    else sweepMark(c, arc, clamp(len * .0022, .48, 1.25) * width, shade, .86, 6);
     if (i % 2 === 0) {
       const top = linePoints(pt, .985, .68 + .25 * r(), u, .05, -.07);
       lead(c, top, shade, .52, graphite ? .4 : .72, r);
     }
   }
   if (graphite) dryEdge(c, edge, shade, len, r);
-  else shape(c, edge, shade, .96, clamp(len * .007, 1.3, 3.5));
+  else {
+    const rim = clamp(len * .007, 1.3, 3.5);
+    shape(c, edge, shade, .96, (g.shaft ? Math.min(rim, len * w * .32) : rim) * width);
+  }
 }
 
 export function technique(c, o, g, draft) {
@@ -59,9 +65,9 @@ export function technique(c, o, g, draft) {
   const throat = o.tulip || g.rose ? mix(g.color,'#530d32',.58) : throats[g.mark] || g.color;
   switch (o.mode) {
     case 4: woodcut(c, o, g, r, draft, throat); break;
-    case 5: marker(c, g, r); break;
+    case 5: marker(c, g, r, o.bleed); break;
     case 6:
-    case 7: sketch(c, g, r, o.mode === 7, draft); break;
+    case 7: sketch(c, g, r, o, draft); break;
     case 8: glassPanes(c, o, g, r, throat); break;
     case 9:
       aerosol(c, o, g, r, draft, throat);

@@ -1,3 +1,4 @@
+import { onRangeCommit } from './range-commit.js';
 import { defaultShadow } from '../model/shadows.js';
 import { modes, snapshot, studio } from '../editor/state.js';
 import { remember } from '../editor/history.js';
@@ -11,7 +12,7 @@ let currentMode;
 const strength = (key) => studio.options[studio.mode]?.[key] ?? 100;
 
 function apply(options) {
-  if (studio.active) return;
+  if (studio.active) return syncOptions();
   commitSlider();
   const before = snapshot();
   studio.options = { ...studio.options, [studio.mode]: options };
@@ -37,10 +38,10 @@ function makeSlider(key, name) {
     input.setAttribute('aria-valuetext', output.value);
     input.style.setProperty('--value', input.value / 2 + '%');
   };
-  // Commit once on release so a drag creates one undo step.
-  input.onchange = () => {
+  onRangeCommit(input, () => {
+    if (currentMode !== studio.mode || !input.isConnected) return;
     if (+input.value !== strength(key)) apply({ ...studio.options[studio.mode], [key]: +input.value });
-  };
+  }, syncOptions);
   return label;
 }
 
@@ -69,11 +70,14 @@ const angle = $('#shadowAngle'), strengthInput = $('#shadowStrength');
 const directions = ['Right', 'Down right', 'Down', 'Down left', 'Left', 'Up left', 'Up', 'Up right'];
 function displayShadow(input) {
   const value = +input.value;
-  const text = input === angle ? directions[Math.round(value / 45) % 8] + ' · ' + value + '°'
-    : value ? value + '%' : 'Off';
-  input.previousElementSibling.value = text;
+  const output = input.previousElementSibling;
+  if (input === angle) {
+    const direction = document.createElement('span');
+    direction.textContent = directions[Math.round(value / 45) % 8] + ' · ';
+    output.replaceChildren(direction, value + '°');
+  } else output.value = value ? value + '%' : 'Off';
   input.style.setProperty('--value', 100 * value / input.max + '%');
-  input.setAttribute('aria-valuetext', text);
+  input.setAttribute('aria-valuetext', output.textContent);
   if (input === angle) input.parentNode.style.setProperty('--angle', value + 'deg');
 }
 function syncShadows() {
@@ -85,13 +89,16 @@ function syncShadows() {
 }
 for (const input of [angle, strengthInput]) {
   input.oninput = () => displayShadow(input);
-  input.onchange = () => {
+  onRangeCommit(input, () => {
     if (studio.active) return syncShadows();
+    const previous = studio.options.shadow ?? defaultShadow;
+    const field = input === angle ? 'angle' : 'strength';
+    if (previous[field] === +input.value) return;
     commitSlider();
     const before = snapshot();
-    const shadow = { angle: +angle.value, strength: +strengthInput.value };
+    const shadow = { ...previous, [field]: +input.value };
     studio.options = { ...studio.options, shadow };
     drawAll();
     remember(before);
-  };
+  }, syncShadows);
 }

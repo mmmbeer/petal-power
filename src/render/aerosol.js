@@ -69,6 +69,7 @@ export function aerosol(c, o, g, r, draft, throat) {
   sweep(0.02, 0.97, 0.48, 0.42, 0.64, deep, leaf ? 2.4 : 1.32);
   sweep(0.04, 0.98, -0.45, 0.41, 0.88, bright, 1.93);
   sweep(0.13, 1, -0.88, 0.23, 0.76, body, 1.6);
+  if (g.shaft) return;
   if (leaf) {
     fold(0.01, 0.995, 0, 0, 0, 0.89, deep, 2.5);
     fold(0.03, 0.99, 0, 0, 0, -0.42, light, 1.8);

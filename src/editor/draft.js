@@ -14,6 +14,7 @@ const mask = surface(draft.width, draft.height),
   maskInk = mask.getContext('2d');
 function paintDraft(a, o) {
   dc.clearRect(0, 0, S, S);
+  if (!o) return;
   if (o.kind !== 'center' && dist(o.points[0], o.points.at(-1)) < 3) return;
   paint(dc, o, 0.5, true);
   if (a.insert === studio.items.length) return;

@@ -1,13 +1,13 @@
 import { centerBox } from '../geometry/center.js';
 import { defaultShadow } from '../model/shadows.js';
 import { svgShadows } from './shadows.js';
-import { vectorInk } from '../media/options.js';
+import { vectorPen } from '../media/options.js';
 import { petalGeometry } from '../geometry/shape.js';
 import { renderCenter } from '../render/centers/index.js';
 import { renderPetal } from '../render/petal.js';
 
 // Record the same vector paths as the canvas renderer in an editable SVG.
-function vectorFile(items, options, shadow = defaultShadow) {
+function* recordLayers(items, options, shadow = defaultShadow) {
   const cast = svgShadows(shadow);
   let out = [],
     clips = 0,
@@ -91,18 +91,19 @@ function vectorFile(items, options, shadow = defaultShadow) {
         out.push('</g>');
       },
     };
+  const styled = vectorPen(pen, options);
   for (const [index, item] of items.entries()) {
     let o = {
       ...item,
-      color: vectorInk(item.color, options),
       mode: 2,
     };
     const geometry = o.kind === 'center' ? null : petalGeometry(o);
     out.push(cast(o, geometry?.edge ?? centerBox(o)));
     out.push('<g opacity="' + o.opacity / 100 + '" id="layer' + index + '">');
-    if (o.kind === 'center') renderCenter(pen, o);
-    else renderPetal(pen, o, geometry);
+    if (o.kind === 'center') renderCenter(styled, o);
+    else renderPetal(styled, o, geometry);
     out.push('</g>');
+    yield;
   }
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800" stroke-linecap="round" stroke-linejoin="round">' +
@@ -111,4 +112,24 @@ function vectorFile(items, options, shadow = defaultShadow) {
   );
 }
 
-export { vectorFile };
+// The studio artwork and synchronous callers use the same path recorder.
+export function vectorFile(...args) {
+  const layers = recordLayers(...args);
+  let step;
+  do step = layers.next(); while (!step.done);
+  return step.value;
+}
+
+// Large downloads give the browser time to paint between groups of layers.
+export async function vectorDownload(...args) {
+  const layers = recordLayers(...args);
+  let until = performance.now() + 12;
+  for (;;) {
+    const step = layers.next();
+    if (step.done) return step.value;
+    if (performance.now() >= until) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      until = performance.now() + 12;
+    }
+  }
+}

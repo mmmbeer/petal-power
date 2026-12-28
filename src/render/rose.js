@@ -1,8 +1,9 @@
+import { centerFill, finishFold } from './centers/materials.js';
 import { came, leadScale, sheet } from './glass.js';
 import { dryEdge, hatchSurface } from './dry-media.js';
 import { mix, pi, randomSource } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
-import { contour, linePoints, sweepMark } from './marks.js';
+import { contour, lead, loadedBrush, linePoints, sweepMark } from './marks.js';
 import { petalMarks, pullWash } from './petal-detail.js';
 
 // Project a rolled edge into the shallow ellipse visible inside the bud.
@@ -31,8 +32,29 @@ export function coil(c, o, point, length) {
     shape(c,spiral(0),came,1,width*.65);
     return;
   }
-  shape(c, spiral(0).concat(spiral(.044).reverse()), shadow, .91);
-  shape(c, spiral(0).concat(spiral(.016).reverse()), o.color);
+  const width = length * .022;
+  const rim = spiral(0).concat(spiral(.044).reverse());
+  const path = (side, start = 0, end = 1) =>
+    Array.from({ length: start === end ? 1 : 101 }, (_, i) =>
+      turn(start + (end - start) * i / 100, .022 * (1 + side)));
+  const r = randomSource((o.variation ? o.seed : 632) ^ 0x524);
+  const paint = o.mode === 2 ? contour : shape;
+  paint(c, rim, centerFill(c, o, shadow, rim[12], rim[88], width), o.mode === 0 ? .65 : 1);
+  paint(c, spiral(0).concat(spiral(.016).reverse()), o.color, o.mode === 0 ? .73 : 1);
+  if (o.mode === 1 || o.mode === 7) {
+    for (let j = 0; j < 12; j++) {
+      const u = r() * 2 - 1;
+      lead(c, path(u, r() * .32, .64 + r() * .36), u < -.42 ? high : shadow,
+        .48 + r() * .75, o.mode === 1 ? .67 : .4, r);
+    }
+  } else if (o.mode === 3) {
+    for (let j = 0; j < 5; j++)
+      loadedBrush(c, (t, u) => turn((j + t) / 5, .012 + u * .012),
+        width * .55, o.color, shadow, high, r, false);
+  } else if (o.mode >= 4) {
+    finishFold(c, o, rim, path, width, shadow, high, 1, r);
+    return;
+  }
   sweepMark(c, spiral(0).reverse(), .005 * length, high, .94, o.mode);
 }
 

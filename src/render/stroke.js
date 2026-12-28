@@ -1,3 +1,4 @@
+import { vectorPen } from '../media/options.js';
 import { sprayMargin, dripMargin } from './graffiti.js';
 import { recordShadow } from './shadows.js';
 import { dist } from '../core/math.js';
@@ -26,8 +27,9 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   if (o.mode === 2 && o.opacity === 100 && (draft || lighting === null)) {
     ctx.save();
     ctx.lineCap = ctx.lineJoin = 'round';
-    if (center) renderCenter(ctx, o, draft);
-    else renderPetal(ctx, o, g);
+    const pen = vectorPen(ctx, o);
+    if (center) renderCenter(pen, o, draft);
+    else renderPetal(pen, o, g);
     ctx.restore();
     return;
   }
@@ -52,8 +54,9 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   c.scale(scale, scale);
   c.translate(-l, -t);
   c.lineCap = c.lineJoin = 'round';
-  if (center) renderCenter(c, o, draft);
-  else renderPetal(c, o, g, draft);
+  const pen = o.mode === 2 ? vectorPen(c, o) : c;
+  if (center) renderCenter(pen, o, draft);
+  else renderPetal(pen, o, g, draft);
   c.restore();
   if (o.mode === 0 && !draft) Watercolor.dry(c, stamp, o, g, l, t, W, H, scale);
   ctx.save();

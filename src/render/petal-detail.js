@@ -2,7 +2,7 @@
 // widens as the tuft opens. Separated hairs leave broken ends as it lifts.
 import { TAU, clamp, mix, pi, randomSource } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
-import { lead, loadedBrush } from './marks.js';
+import { lead, loadedBrush, sweepMark } from './marks.js';
 import { Watercolor } from '../wash/dry.js';
 
 function pullWash(c, o, g, base, dark, draft) {
@@ -114,3 +114,21 @@ function petalMarks(c, g, base, dark, white, mode, draft) {
 }
 
 export { petalMarks, pullWash };
+
+// A drying edge leaves broken deposits where the wash meets the paper.
+export function washEdge(c, o, pts, ink, L, r) {
+  const wet = Watercolor.amount(o);
+  const pooling = (o.pooling ?? 100) / 100;
+  for (let k = 0; k < 4; k++) {
+    const begin = Math.floor(((k + 0.39 * r()) * pts.length) / 4);
+    const segment = pts.slice(begin, begin + 19 + Math.floor(25 * r()));
+    sweepMark(
+      c,
+      segment,
+      Math.min(2.5, L * 0.004) * (0.56 + 0.75 * r()),
+      ink,
+      pooling * (0.19 + 0.29 * wet) * (0.63 + 0.47 * r()),
+      0,
+    );
+  }
+}

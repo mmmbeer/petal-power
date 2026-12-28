@@ -35,9 +35,23 @@ function paintBeardEye({
     stroke(O, at(a, end), eye ? 0.136 : 0.235, 0.062, accent, eye ? 0.61 : 0.68);
     if (eye)
       for (let i = -2; i <= 2; i++)
-        stroke(at(a, 0.11), at(a + i * 0.19, end * (0.45 + r() * 0.49)), 0.024, 0.036, accent, 0.77);
+        stroke(
+          at(a, 0.11),
+          at(a + i * 0.19, end * (0.45 + r() * 0.49)),
+          0.024,
+          0.036,
+          accent,
+          0.77,
+        );
     for (let k = -1; k <= 1; k++)
-      stroke(O, at(a + k * 0.16, end * (0.66 + r() * 0.26)), 0.034, 0.036, mix(accent, col, 0.18), 0.87);
+      stroke(
+        O,
+        at(a + k * 0.16, end * (0.66 + r() * 0.26)),
+        0.034,
+        0.036,
+        mix(accent, col, 0.18),
+        0.87,
+      );
     if (!eye)
       for (let k = 0; k < 35; k++) {
         const p = at(a + wobble(0.28), 0.17 + (0.68 * k) / 35);
@@ -53,7 +67,23 @@ function paintBeardEye({
   mound(O, eye ? 0.31 : 0.19, col, 5, 0.15);
   dab(O, rot, 0.127, dark);
 }
-function paintTrumpet({ col, accent, count, r, dark, light, rot, shift, at, fill, stroke, filaments }) {
+function paintTrumpet({
+  water,
+  vector,
+  mound,
+  col,
+  accent,
+  count,
+  r,
+  dark,
+  light,
+  rot,
+  shift,
+  at,
+  fill,
+  stroke,
+  filaments,
+}) {
   const rim = (a) => 0.92 + 0.079 * Math.sin(9 * (a - rot)) + 0.049 * Math.sin(a * 5);
   const ring = (scale, offset) =>
     Array.from(
@@ -78,7 +108,13 @@ function paintTrumpet({ col, accent, count, r, dark, light, rot, shift, at, fill
       0.83,
     );
   }
-  for (let j = 0; j < 6; j++) fill(ring(0.72 - 0.064 * j, j * 0.027), mix(accent, dark, j * 0.11), 0.66);
+  if (water || vector) {
+    for (let j = 0; j < 6; j++)
+      fill(ring(0.72 - 0.064 * j, j * 0.027), mix(accent, dark, j * 0.11), 0.66);
+  } else {
+    mound(at(rot, 0.06), 0.68, accent, 9, 0.076, 0.34, rot);
+    mound(at(rot, 0.14), 0.4, dark, 7, 0.047, 0.34, rot);
+  }
   filaments(count, 0, 0.39, light, light, 0.085);
 }
 function paintSpiralCurls({
