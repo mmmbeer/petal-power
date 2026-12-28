@@ -92,7 +92,7 @@ function bladeGeometry(o, spec) {
       let ripples =
         frill * len * Math.sin(i * 0.65 + phase + sign * 3) * t ** 6 * 0.48 * Math.min(1, (1 - t) * 110);
       let rough =
-        (o.mode === 2 ? 0 : o.mode === 3 ? 0.0015 : 0.004) * len * Math.min(1, 30 * t, 30 * (1 - t));
+        (o.mode === 2 || o.mode === 8 ? 0 : o.mode === 3 ? 0.0015 : 0.004) * len * Math.min(1, 30 * t, 30 * (1 - t));
       h[0] += dx * ripples + (r() - 0.5) * rough;
       h[1] += dy * ripples + (r() - 0.5) * rough;
       pts.push(h);

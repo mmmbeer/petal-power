@@ -35,4 +35,4 @@ function gradient(ctx, a, b, colors) {
   return g;
 }
 
-export { gradient, shape, surface };
+export { dot, gradient, shape, surface };

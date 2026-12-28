@@ -94,6 +94,7 @@
 <label id="waterLabel">Water load <output for="water"></output><input id="water" type="range" min="0" max="100" value="58" aria-label="Water load"><span class="waterScale" aria-hidden="true"><span>Dry brush</span><span>Wet wash</span></span></label>
 </div>
 <div class="section">
+<label class="foliage">Cast shadow<input id="castShadow" type="checkbox" checked role="switch"></label>
 <h3>Layer order</h3>
 <label id="groupLabel"><input type="checkbox" id="group">Reorder whole flower</label>
 <div id="order">
@@ -139,6 +140,14 @@
 <button class="close" data-i="x" title="Close"></button></div>
 <p>Applies to every stroke in this drawing.</p>
 <div class="sliders" id="styleSliders"></div>
+<div class="section" id="shadowPanel">
+<h3>Layer shadows</h3>
+<p>Shadows fall on layers below. Set strength to zero to turn them off.</p>
+<div class="sliders">
+<label>Direction <output for="shadowAngle"></output><input type="range" id="shadowAngle" min="0" max="359" aria-label="Shadow direction"></label>
+<label>Strength <output for="shadowStrength"></output><input type="range" id="shadowStrength" min="0" max="60" aria-label="Shadow strength"></label>
+</div>
+</div>
 </aside>
 <aside id="styles" class="sheet" aria-label="Illustration style">
 <div class="heading"><h2>Illustration style</h2><button class="close" data-i="x" title="Close"></button></div>

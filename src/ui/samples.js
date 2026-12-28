@@ -28,6 +28,8 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
       [72 + p[0], 79 + p[1]],
     ],
     mode: studio.mode,
+    ...(studio.mode===9 ? studio.options[9] : {}),
+    leading: studio.options[8]?.leading,
     water: +$('#brushWater').value,
     size: 100,
     variation: 100,

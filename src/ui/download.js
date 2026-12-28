@@ -31,7 +31,7 @@ function download(blob, ext) {
 }
 $('#svg').onclick = () =>
   download(
-    new Blob([vectorFile(studio.items, studio.options[2])], {
+    new Blob([vectorFile(studio.items, studio.options[2], studio.options.shadow)], {
       type: 'image/svg+xml',
     }),
     'svg',

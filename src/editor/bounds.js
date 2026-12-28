@@ -1,3 +1,5 @@
+import { sprayMargin, dripMargin } from '../render/graffiti.js';
+import { shadowReach } from '../model/shadows.js';
 import { dist } from '../core/math.js';
 import { S } from './canvases.js';
 import { studio } from './state.js';
@@ -27,6 +29,13 @@ function bounds(o) {
   }
   return boxes.get(o);
 }
+// Decorations affect repaint bounds, not the handles on the original gesture.
+function paintBounds(o) {
+  const box=bounds(o);
+  if (studio.mode !== 9 || studio.options[9]?.graffiti===0 || o.kind==='center') return box;
+  const [x,y,X,Y]=box;
+  return [x-sprayMargin,y-sprayMargin,X+sprayMargin,Y+dripMargin];
+}
 function damage(displayed) {
   if (!displayed || displayed.mode !== studio.mode ||
       displayed.options !== studio.options || !studio.items.length) return null;
@@ -38,13 +47,13 @@ function damage(displayed) {
     Y = 0;
   for (const o of [...prior, ...next]) {
     if (prior.has(o) === next.has(o)) continue;
-    const [a, b, c, d] = bounds(o);
+    const [a, b, c, d] = paintBounds(o);
     x = Math.min(x, a);
     y = Math.min(y, b);
     X = Math.max(X, c);
     Y = Math.max(Y, d);
   }
-  return [Math.max(0, x), Math.max(0, y), Math.min(S, X), Math.min(S, Y)];
+  return expand([x, y, X, Y], shadowReach);
 }
 function overlaps([x, y, X, Y], [a, b, c, d]) {
   return a < X && c > x && b < Y && d > y;
@@ -53,4 +62,4 @@ function expand([x, y, X, Y], by) {
   return [Math.max(0, x - by), Math.max(0, y - by), Math.min(S, X + by), Math.min(S, Y + by)];
 }
 
-export { bounds, damage, expand, overlaps };
+export { bounds, paintBounds, damage, expand, overlaps };

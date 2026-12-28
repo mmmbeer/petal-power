@@ -22,7 +22,7 @@ function centerBrushes(c, o, draft = false) {
   const dark = mix(col, '#240d28', 0.69),
     light = mix(col, '#fff7ba', 0.63);
   const water = o.mode === 0,
-    pencil = o.mode === 1,
+    pencil = o.mode === 1 || o.mode === 7 || o.mode === 6,
     oil = o.mode === 3,
     vector = o.mode === 2;
   const rot = (o.angle ?? -pi * 0.5) + (r() - 0.5) * v * (type === 'cup' ? 0 : 0.42);
@@ -114,6 +114,18 @@ function centerBrushes(c, o, draft = false) {
     if (draft) return;
     const bright = mix(ink, '#fffbd6', vector ? 0.46 : 0.61),
       shadow = mix(ink, '#210f25', 0.63);
+    if(o.mode===9 && o.graffiti!==0){
+      const amount=clamp((o.graffiti??100)/100,0,2);
+      shape(c,pts.concat([pts[0]]),'#160c2b',amount,clamp(size*R*.38*amount,.4,4));
+      fill([point(-.72,.1),point(-.29,-.75),point(.6,-.46),point(-.1,-.16)],'#fff8be',amount*.91);
+      return;
+    }
+    if (o.mode===4) {
+      const darkInk='#28212a';
+      shape(c,pts.concat([pts[0]]),darkInk,.97,clamp(size*R*.22,.54,2.7));
+      fill([point(-.68,-.04),point(-.19,-.78),point(.56,-.48),point(-.1,-.19)],bright);
+      return;
+    }
     if (pencil) {
       lead(c, pts.slice(0, 6), shadow, R * size * 0.18, 0.69, grain);
       lead(c, pts.slice(5), bright, R * size * 0.27, 0.78, grain);
@@ -167,6 +179,10 @@ function centerBrushes(c, o, draft = false) {
         t < 0.5 ? mix(low, ink, t * 2) : mix(ink, high, t * 2 - 1),
         !i ? (water ? 0.73 : pencil ? 0.62 : 1) : vector ? 0.77 : water ? 0.34 : 0.57,
       );
+    }
+    if (o.mode===4) {
+      const ring=outline(1,0);
+      shape(c,ring.concat([ring[0]]),'#28212a',1,clamp(radius*R*.08,1,6));
     }
     if (!vector && !draft) {
       for (let j = 0; j < (pencil ? 57 : oil ? 26 : 10); j++) {

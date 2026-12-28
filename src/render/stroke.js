@@ -1,3 +1,5 @@
+import { sprayMargin, dripMargin } from './graffiti.js';
+import { recordShadow } from './shadows.js';
 import { dist } from '../core/math.js';
 import { centerBox } from '../geometry/center.js';
 import { petalGeometry } from '../geometry/shape.js';
@@ -15,11 +17,13 @@ function prepareStamp() {
     willReadFrequently: true,
   });
 }
-function drawStroke(ctx, o, scale = 1, draft = false, capture = null) {
+function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting = null) {
   if (o.kind !== 'center' && dist(o.points[0], o.points.at(-1)) < 0.01) return;
   let center = o.kind === 'center',
     g = center ? null : petalGeometry(o);
-  if (o.mode === 2 && o.opacity === 100) {
+  // Final editor layers always use the same isolated stamp, including
+  // when lighting is switched off. Swatches and drafts can draw directly.
+  if (o.mode === 2 && o.opacity === 100 && (draft || lighting === null)) {
     ctx.save();
     ctx.lineCap = ctx.lineJoin = 'round';
     if (center) renderCenter(ctx, o, draft);
@@ -28,12 +32,14 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null) {
     return;
   }
   const box = center ? centerBox(o) : g.edge;
+  const mural = o.mode === 9 && !center && o.graffiti !== 0;
+  const pad = mural ? sprayMargin : 6;
   let xs = box.map((p) => p[0]),
     ys = box.map((p) => p[1]),
-    l = Math.floor(Math.min(...xs)) - 6,
-    t = Math.floor(Math.min(...ys)) - 6;
-  let width = Math.ceil(Math.max(...xs) - l) + 6,
-    height = Math.ceil(Math.max(...ys) - t) + 6;
+    l = Math.floor(Math.min(...xs)) - pad,
+    t = Math.floor(Math.min(...ys)) - pad;
+  let width = Math.ceil(Math.max(...xs) - l) + pad,
+    height = Math.ceil(Math.max(...ys) - t) + (mural ? dripMargin : 6);
   scale = Math.min(scale, (draft ? 900 : 2048) / Math.max(width, height));
   prepareStamp();
   const W = Math.ceil(width * scale),
@@ -56,6 +62,8 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null) {
   // Study playback taps the same wet mark before the next stroke reuses it.
   if (capture) capture(o, g, c.getImageData(0, 0, W, H), l, t, scale, ctx.globalAlpha);
   ctx.drawImage(stamp, 0, 0, W, H, l, t, W / scale, H / scale);
+  if (lighting)
+    recordShadow(lighting.map, lighting.settings, o, c, W, H, l, t, scale, ctx.globalAlpha);
   ctx.restore();
 }
 

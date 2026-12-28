@@ -35,7 +35,11 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Pen | Crosshatching and line weight |
 | Graphite | Paper grain and lead softness |
 | Stained glass | Lead weight and glass glow |
-| Spray paint | Overspray and droplets |
+| Spray paint | Graffiti, overspray and droplets |
+
+- **Woodblock ink** – Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines.
+- **Stained glass** – Use thinner **Lead weight** on narrow petals. Raise **Glass glow** to brighten the panes. The light on the lead follows the shadow direction.
+- **Spray paint** – Use **Graffiti** to control the dark outlines, bright accents and paint runs. Set it to zero for a soft airbrush finish. Set **Overspray** to zero for clean edges or **Droplets** to zero to keep the mist without runs or flecks.
 
 The studio saves each style’s settings with your drawing. Switching styles preserves those settings.
 
@@ -83,3 +87,11 @@ Press **?** to see shortcuts in the studio. Use Command in place of Ctrl on macO
 | Undo, redo | Ctrl+Z, Ctrl+Shift+Z |
 | Zoom in, zoom out, fit | +, −, 0 |
 | New canvas | Shift+N |
+
+## Set layer shadows
+
+Choose the gear beside **Illustration style**. Under **Layer shadows**, drag **Direction** toward the side where you want the shadow to fall. The arrow follows the slider. Release to repaint. The default is down and right at 45° with 16% strength. Set **Strength** to zero to turn shadows off across the drawing. Oil paint also uses the direction to light its ridges.
+
+Choose **Select**, then pick a part on the canvas or in **Layers**. Turn off **Cast shadow** to stop that part from shading anything below it. It can still receive shadows from other parts. Reordering changes which parts can receive each shadow. A single layer casts no shadow on bare paper.
+
+The settings stay with the drawing across style changes, undo, redo and reloads. Both PNG options include the effect. Editable SVG export uses vector artwork with masked blur filters.

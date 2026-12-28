@@ -90,7 +90,7 @@ function paintSurface(c, o, g, dark, white, draft) {
     if (major) shape(c, path.concat(tip.reverse()), pigment, alpha);
     if (pencil) lead(c, path, pigment, width * 0.84, alpha, detail);
     else shape(c, path, pigment, alpha * (major ? 0.71 : 0.63), width);
-    if (major && rib)
+    if (major && rib && !oil)
       shape(
         c,
         points.map(([t, s]) => pt(t, s - 0.036)),

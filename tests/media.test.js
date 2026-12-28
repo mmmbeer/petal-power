@@ -111,3 +111,64 @@ for (let y = 0; y < H; y++)
     if (mist[k]) outside++;
   }
 assert.ok(outside > 0, 'spray carries pigment outside the painted edge');
+
+// Warm and cool pigments with the same luminance must stay separate.
+const twoInks = x => x < 60 ? [248,0,0,255] : [0,100,0,255];
+const cleanOil = render(3, 50, 10, 20, 10, twoInks, { relief: 0, gloss: 0 });
+for (let i = 0; i < 200; i++) assert.equal(cleanOil[4*i + (i%20 < 10 ? 1 : 0)], 0);
+const leftOil = render(3, 0, 0, W, H, sample, { angle: 180 });
+const rightOil = render(3, 0, 0, W, H, sample, { angle: 0 });
+assert.notDeepEqual(leftOil, rightOil);
+for (let i = 3; i < leftOil.length; i += 4) assert.equal(leftOil[i], rightOil[i]);
+
+// Light ink still leaves an impression between the carved cuts.
+const pale = render(4, 0, 0, 64, 64, () => [255, 249, 211, 255]);
+let deposit = 0;
+for (let i = 3; i < pale.length; i += 4) deposit += pale[i];
+assert.ok(deposit > 64 * 64 * 205, 'woodblock retains pale ink');
+
+// A painted enamel boundary stays coloured. Only a lead strip should
+// become metal, and its highlight should move with the lighting direction.
+const panes = x => x < 40 ? [236, 102, 20, 255] : [22, 162, 237, 255];
+const joined = x => Math.abs(x - 40) <= 2 ? [18, 24, 33, 255] : panes(x);
+const enamel = render(8, 35, 16, 11, 1, panes);
+const east = render(8, 35, 16, 11, 1, joined, { angle: 0 });
+const west = render(8, 35, 16, 11, 1, joined, { angle: 180 });
+assert.ok(enamel[16] > enamel[18] + 70 && enamel[22] > enamel[20] + 70);
+assert.ok(east[22] < 75 && east[12] > west[12] && east[28] < west[28]);
+
+// Measure mist without the discrete droplets against a straight stencil.
+const stencil = x => x < 65 ? [180, 90, 60, 255] : [0, 0, 0, 0];
+const sprayEdge = mist => render(9, 65, 0, 48, 1, stencil, { mist, spatter: 0 });
+const fine = sprayEdge(100), wide = sprayEdge(200);
+assert.ok(fine[3] > fine[19] && fine[19] > fine[39] && fine[39] > 0);
+assert.deepEqual(Array.from(fine.slice(0, 3)), [180, 90, 60]);
+assert.equal(fine[4 * 21 + 3], 0);
+assert.ok(wide[4 * 21 + 3] > 0);
+assert.equal(wide[4 * 40 + 3], 0);
+console.log('Passed pale ink, lead and enamel separation, directional shine and mist falloff');
+
+// Black metal retains a dark crown with a traveling highlight, even when a
+// thick seam crosses the tile boundary. The highlight stays inside the lead.
+const wideCame = x => Math.abs(x - 60) <= 7 ? [18, 24, 33, 255] : panes(x);
+for (const angle of [0, 180]) {
+  const lead = render(8, 53, 0, 15, 50, wideCame, { angle });
+  const highlight = angle === 0 ? 2 : 12;
+  let bright = 0;
+  let black = 0;
+  for (let y = 0; y < 50; y++) {
+    bright += lead[(y * 15 + highlight) * 4 + 1];
+    black += lead[(y * 15 + 7) * 4 + 1];
+  }
+  assert.ok(black / 50 < 40 && bright / 50 > 130);
+  const right = render(8, 60, 0, 8, 50, wideCame, { angle });
+  for (let y = 0; y < 50; y++)
+    assert.deepEqual(right.slice(y * 32, y * 32 + 32), lead.slice(y * 60 + 28, (y + 1) * 60));
+}
+const softSpray = render(9, 65, 0, 32, 32, stencil, { graffiti: 0 });
+const mural = render(9, 65, 0, 32, 32, stencil, { graffiti: 100 });
+assert.notDeepEqual(mural, softSpray);
+for (let i = 0; i < mural.length; i += 4) {
+  if (softSpray[i+3] > 0) assert.ok(softSpray[i] >= softSpray[i+1]);
+}
+console.log('Passed rounded metal, dark crown, continuous reflections and graffiti control');

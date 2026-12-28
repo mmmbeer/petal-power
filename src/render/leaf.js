@@ -1,9 +1,11 @@
-import { technique } from './techniques.js';
+import { dryEdge, hatchSurface } from './dry-media.js';
+import { technique, usesOwnFill } from './techniques.js';
 import { TAU, clamp, interpolate, mix, pi, randomSource } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
 import { contour, lead, linePoints, loadedBrush, sweepMark } from './marks.js';
 
 function leafPaint(c, o, g, draft) {
+  if (usesOwnFill(o.mode)) return technique(c,o,g,draft);
   const { pt, len: L, edge, left, right, w, color, origin, tip, spec } = g;
   const type = spec?.[5] || 'branch',
     radial = type === 'radial',
@@ -131,6 +133,7 @@ function leafPaint(c, o, g, draft) {
       }
     }
   }
+  if (pencil) hatchSurface(c, g, g.detailSeed, o.mode, draft);
   function vein(pts, width, strength, main = false) {
     const size = L * width * (pencil ? 0.83 : water ? 0.89 : 1);
     // Pigment gathers below the ridge. Preserve a fine paper-colored crest.
@@ -260,8 +263,8 @@ function leafPaint(c, o, g, draft) {
   if (o.mode >= 4) technique(c, o, g, draft);
   if (!vector) {
     for (const margin of [left, right]) {
-      if (pencil) lead(c, margin, dark, L * 0.004, 0.76, grain);
-      else shape(c, margin, dark, water ? 0.38 : 0.47, Math.min(1.85, L * 0.0028));
+      if (pencil) dryEdge(c, margin, dark, L, grain);
+      else if (!oil) shape(c, margin, dark, water ? 0.38 : 0.47, Math.min(1.85, L * 0.0028));
       if (!minor && water)
         for (let j = 0; j < 2; j++) {
           const start = Math.floor(grain() * 86);

@@ -1,3 +1,4 @@
+import { readShadow } from '../model/shadows.js';
 import { clamp, mix } from '../core/math.js';
 
 // Sliders express a percentage of the original rendering strength.
@@ -11,11 +12,12 @@ export const controls = [
   { hatch: 'Crosshatching', nib: 'Line weight' },
   { tooth: 'Paper grain', softness: 'Lead softness' },
   { leading: 'Lead weight', glow: 'Glass glow' },
-  { mist: 'Overspray', spatter: 'Droplets' },
+  { graffiti: 'Graffiti', mist: 'Overspray', spatter: 'Droplets' },
 ];
 
 export function readOptions(raw) {
   const result = {};
+  if (raw?.shadow) result.shadow = readShadow(raw.shadow);
   controls.forEach((fields, mode) => {
     for (const key of Object.keys(fields)) {
       const value = raw?.[mode]?.[key];

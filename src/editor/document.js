@@ -35,6 +35,11 @@ $('#new').onclick = () => {
   commitSlider();
   let before = snapshot();
   studio.items = [];
+  if (studio.options.shadow) {
+    const { shadow, ...mediumOptions } = studio.options;
+    studio.options = mediumOptions;
+    sync();
+  }
   studio.selected = -1;
   refreshEditor();
   drawAll();

@@ -8,7 +8,8 @@ import { renderCenter } from '../render/centers/index.js';
 const hitPaths = new WeakMap();
 function centerPaths(o) {
   // Use the actual painted shapes, so an eraser can reach between stamens.
-  if (hitPaths.get(o)?.mode !== studio.mode) {
+  const leading = studio.mode === 8 ? studio.options[8]?.leading : undefined;
+  if (hitPaths.get(o)?.mode !== studio.mode || hitPaths.get(o)?.leading !== leading) {
     const fills = [],
       lines = [];
     let path;
@@ -40,6 +41,7 @@ function centerPaths(o) {
       {
         ...o,
         mode: studio.mode,
+        leading,
       },
       true,
     );
@@ -47,6 +49,7 @@ function centerPaths(o) {
       fills,
       lines,
       mode: studio.mode,
+      leading,
     });
   }
   return hitPaths.get(o);
