@@ -51,6 +51,7 @@ function togglePanel(id, trigger = document.activeElement) {
   opener = trigger;
   openPanel(id);
 }
+$('#styleGear').onclick = (e) => togglePanel('styleOptions', e.currentTarget);
 $('#medium').onclick = (e) => togglePanel('styles', e.currentTarget);
 $('#species').onclick = $('#showFlowers').onclick = (e) => togglePanel('library', e.currentTarget);
 $('#showSettings').onclick = (e) => togglePanel('settings', e.currentTarget);
@@ -62,7 +63,7 @@ compact.addEventListener('change', () => {
 document.addEventListener('pointerdown', (e) => {
   if (
     !e.target.closest(
-      'aside.open,#medium,#showFlowers,#showSettings,#species,#viewport,dialog,[data-tool]',
+      'aside.open,.stylePicker,#showFlowers,#showSettings,#species,#viewport,dialog,[data-tool]',
     )
   )
     closePanels();

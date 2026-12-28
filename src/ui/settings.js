@@ -1,3 +1,4 @@
+import { syncOptions } from './style-options.js';
 import { modes, naturalColors, studio } from '../editor/state.js';
 import { $, all, pressed } from './dom.js';
 import { showBrushHelp } from './help.js';
@@ -5,10 +6,12 @@ import { palette } from './palette.js';
 import { queueSamples } from './samples.js';
 
 const sliders = all('#brushPanel input[type=range]');
-let sampleMode = -1;
+let sampleMode = -1, sampleOptions;
 function sync() {
+  syncOptions();
   $('#brushWaterLabel').hidden = studio.mode !== 0;
-  if (sampleMode !== studio.mode) {
+  if (sampleMode !== studio.mode || sampleOptions !== studio.options) {
+    sampleOptions = studio.options;
     sampleMode = studio.mode;
     queueSamples();
   }
@@ -27,7 +30,6 @@ function sync() {
 function reset(activate) {
   $('#size').value = 100;
   $('#opacity').value = 100;
-  $('#variation').value = 35;
   $('#brushWater').value = 58;
   queueSamples();
   $('#snap').checked = true;

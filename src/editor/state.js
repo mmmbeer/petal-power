@@ -17,6 +17,7 @@ function snapshot() {
   return {
     items: studio.items,
     mode: studio.mode,
+    options: studio.options,
     selected: studio.selected,
     savedDrawing: studio.savedDrawing,
   };
@@ -31,6 +32,7 @@ const studio = {
   pan: [0, 0],
   tool: 'brush',
   mode: 0,
+  options: {},
   profile: 0,
   space: false,
   part: 'brush',

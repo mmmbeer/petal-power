@@ -19,9 +19,12 @@
 <div class="brand"><button id="openStudies" aria-haspopup="dialog" title="Open the studio flower studies"><canvas id="emblem" width="220" height="220"></canvas></button>Petal <i>Studio</i></div>
 <div class="doc"><input id="project" value="Untitled garden" aria-label="Drawing name" maxlength="50"><label for="project" data-i="edit"></label></div>
 </div>
+<div class="stylePicker">
 <button id="medium" aria-expanded="false" aria-controls="styles" title="Change the illustration style of the whole canvas">
 <span id="mediumMark"></span><span><small>Illustration style</small><strong id="mediumName"></strong></span><span data-i="down"></span>
 </button>
+<button id="styleGear" title="Illustration settings" aria-expanded="false" aria-controls="styleOptions" aria-haspopup="dialog" data-i="gear"></button>
+</div>
 <div class="actions">
 <button id="new" data-i="plus" aria-label="New canvas">New<span>canvas</span></button>
 <button id="export" data-i="download" aria-expanded="false" aria-controls="menu">Export</button>
@@ -49,11 +52,14 @@
 <div id="cursor"></div>
 </div>
 <div id="progress" role="status" hidden></div>
-<div class="foot">
+<footer class="foot">
 <div class="history">
 <button id="undo" data-i="undo" title="Undo (Ctrl Z)"></button>
 <button id="redo" data-i="redo" title="Redo (Ctrl Shift Z)"></button>
 <button id="showKeys" data-i="keyboard" title="Keyboard shortcuts (?)" aria-haspopup="dialog"></button>
+<a class="github" href="https://github.com/mmmbeer/petal-power" target="_blank" rel="noopener noreferrer" title="Petal Power on GitHub" aria-label="Petal Power on GitHub">
+<svg width="19" height="19" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-.94-2.7-.94-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4.01 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.5l-.01 2.17c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+</a>
 </div>
 <div class="selectionActions" hidden>
 <button data-delete data-i="trash" title="Delete selected part (Delete or Backspace)">Delete</button>
@@ -64,7 +70,7 @@
 <span class="divider"></span><button data-i="fit" id="fit" title="Fit canvas"></button>
 </div>
 
-</div></div>
+</footer></div>
 <div class="pocket">
 <button id="showFlowers" aria-controls="library" aria-expanded="false"><span class="mini"></span><span id="quickName"></span><span data-i="down"></span></button>
 <button id="showSettings" aria-controls="settings" aria-expanded="false" data-i="sliders">Brush</button>
@@ -117,7 +123,6 @@
 <div class="section sliders">
 <label>Width <output for="size"></output><input id="size" type="range" min="20" max="200" step="1"></label>
 <label>Opacity <output for="opacity"></output><input id="opacity" type="range" min="5" max="100"></label>
-<label>Variation <output for="variation"></output><input id="variation" type="range" min="0" max="100"></label>
 <label id="brushWaterLabel">Water load <output for="brushWater"></output><input id="brushWater" type="range" min="0" max="100" value="58" aria-label="Water load"><span class="waterScale" aria-hidden="true"><span>Dry brush</span><span>Wet wash</span></span></label>
 
 </div>
@@ -128,6 +133,13 @@
 
 </div>
 </main>
+<aside id="styleOptions" role="dialog" aria-labelledby="styleTitle" class="sheet">
+<div class="heading"><h2 id="styleTitle"></h2>
+<button id="resetStyle" data-i="reset" title="Reset this style"></button>
+<button class="close" data-i="x" title="Close"></button></div>
+<p>Applies to every stroke in this drawing.</p>
+<div class="sliders" id="styleSliders"></div>
+</aside>
 <aside id="styles" class="sheet" aria-label="Illustration style">
 <div class="heading"><h2>Illustration style</h2><button class="close" data-i="x" title="Close"></button></div>
 <p>Applies to the entire canvas, including existing strokes.</p>

@@ -17,6 +17,7 @@ function change(from, to) {
   ({
     items: studio.items,
     mode: studio.mode,
+    options: studio.options,
     selected: studio.selected,
     savedDrawing: studio.savedDrawing,
   } = from.pop());

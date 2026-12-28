@@ -1,6 +1,6 @@
 import { box, grain, integrate, light, paperNoise } from './fields.js';
 
-function oil(p, out, w, h, pad, x0, y0) {
+function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100 } = {}) {
   const l = light(p),
     n = l.length;
   const xx = new Float64Array(n),
@@ -82,7 +82,7 @@ function oil(p, out, w, h, pad, x0, y0) {
       G /= weight;
       B /= weight;
       z /= weight;
-      relief[i] = ((0.46 + 0.44 * z + (R + G + B) / 1150) * p[k + 3]) / 255;
+      relief[i] = (depth / 100) * ((0.46 + 0.44 * z + (R + G + B) / 1150) * p[k + 3]) / 255;
       if (x < pad || x >= w - pad || y < pad || y >= h - pad) continue;
       const j = 4 * ((y - pad) * width + x - pad);
       out[j] = R;
@@ -101,7 +101,7 @@ function oil(p, out, w, h, pad, x0, y0) {
       const inv = 1 / Math.sqrt(1 + u * u + v * v);
       const d = 0.6 * u + 0.8 * v,
         light = (1 + 0.92 * d) * inv;
-      const shine = 33 * Math.max(0, (0.919 + 0.397 * d) * inv) ** 44;
+      const shine = (gloss / 100) * 33 * Math.max(0, (0.919 + 0.397 * d) * inv) ** 44;
       for (let c = 0; c < 3; c++) out[j + c] = out[j + c] * (0.48 + 0.5 * light) + shine;
     }
 }

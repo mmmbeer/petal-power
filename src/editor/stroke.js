@@ -23,7 +23,7 @@ export function beginStroke(type, raw) {
     seed: Math.floor(Math.random() * 4294967295),
     size: +$('#size').value,
     opacity: +$('#opacity').value,
-    variation: +$('#variation').value,
+    variation: 100,
     water: studio.mode === 0 ? +$('#brushWater').value : 58,
     radius: (centerSpec(studio.profile)[4] * $('#size').value) / 100,
     color: studio.colors[type],

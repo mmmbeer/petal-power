@@ -1,3 +1,4 @@
+import { vectorFile } from '../src/export/svg.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodeDrawing, encodeDrawing } from '../src/model/drawing.js';
@@ -31,4 +32,26 @@ test('legacy styles migrate to the last stroke medium and blank sheets stay empt
   assert.deepEqual(decodeDrawing('{"items":[]}', modes).items, []);
   assert.equal(decodeDrawing('{"items":{}}', modes), null);
   assert.equal(decodeDrawing(null, modes), null);
+});
+
+test('style options round trip, limit invalid input and preserve saved stroke variation', () => {
+  const items = [{ variation: 12 }];
+  const options = { 0: { granulation: 0 }, 2: { saturation: 155 } };
+  const drawing = { items, mode: 2, options, savedDrawing: { items, mode: 0, options } };
+  assert.deepEqual(decodeDrawing(encodeDrawing(drawing, 'Rose'), modes), { ...drawing, name: 'Rose' });
+  const invalid = { 0: { pooling: -6, gloss: 20 }, 1: { pressure: 250 }, 2: { tint: 'bad' } };
+  assert.deepEqual(decodeDrawing(JSON.stringify({ items, options: invalid }), modes).options,
+    { 0: { pooling: 0 }, 1: { pressure: 200 } });
+});
+
+test('vector adjustments change SVG pigment without altering paths or source strokes', () => {
+  const [study] = studioStudies();
+  const before = JSON.stringify(study.strokes);
+  const normal = vectorFile(study.strokes);
+  for (const options of [{ saturation: 0 }, { tint: 170 }]) {
+    const changed = vectorFile(study.strokes, options);
+    assert.notEqual(changed, normal);
+    assert.deepEqual(changed.match(/ d="[^"]+"/g), normal.match(/ d="[^"]+"/g));
+  }
+  assert.equal(JSON.stringify(study.strokes), before);
 });

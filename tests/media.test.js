@@ -8,14 +8,14 @@ function sample(x, y) {
   const dark = x > 40 + Math.sin(y * 0.08) * 18;
   return [dark ? 45 : 200, 50 + (x % 23), dark ? 132 : 60, y < 36 ? 80 : 255];
 }
-function render(mode, x, y, w, h, src = sample) {
+function render(mode, x, y, w, h, src = sample, options) {
   const pad = Media.reach[mode],
     width = w + 2 * pad,
     height = h + 2 * pad;
   const pixels = new Uint8ClampedArray(width * height * 4);
   for (let j = 0; j < height; j++)
     for (let i = 0; i < width; i++) pixels.set(src(x + i - pad, y + j - pad), 4 * (j * width + i));
-  return Media.finish({ mode, x, y, w: width, h: height, pixels });
+  return Media.finish({ mode, options, x, y, w: width, h: height, pixels });
 }
 const modes = ['Watercolor', 'Colored pencil', 'Vector', 'Oil paint'];
 for (let i = 0; i < 4; i++) {
@@ -75,3 +75,22 @@ const deep = pencilField(47),
 assert.ok(deep.low >= 180 && soft.low >= 130);
 assert.ok(deep.average > soft.average + 12);
 console.log('Passed pencil texture, minimum coverage and burnished shadows');
+
+for (const [mode, keys] of [
+  [0, ['granulation', 'pooling']],
+  [1, ['grain', 'pressure']],
+  [3, ['relief', 'gloss']],
+]) {
+  const baseline = render(mode, 0, 0, W, H);
+  for (const key of keys) {
+    assert.deepEqual(render(mode, 0, 0, W, H, sample, { [key]: 100 }), baseline);
+    const custom = { [key]: 175 };
+    const full = render(mode, 0, 0, W, H, sample, custom);
+    assert.notDeepEqual(full, baseline, key + ' changes the result');
+    const crop = render(mode, 18, 24, 52, 35, sample, custom);
+    for (let y = 0; y < 35; y++) {
+      const i = ((24 + y) * W + 18) * 4;
+      assert.deepEqual(crop.slice(208 * y, 208 * (y + 1)), full.slice(i, i + 208));
+    }
+  }
+}

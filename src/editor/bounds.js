@@ -28,7 +28,8 @@ function bounds(o) {
   return boxes.get(o);
 }
 function damage(displayed) {
-  if (!displayed || displayed.mode !== studio.mode || !studio.items.length) return null;
+  if (!displayed || displayed.mode !== studio.mode ||
+      displayed.options !== studio.options || !studio.items.length) return null;
   const prior = new Set(displayed.items),
     next = new Set(studio.items);
   let x = S,

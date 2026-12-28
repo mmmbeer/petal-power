@@ -1,5 +1,3 @@
-/* Keep the tape behind every painted stroke, including edits at the edges. */
-#paper:before,#paper:after{z-index:0}
 #art{position:relative}
 #progress{width:max-content;max-width:94vw}
 #species{gap:clamp(6px,.86vw,14px)}
@@ -124,20 +122,25 @@
 }
 .selectionLeaf{
  position:absolute;pointer-events:none;z-index:-1;
- width:111%;height:143%;left:-5%;top:-21%;transform-origin:1% 59%;
  filter:drop-shadow(0 2px 1px #27462232)
 }
 .branch button{overflow:visible}
 .branch button:focus-visible{border-radius:32px 4px}
 @media(min-width:901px) and (min-height:551px){
- .branch button:nth-child(n){width:74%;margin-left:26%}
- .branch button:nth-child(3),.branch button:nth-child(9){margin-left:23%}
- .branch button:nth-child(5),.branch button:nth-child(6){margin-left:28%}
+ .branch button:nth-child(n){width:69%;margin-left:30%}
+ .branch button:nth-child(3),.branch button:nth-child(9){margin-left:28%}
+ .branch button:nth-child(5),.branch button:nth-child(6){margin-left:31%}
 }
 @media(max-width:900px) and (min-height:551px){
- nav{padding-top:22px;align-self:stretch}
+ nav{padding-top:26px;align-self:stretch}
  .branch .blade{transform-origin:50% 0}
- .selectionLeaf{width:144%;height:124%;left:-22%;top:-8%;transform-origin:41% 1%}
+ .branch button.active svg{color:#fffef0}
+ .branch button.active .blade{text-decoration:underline;text-underline-offset:3px}
+ .branch button svg,.branch .specimen{height:28px;width:32px;max-height:48%}
+ .branch .specimen img{width:auto;max-width:100%}
+ .branch button:nth-child(n){gap:5px}
+ .branch button.active:is([data-tool=leaf],[data-tool=stem],[data-tool=vine]) .specimen{background:#f4f7e9;border-radius:60% 20%;padding:2px}
+ .corner{width:18vw;bottom:-7vw}
  .branch button:nth-child(n){margin-block:0;min-height:0}
  .specimen img{max-height:100%;height:100%}
  .specimen{display:flex;min-height:0;justify-content:center}
@@ -147,11 +150,46 @@
 }
 @media(max-width:480px) and (min-height:551px){
  :root{--stem:clamp(112px,15.8dvh,136px)}
- .branch button:nth-child(n+8) .selectionLeaf{width:110%;left:-5%;height:145%;top:-22%;transform-origin:1% 59%}
+ .branch button:nth-child(n+8){gap:4px}
+ .branch button:nth-child(n+8) .blade{transform-origin:0 59%;text-decoration:none}
+ .branch button:nth-child(n+8) svg{width:19px}
  #studiesList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .studyPreview{width:min(110px,24vw)}
 }
 @media(max-height:550px){
  .branch button:nth-child(n){width:84%;margin-left:16%;padding-left:5%}
- .selectionLeaf{width:116%;left:-8%}
+}
+
+.stylePicker{display:flex;align-items:center;justify-self:center}
+#styleGear,.github{display:grid;place-items:center;width:38px;height:40px;color:var(--ink);flex:none}
+#styleGear:hover,#styleGear[aria-expanded=true],.github:hover{background:#fff9;color:#a53c33;border-radius:70% 20%}
+#styleGear svg{transition:transform .25s}
+#styleGear[aria-expanded=true] svg{transform:rotate(45deg)}
+#styleOptions{width:min(350px,94vw);left:calc((100% + var(--left) - var(--right))/2);translate:-50% 0;top:calc(var(--top) - 5px);transform-origin:center top}
+#styleSliders input{height:32px}
+#styleOptions .heading h2{font-size:1.35rem}
+@media(max-width:1050px){.github{width:32px}}
+@media(max-width:760px){#mediumMark{display:none}}
+@media(max-width:680px) and (min-height:551px){
+ .stylePicker{justify-self:end}
+ .doc input{max-width:min(32vw,calc(100vw - 237px))}
+ .doc{top:82px}
+ #medium small{font-size:.68rem}
+ .foot{grid-template-columns:auto auto}
+}
+@media(max-height:550px) and (max-width:640px){
+ header{grid-template-columns:auto 1fr auto}
+ .doc,#medium small{display:none}
+ #medium{gap:2px}
+ .brand{font-size:17px}
+ .actions{gap:6px;margin-right:6px}
+ .actions #new svg{display:none}
+ #export{padding:0 10px}
+ .branch button:nth-child(n){font-size:.75rem;gap:3%}
+}
+@media(max-width:390px),(max-height:550px){
+ .foot button,.github{width:30px}
+ .foot{width:calc(100% - 12px)}
+ #percent{width:44px}
+ .divider{margin:0 2px}
 }

@@ -1,5 +1,6 @@
+import { fitNode, fitLeaves, twigRim } from './vine-layout.js';
 import { selectionLeaf, toolNodes, cacheLeaves } from './vine-art.js';
-import { clamp, dist, interpolate, pi } from '../core/math.js';
+import { clamp, interpolate, pi } from '../core/math.js';
 import { easePetal } from '../geometry/petal.js';
 import { petalGeometry } from '../geometry/shape.js';
 import { surface } from '../render/canvas.js';
@@ -34,11 +35,12 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     },
     vine = petalGeometry(stroke);
   const leaf = selectionLeaf(stroke, surface, drawStroke);
+  const broad = selectionLeaf(stroke, surface, drawStroke, true);
   const nodes = toolNodes(all, surface);
   const leaves = cacheLeaves(vine, stroke, surface, leafPaint);
   const left = vine.rim(-1),
     right = vine.rim(1);
-  let horizontal,
+  let foliage, horizontal,
     scaleX,
     scaleY,
     originX,
@@ -61,12 +63,12 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     // On phones the same stroke turns clockwise across the brush row.
     length = horizontal ? w - 4 : h * (short.matches ? 1 : 1.045);
     scaleY = length / vine.len;
-    scaleX = Math.min(scaleY, horizontal ? 0.11 : w * (short.matches ? 0.00085 : 0.00145));
-    originX = horizontal ? 2 : w * (short.matches ? 0.098 : 0.151);
-    originY = horizontal ? -11 : length;
-    const top = horizontal ? -25 : -pad;
+    scaleX = Math.min(scaleY, horizontal ? 0.19 : short.matches ? 0.145 : 0.285);
+    originX = horizontal ? 2 : w * (short.matches ? 0.104 : 0.16);
+    originY = horizontal ? -9 : length;
+    const top = horizontal ? -34 : -pad;
     const width = horizontal ? w + 2 * pad : Math.ceil(w * 0.49) + 2 * pad,
-      height = horizontal ? 55 : length + 2 * pad;
+      height = horizontal ? 64 : length + 2 * pad;
     Object.assign(canvas.style, {
       left: -pad + 'px',
       top: top + 'px',
@@ -81,50 +83,20 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     ctx.scale(scaleX, scaleY);
     ctx.translate(-vine.origin[0], -vine.origin[1]);
     for (const n of nodes) {
-      const b = n.button;
-      const secondRow = horizontal && b.offsetTop > h * 0.45;
-      const upright = horizontal && !secondRow;
-      if (n.upright !== upright) {
-        n.upright = upright;
-        const img = n.highlight;
-        img.width = upright ? leaf.height : leaf.width;
-        img.height = upright ? leaf.width : leaf.height;
-        const c = img.getContext('2d');
-        if (upright) {
-          c.translate(leaf.height, 0);
-          c.rotate(Math.PI / 2);
-        }
-        c.drawImage(leaf, 0, 0);
+      const previous = n.upright;
+      fitNode(n, horizontal, h, originX, originY, length);
+      if (n.upright === previous) continue;
+      const img = n.highlight;
+      img.width = n.upright ? broad.height : leaf.width;
+      img.height = n.upright ? broad.width : leaf.height;
+      const c = img.getContext('2d');
+      if (n.upright) {
+        c.translate(broad.height, 0);
+        c.rotate(Math.PI / 2);
       }
-      const x = b.offsetLeft + b.offsetWidth * (horizontal ? 0.45 : 0.105);
-      const y = b.offsetTop + b.offsetHeight * (horizontal ? 0.12 : 0.57);
-      // Store the join and the tip in the same coordinate frame as the brush.
-      const distance = horizontal ? x - originX : originY - y;
-      const offset = horizontal ? y - originY : x - originX;
-      n.u = clamp((distance - (horizontal ? 4 : Math.min(15, h * 0.032))) / length, 0.02, 0.975);
-      n.end = [vine.origin[0] + offset / scaleX, vine.origin[1] - distance / scaleY];
-      n.second = secondRow;
-      // Fit the twig once. Its root follows the moving stalk while its tip
-      // remains attached to the tool, even when the user changes tools rapidly.
-      const base = vine.pt(n.u),
-        mid = interpolate(base, n.end, 0.5);
-      mid[1] -= Math.min(26, dist(base, n.end) * 0.21);
-      const twig = {
-        ...stroke,
-        kind: 'stem',
-        variation: 0,
-        size: Math.min(200, 27 / scaleX),
-        points: [base, mid, n.end],
-      };
-      const g = petalGeometry(twig);
-      const a = g.rim(-1),
-        outer = g.rim(1);
-      n.twig = {
-        base,
-        a,
-        b: outer,
-      };
+      c.drawImage(n.upright ? broad : leaf, 0, 0);
     }
+    foliage = fitLeaves(leaves, nodes, horizontal, short.matches, w, length);
     schedule();
   }
 
@@ -167,15 +139,9 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
   }
   function twig(n, f) {
     if (n.second || f <= 0) return;
-    const { base, a, b } = n.twig,
-      shift = bend(n.u);
-    const rim = (side) =>
-      a.map((p, i) => {
-        const t = i / (a.length - 1);
-        const q = interpolate(base, interpolate(p, b[i], (1 + side) / 2), f);
-        q[0] += shift * (1 - t * f);
-        return q;
-      });
+    const [x, y] = vine.pt(n.u);
+    const base = [(x + bend(n.u) - vine.origin[0]) * scaleX, (y - vine.origin[1]) * scaleY];
+    const rim = twigRim(n, base, f);
     paintStem(
       ctx,
       stroke,
@@ -202,8 +168,8 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
       (n.upright ? [spread, k] : [k, spread]).join(',') +
       ')';
     style.opacity = String(Math.min(1, k * 0.7) + 0.3 * easePetal((k - 0.5) * 2));
-    n.blade.style.color = k > 0.73 ? '#fffef0' : 'var(--ink)';
-    n.blade.style.textShadow = k > 0.73 ? '0 1px 3px #0b3023,0 0 4px #143c27' : '';
+    n.blade.style.color = !n.upright && k > 0.73 ? '#fffef0' : 'var(--ink)';
+    n.blade.style.textShadow = !n.upright && k > 0.73 ? '0 1px 3px #0b3023,0 0 4px #143c27' : '';
     return k !== target;
   }
   function draw(now) {
@@ -230,26 +196,8 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
       const open = 1 - (1 - t) ** 3;
       const stretch = 1 + 0.06 * Math.sin(t * Math.PI);
       const turn = (1 - open) * 19 - n.pull * 1.65 - kick * 0.47;
-      const raise = n.pull * 2.5 + kick * 0.5;
-      const transform = horizontal
-        ? 'translateY(' +
-          raise +
-          'px) rotate(' +
-          turn +
-          'deg) scale(' +
-          open * stretch +
-          ',' +
-          open +
-          ')'
-        : 'translateX(' +
-          raise +
-          'px) rotate(' +
-          turn +
-          'deg) scale(' +
-          open +
-          ',' +
-          open * stretch +
-          ')';
+      const scale = horizontal ? [open * stretch, open] : [open, open * stretch];
+      const transform = 'rotate(' + turn + 'deg) scale(' + scale.join(',') + ')';
       n.blade.style.transform = motion.matches || (t === 1 && !n.force) ? '' : transform;
       n.blade.style.opacity = t === 1 ? '' : String(clamp(t * 4));
     }
@@ -258,9 +206,13 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
     stalk(clamp(age));
+    ctx.save();
+    ctx.translate(...vine.origin);
+    ctx.scale(1 / scaleX, 1 / scaleY);
     for (const n of nodes) twig(n, easePetal((age - n.u) / 0.15));
+    ctx.restore();
     ctx.globalAlpha = 1;
-    for (const leaf of leaves) {
+    for (const leaf of foliage) {
       const u = leaf.u,
         t = clamp((age - u) / 0.29);
       if (!t) continue;
@@ -269,6 +221,7 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
       const spread = 1 - (1 - t) ** 3;
       ctx.save();
       ctx.translate(x + flex, y);
+      ctx.scale(leaf.scale / scaleX, leaf.scale / scaleY);
       ctx.rotate(
         -leaf.side * (1 - spread) * 0.84 + (bend(u + 0.045) - flex) * 0.006 + leaf.side * flex * 0.009,
       );
@@ -334,7 +287,10 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     }
     schedule();
   });
-  new ResizeObserver(measure).observe(branch);
+  const observer = new ResizeObserver(measure);
+  observer.observe(branch);
+  for (const n of nodes) observer.observe(n.button);
+  row.addEventListener?.('change', measure);
   measure();
 }
 

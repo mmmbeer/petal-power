@@ -11,7 +11,6 @@ function layout() {
     h = view.clientHeight;
   studio.fitSize = Math.max(100, Math.min(w - 24, h - 24));
   let size = studio.fitSize * studio.zoom;
-  paper.classList.toggle('zoomed', studio.zoom !== 1);
   studio.pan[0] = clamp(studio.pan[0], -size * 0.84, size * 0.84);
   studio.pan[1] = clamp(studio.pan[1], -size * 0.84, size * 0.84);
   Object.assign(paper.style, {

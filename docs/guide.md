@@ -14,7 +14,18 @@ For a tulip, draw upward from the bottom of the cup. Tap the guide for the side 
 
 ## Choose a finish
 
-**Brush style** determines the flower part you draw next. **Illustration style** repaints the entire sheet. In watercolor, lower **Water load** to show individual brush tracks. Increase it for softer transitions and more pigment along the edge. Select an existing stroke to adjust its water load.
+**Brush style** determines the flower part you draw next. **Illustration style** repaints the entire sheet. In watercolor, lower **Water load** to show individual brush tracks. Increase it for softer transitions and more pigment along the edge. Select an existing stroke to adjust its water load. New strokes use high variation automatically.
+
+Select the gear beside **Illustration style** to adjust the whole drawing. Release a slider to repaint. The reset button restores the current style to 100%. Undo and redo include style adjustments.
+
+| Style | Controls |
+| --- | --- |
+| Watercolor | Granulation and edge pooling |
+| Colored pencil | Paper grain and pencil pressure |
+| Vector | Color saturation and fill lightness, including SVG export |
+| Oil paint | Paint thickness and gloss |
+
+The studio saves each style’s settings with your drawing. Switching styles preserves those settings.
 
 ## Edit parts and layers
 

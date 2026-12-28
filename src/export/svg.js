@@ -1,9 +1,10 @@
+import { vectorInk } from '../media/options.js';
 import { petalGeometry } from '../geometry/shape.js';
 import { renderCenter } from '../render/centers/index.js';
 import { renderPetal } from '../render/petal.js';
 
 // Record the same vector paths as the canvas renderer in an editable SVG.
-function vectorFile(items) {
+function vectorFile(items, options) {
   let out = [],
     clips = 0,
     path = '',
@@ -89,6 +90,7 @@ function vectorFile(items) {
   for (let item of items) {
     let o = {
       ...item,
+      color: vectorInk(item.color, options),
       mode: 2,
     };
     out.push('<g opacity="' + o.opacity / 100 + '">');

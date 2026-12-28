@@ -19,6 +19,8 @@ Start at [index.html](../src/index.html) for the controls and [main.js](../src/m
 | Add or tune a flower | [Species](../src/catalog/species.js), [forms](../src/catalog/forms.js), [plans](../src/catalog/plans.js) | Stable numeric IDs and matching names across tables |
 | Change pigment patterns | [Pigment](../src/render/pigment.js), [surface](../src/render/surface.js), [petal detail](../src/render/petal-detail.js) | Use the stroke seed and local surface coordinates |
 | Add a center | [Dispatch](../src/render/centers/index.js), [brushes](../src/render/centers/brushes.js), [disks](../src/render/centers/disks.js), [stamens](../src/render/centers/stamens.js), [folds](../src/render/centers/folds.js) | Keep marks inside the selection and repaint bounds |
+| Adjust illustration settings | [Controls](../src/ui/style-options.js), [options](../src/media/options.js) | Save settings by medium and invalidate cached frames on change |
+| Fit the tool vine | [Layout](../src/ui/vine-layout.js), [animation](../src/ui/tool-vine.js) | Measure the button and attach the twig to its selection leaf |
 | Change watercolor | [Load](../src/wash/load.js), [settle](../src/wash/settle.js), [dry](../src/wash/dry.js), [paper effects](../src/media/watercolor.js) | Stroke drying precedes whole-image filtering |
 | Tune pencil or oil | [Pencil](../src/media/pencil.js), [oil](../src/media/oil.js), [fields](../src/media/fields.js) | Update filter padding in finish.js if sample reach changes |
 | Edit paths | [Picking](../src/editor/picking.js), [handles](../src/editor/handles.js), [dragging](../src/editor/transform.js), [transform math](../src/model/transform.js) | Compute each change from the original gesture |

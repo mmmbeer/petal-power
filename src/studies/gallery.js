@@ -22,11 +22,13 @@ function loadStudy(study) {
     studio.savedDrawing ??= {
       items: studio.items,
       mode: studio.mode,
+      options: studio.options,
     };
     studio.items = study.strokes;
     studio.mode = 0;
+    studio.options = {};
   } else {
-    ({ items: studio.items, mode: studio.mode } = studio.savedDrawing);
+    ({ items: studio.items, mode: studio.mode, options: studio.options = {} } = studio.savedDrawing);
     studio.savedDrawing = null;
   }
   studio.selected = -1;

@@ -1,13 +1,13 @@
-export function selectionLeaf(stroke, surface, drawStroke) {
+export function selectionLeaf(stroke, surface, drawStroke, broad = false) {
   // A Magnolia leaf from the same brush used on the sheet. Draw the pigment
   // once at high resolution and unfold each copy around the base of its vein.
-  const leaf = surface(480, 256);
+  const leaf = surface(480, broad ? 510 : 256);
   const mark = {
     ...stroke,
     kind: 'leaf',
     species: 13,
     id: 30,
-    points: [
+    points: broad ? [[5, 301], [233, 255], [475, 209]] : [
       [5, 151],
       [233, 129],
       [475, 97],
@@ -15,7 +15,7 @@ export function selectionLeaf(stroke, surface, drawStroke) {
     color: '#164730',
     variation: 8,
     seed: 681,
-    size: 77,
+    size: broad ? 152 : 77,
     water: 28,
   };
   drawStroke(leaf.getContext('2d'), mark);
@@ -44,7 +44,6 @@ export function toolNodes(all, surface) {
   });
 }
 export function cacheLeaves(vine, stroke, surface, leafPaint) {
-  const fraction = (y) => (vine.origin[1] - y) / vine.len;
   // Cache the brush's actual leaves in local coordinates. During movement only
   // their attachment, angle and scale change. Never repaint the user's sheet.
   return vine.parts.map((g) => {
@@ -60,7 +59,7 @@ export function cacheLeaves(vine, stroke, surface, leafPaint) {
     leafPaint(c, stroke, g, false);
     return {
       image,
-      u: fraction(y),
+      length: Math.hypot(g.tip[0] - x, g.tip[1] - y),
       x: l - x,
       y: t - y,
       side: Math.sign(g.tip[0] - x),

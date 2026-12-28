@@ -3,7 +3,7 @@ import { grain, paperNoise, unit } from './fields.js';
 // Each glaze has already dried in the coordinates of its brush path.
 // Paper tooth stays fixed to the sheet. No sheet-wide clouds or pooling
 // on unrelated color boundaries. Preserve transparent export coverage.
-function watercolor(p, out, w, h, pad, x0, y0) {
+function watercolor(p, out, w, h, pad, x0, y0, { granulation = 100, pooling = 100 } = {}) {
   const width = w - 2 * pad;
   for (let y = pad; y < h - pad; y++)
     for (let x = pad; x < w - pad; x++) {
@@ -16,10 +16,10 @@ function watercolor(p, out, w, h, pad, x0, y0) {
         j = ((y - pad) * width + x - pad) * 4;
       const fiber = grain(X, Y, 822) - 0.5,
         valley = paperNoise(X / 3.4, Y / 3.4, 701) - 0.5;
-      const tooth = 0.18 * fiber + 0.21 * valley;
+      const tooth = (granulation / 100) * (0.18 * fiber + 0.21 * valley);
       // Sparse granulation in paper depressions. Slightly deeper deposits
       // along exposed edges, independent of underlying pigment colors.
-      const rim = unit(
+      const rim = (pooling / 100) * unit(
         (4 * alpha - p[k - 4 + 3] - p[k + 4 + 3] - p[k - 4 * w + 3] - p[k + 4 * w + 3]) / 510,
       );
       const load = 1 + tooth + 0.26 * rim;

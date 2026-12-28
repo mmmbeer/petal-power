@@ -2,6 +2,7 @@ import { createTilePool } from './tile-pool.js';
 import { bounds, damage, expand, overlaps } from './bounds.js';
 import { S, art, back, bc, ctx, pendingInk } from './canvases.js';
 import { modes, snapshot, studio } from './state.js';
+import { vectorInk } from '../media/options.js';
 import { Media } from '../media/finish.js';
 import { drawStroke } from '../render/stroke.js';
 import { $ } from '../ui/dom.js';
@@ -11,6 +12,7 @@ function paint(c, o, draftScale = 1, isPreview = false) {
     c,
     {
       ...o,
+      color: studio.mode === 2 ? vectorInk(o.color, studio.options[2]) : o.color,
       mode: studio.mode,
     },
     draftScale,
@@ -48,12 +50,14 @@ function drawAll() {
   const area = damage(displayed),
     pad = Media.reach[studio.mode];
   const target = area ? expand(area, pad) : [0, 0, S, S];
-  if (displayed?.items !== studio.items) finishes.clear();
+  if (displayed?.items !== studio.items || displayed?.options !== studio.options) finishes.clear();
+  const sameBase = base?.mode === studio.mode &&
+    (studio.mode !== 2 || base.options[2] === studio.options[2]);
   const append =
-    base?.mode === studio.mode &&
+    sameBase &&
     base.items.length <= studio.items.length &&
     base.items.every((item, i) => item === studio.items[i]);
-  const repair = base?.mode === studio.mode && base.items === displayed?.items;
+  const repair = sameBase && base.items === displayed?.items;
   job = {
     repair,
     at: append ? base.items.length : 0,
@@ -167,6 +171,7 @@ function sourceTile({ x, y, w, h }) {
   const im = bc.getImageData(x - r, y - r, w + 2 * r, h + 2 * r);
   return {
     mode: studio.mode,
+    options: job.snapshot.options[job.snapshot.mode],
     pixels: im.data,
     x,
     y,

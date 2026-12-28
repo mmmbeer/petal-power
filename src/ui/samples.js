@@ -1,3 +1,4 @@
+import { vectorInk } from '../media/options.js';
 import { centerSpec, profiles } from '../catalog/species.js';
 import { pi } from '../core/math.js';
 import { naturalColors, studio } from '../editor/state.js';
@@ -19,7 +20,7 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
     kind: part,
     species: id,
     id: part === 'leaf' ? 30 : id,
-    color,
+    color: studio.mode === 2 ? vectorInk(color, studio.options[2]) : color,
     points: [
       [72 - p[0], 79 - p[1]],
       [71, 76],
@@ -28,7 +29,7 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
     mode: studio.mode,
     water: +$('#brushWater').value,
     size: 100,
-    variation: 32,
+    variation: 100,
     opacity: 100,
     seed: 632,
   };
@@ -71,6 +72,7 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
       im = c.getImageData(-pad, -pad, can.width + 2 * pad, can.height + 2 * pad);
     const data = Media.finish({
       mode: studio.mode,
+      options: studio.options[studio.mode],
       pixels: im.data,
       w: im.width,
       h: im.height,
@@ -103,8 +105,12 @@ function queueSamples() {
   if (!sampleFrame) sampleFrame = requestAnimationFrame(refreshSamples);
 }
 // Refresh the selected specimen first. Only render other thumbnails when visible.
+function sampleStyle() {
+  return studio.mode + ':' + JSON.stringify(studio.options[studio.mode]) +
+    (studio.mode === 0 ? ':' + $('#brushWater').value : '');
+}
 function refreshSpecimen(target, kind, id, color) {
-  const key = [kind, id, studio.mode, color, studio.mode === 0 ? $('#brushWater').value : ''].join(':');
+  const key = [kind, id, sampleStyle(), color].join(':');
   if (target.dataset.key === key) return;
   if (!samples.has(key)) {
     samples.set(key, samplePart(id, kind, sampleCanvas, color));
@@ -134,8 +140,7 @@ function refreshSamples() {
   }
   for (const button of visibleSamples) {
     const id = +button.dataset.species,
-      key =
-        studio.part + studio.mode + '-' + id + (studio.mode === 0 ? '-' + $('#brushWater').value : '');
+      key = [studio.part, sampleStyle(), id].join(':');
     if (button.dataset.sample === key || button.hidden) continue;
     if (!samples.has(key)) {
       samples.set(key, samplePart(id, studio.part, sampleCanvas));

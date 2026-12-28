@@ -1,6 +1,6 @@
 import { contrast, grain, light, paperNoise, unit } from './fields.js';
 
-function pencil(p, out, w, h, pad, x0, y0) {
+function pencil(p, out, w, h, pad, x0, y0, { grain: texture = 100, pressure: force = 100 } = {}) {
   const l = light(p);
   for (let y = pad; y < h - pad; y++)
     for (let x = pad; x < w - pad; x++) {
@@ -14,9 +14,9 @@ function pencil(p, out, w, h, pad, x0, y0) {
       // and burnishing here without imposing a second direction on the page.
       const tone = 1 - l[i] / 255,
         edge = unit((contrast(l, i, w, 1) + contrast(l, i, w, 2) * 0.48) / 115);
-      const tooth = grain(X, Y, 22) * 0.65 + paperNoise(X / 2.1, Y / 2.1, 876) * 0.35;
+      const tooth = 0.5 + (texture / 100) * (grain(X, Y, 22) * 0.65 + paperNoise(X / 2.1, Y / 2.1, 876) * 0.35 - 0.5);
       const pressure = unit(
-        0.27 + tone * 0.79 + edge * 0.26 + 0.13 * (paperNoise(X / 9, Y / 9, 781) - 0.5),
+        (force / 100) * (0.27 + tone * 0.79 + edge * 0.26 + 0.13 * (paperNoise(X / 9, Y / 9, 781) - 0.5)),
       );
       const gap = unit((tooth - 0.5 - 0.29 * pressure) * 3.4);
       const density = unit(0.84 + 0.185 * pressure - 0.31 * gap - 0.095 * (tooth - 0.5));
