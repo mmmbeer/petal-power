@@ -1,3 +1,4 @@
+import { glassCenter } from './glass.js';
 import { roseCenter } from '../rose.js';
 import { centerBrushes } from './brushes.js';
 import { paintPodHaloCrown, paintSeedsDiskRing, paintStars, paintTuftCone } from './disks.js';
@@ -29,6 +30,7 @@ const painters = {
 function renderCenter(c, o, draft = false) {
   const brushes = centerBrushes(c, o, draft);
   if (brushes.type === 'coil') return roseCenter(c, o);
+  if (o.mode === 8) return glassCenter(brushes);
   painters[brushes.type](brushes);
 }
 

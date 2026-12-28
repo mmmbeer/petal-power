@@ -1,6 +1,7 @@
 import { box, grain, integrate, light, paperNoise } from './fields.js';
 
-function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100 } = {}) {
+function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100, angle = 45 } = {}) {
+  const lx = Math.cos(angle * Math.PI / 180), ly = Math.sin(angle * Math.PI / 180);
   const l = light(p),
     n = l.length;
   const xx = new Float64Array(n),
@@ -24,7 +25,8 @@ function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100 } = {
       yy[i] = gy * gy;
       const X = x + x0 - pad,
         Y = y + y0 - pad;
-      fleck[i] = paperNoise(X / 2.6, Y / 2.6, 174) - 0.5 + 0.25 * (grain(X, Y, 341) - 0.5);
+      fleck[i] = .72 * (paperNoise(X / 2.4, Y / 2.4, 174) - .5)
+        + .48 * (paperNoise(X / 5.4, Y / 5.4, 922) - .5) + .12 * (grain(X, Y, 341) - .5);
     }
   for (const field of [xx, xy, yy]) integrate(field, w);
   // Principal axes of a local structure tensor. Blend in a gentle curving
@@ -66,8 +68,11 @@ function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100 } = {
           const t = i + Math.round(v) * w + Math.round(u),
             s = t * 4;
           if (!p[s + 3]) break;
-          const delta = (l[t] - l[i]) / 44;
-          const f = ((1 - step * 0.14) * p[s + 3]) / 255 / (1 + delta * delta);
+          // A yellow and a green can have equal luminance. Reject a
+          // different pigment even when its brightness happens to match.
+          const delta = ((p[s]-p[k])**2 + (p[s+1]-p[k+1])**2 + (p[s+2]-p[k+2])**2) / 4900;
+          if (delta > 3.5) break;
+          const f = ((1 - step * 0.13) * p[s + 3]) / 255 / (1 + delta);
           R += p[s] * f;
           G += p[s + 1] * f;
           B += p[s + 2] * f;
@@ -82,7 +87,12 @@ function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100 } = {
       G /= weight;
       B /= weight;
       z /= weight;
-      relief[i] = (depth / 100) * ((0.46 + 0.44 * z + (R + G + B) / 1150) * p[k + 3]) / 255;
+      // Local contrast across, rather than along, the pull measures
+      // strands laid over the underpainting. Crown the brighter deposits.
+      const normal = Math.round(dx[i]*2)*w - Math.round(dy[i]*2);
+      const ridge = (2*l[i] - l[i-normal] - l[i+normal]) / 255;
+      const body = .39 + .58*z + (R+G+B)/1420 + .54*Math.max(-.3, Math.min(.45, ridge));
+      relief[i] = depth / 100 * Math.max(.06, body) * p[k+3]/255;
       if (x < pad || x >= w - pad || y < pad || y >= h - pad) continue;
       const j = 4 * ((y - pad) * width + x - pad);
       out[j] = R;
@@ -99,10 +109,10 @@ function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100 } = {
       const u = relief[i + 1] - relief[i - 1],
         v = relief[i + w] - relief[i - w];
       const inv = 1 / Math.sqrt(1 + u * u + v * v);
-      const d = 0.6 * u + 0.8 * v,
+      const d = lx * u + ly * v,
         light = (1 + 0.92 * d) * inv;
-      const shine = (gloss / 100) * 33 * Math.max(0, (0.919 + 0.397 * d) * inv) ** 44;
-      for (let c = 0; c < 3; c++) out[j + c] = out[j + c] * (0.48 + 0.5 * light) + shine;
+      const shine = (gloss / 100) * 53 * Math.max(0, (0.936 + 0.352 * d) * inv) ** 51;
+      for (let c = 0; c < 3; c++) out[j + c] = out[j + c] * (0.36 + 0.62 * light) + shine;
     }
 }
 

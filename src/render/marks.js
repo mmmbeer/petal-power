@@ -103,7 +103,7 @@ function lead(c, pts, ink, size, pressure, r) {
 // adjacent tracks that follow the same turn, with varying paint loads.
 function loadedBrush(c, sample, width, ink, shade, glint, r, draft, opacity = 1) {
   const phase = r() * TAU,
-    n = draft ? 7 : 14,
+    n = draft ? 7 : 19,
     breaks = 0.07 + 0.15 * r(),
     lift = 0.12 + 0.44 * r();
   const track = (u, start, end) => {
@@ -124,21 +124,23 @@ function loadedBrush(c, sample, width, ink, shade, glint, r, draft, opacity = 1)
   };
   const ribbon = (u, v, tone, alpha) =>
     shape(c, track(u, 0, 1).concat(track(v, 1, 0)), tone, opacity * alpha);
-  ribbon(-1, 1, ink, 0.61);
+  ribbon(-1, 1, ink, 0.74);
   if (draft) return;
   ribbon(0.48, 0.95, shade, 0.21);
   ribbon(-0.91, -0.43, glint, 0.23);
-  const strands = clamp(Math.floor(width / 2.4), 2, 7);
+  // A fan separates into tufts. Each ridge has a pigment-rich furrow
+  // beside it and a slightly longer, much finer trail at the lifting end.
+  const strands = clamp(Math.round(width / 4.8), 2, 8);
   for (let j = 0; j < strands; j++) {
-    const u = ((j + r()) / strands) * 2 - 1,
-      path = track(u, r() * 0.21, 0.86 + 0.14 * r());
-    shape(
-      c,
-      path,
-      j % 3 ? glint : shade,
-      opacity * (0.17 + 0.28 * r()),
-      Math.min(1.6, width * (0.035 + 0.084 * r())),
-    );
+    const u = ((j + .15 + .7*r()) / strands) * 2 - 1;
+    const start = r() * .29, end = .64 + .36*r();
+    const widthAtRoot = clamp(width*(.036 + .066*r()), .32, 1.55);
+    const strength = opacity * (.18 + .29*r());
+    sweepMark(c, track(u, start, end), widthAtRoot, shade, strength, 3);
+    const crest = u - .52 / strands;
+    sweepMark(c, track(crest, start + .04, Math.min(1, end + .09)),
+      widthAtRoot * .72, glint, strength, 3);
+    if (j % 3 === 0) sweepMark(c, track(u+.1/strands, .51, 1), .52, glint, .39*opacity, 3);
   }
 }
 

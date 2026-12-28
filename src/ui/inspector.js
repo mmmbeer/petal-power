@@ -10,6 +10,7 @@ import { chip, partName } from './labels.js';
 function syncControls(except) {
   const o = studio.items[studio.selected];
   if (!o) return;
+  $('#castShadow').checked = o.castShadow !== false;
   const center = o.kind === 'center';
   if (center) {
     $('#radiusLabel').firstChild.textContent = o.cupCenter ? 'Height ' : 'Radius ';

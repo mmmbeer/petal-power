@@ -61,7 +61,7 @@ function petalMarks(c, g, base, dark, white, mode, draft) {
   const breadth = L * w;
   const count = pencil
     ? clamp(Math.round(breadth * 1.45), 25, 365)
-    : clamp(Math.round(breadth * 0.26), 17, 64);
+    : clamp(Math.round(breadth * .18), 14, 43);
   const n = Math.ceil(count * (draft ? 0.31 : 1));
   // Work in bands of related hue. A second pass deepens the attachment,
   // leaving the convex face lighter and the rolled edge in half shadow.
@@ -70,8 +70,8 @@ function petalMarks(c, g, base, dark, white, mode, draft) {
       u = ((i * 0.618034 + r() * 0.036) % 1) * 2 - 1;
     const start = pass === 0 ? 0.02 + r() * 0.17 : pass === 1 ? 0.22 + r() * 0.47 : 0.57 + r() * 0.32;
     const end = Math.min(0.998, start + (pass === 2 ? 0.25 : 0.38) + r() * 0.27);
-    const bow = (r() - 0.5) * 0.07,
-      turn = (r() - 0.5) * 0.074;
+    const bow = (r() - .5) * (oil ? .25 : .07);
+    const turn = (r() - .5) * (oil ? .36 : .074);
     const path = (t, offset = 0) =>
       pt(start + (end - start) * t, u + turn * t + bow * Math.sin(pi * t) + offset);
     const fold = Math.sin(phase + u * (4 + pleats) * 2.82) * 0.11;
@@ -82,14 +82,18 @@ function petalMarks(c, g, base, dark, white, mode, draft) {
       ? mix(tint, white, (oil ? 0.18 : 0.33) + r() * (oil ? 0.43 : 0.49))
       : mix(tint, dark, 0.09 + r() * 0.67);
     if (oil) {
-      const width = 0.048 + r() * 0.125;
+      // Broad, skewed brush faces pick up warm highlights on the
+      // convex side and the darker underpainting at each turn.
+      const width = .12 + r() * .23;
+      const skew = (r() - .5) * .18;
+      const load = mix(pigment, high ? '#ffebbd' : '#481532', .04 + .15 * r());
       loadedBrush(
         c,
-        (t, s) => path(t, width * s),
+        (t, s) => path(clamp(t + skew*s), width * s),
         width * breadth,
-        pigment,
-        mix(pigment, dark, 0.65),
-        mix(pigment, white, 0.44),
+        load,
+        mix(load, mix(dark, '#481532', .35), .65),
+        mix(load, white, .4),
         r,
         draft,
       );
@@ -102,7 +106,9 @@ function petalMarks(c, g, base, dark, white, mode, draft) {
         },
         (_, k) => path(k / steps, drift * Math.sin(((pi * k) / steps) * 1.8)),
       );
-      lead(c, pts, pigment, 0.48 + 1.04 * r(), 0.29 + 0.37 * r(), r);
+      const pressure = clamp(.25 + .34*r() + .19*u*u + (pass === 0 ? .16 : 0));
+      const pencilInk = high ? pigment : mix(pigment, '#5c193b', pressure*.25);
+      lead(c, pts, pencilInk, .42 + .94 * r(), pressure, r);
     }
   }
 }

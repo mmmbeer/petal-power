@@ -193,3 +193,10 @@
  #percent{width:44px}
  .divider{margin:0 2px}
 }
+
+#shadowPanel p{font-size:.875rem;color:var(--muted);line-height:1.35;margin:6px 0 12px}
+#shadowPanel output[for=shadowAngle]::before{
+  content:'';display:inline-block;vertical-align:-2px;width:16px;height:16px;margin-right:7px;
+  background:var(--green);transform:rotate(var(--angle));clip-path:polygon(0 42%,62% 42%,45% 12%,100% 50%,45% 88%,62% 58%,0 58%)
+}
+#editor .foliage{margin-bottom:12px}

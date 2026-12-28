@@ -1,10 +1,12 @@
+import { came, leadScale, sheet } from './glass.js';
+import { dryEdge, hatchSurface } from './dry-media.js';
 import { mix, pi, randomSource } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
 import { contour, linePoints, sweepMark } from './marks.js';
 import { petalMarks, pullWash } from './petal-detail.js';
 
 // Project a rolled edge into the shallow ellipse visible inside the bud.
-function coil(c, o, point, length) {
+export function coil(c, o, point, length) {
   const shadow = mix(o.color, '#200019', .75);
   const high = mix(o.color, '#ffb8a3', .63);
   const phase = .6 + (randomSource(o.seed)() - .5) * (o.variation ?? 0) * .013;
@@ -14,6 +16,21 @@ function coil(c, o, point, length) {
     return point(Math.cos(angle) * radius, .93 + Math.sin(angle) * radius * .365 - d);
   };
   const spiral = (d) => Array.from({length:101}, (_, i) => turn(i / 100, d));
+  if (o.mode === 8) {
+    const width=Math.min(length*.014*leadScale(o),8);
+    // Both the guided bud and a separately painted coil use the same cut.
+    for(const scale of [1,.55]){
+      const oval=Array.from({length:65},(_,i)=>{
+        const a=2*pi*i/64;
+        return point(.184*scale*Math.cos(a),.926+.067*scale*Math.sin(a));
+      });
+      const colors=scale===1?[shadow,o.color,high]:[high,o.color,shadow];
+      shape(c,oval,c.createLinearGradient?sheet(c,oval[6],oval[40],colors):o.color);
+      shape(c,oval,came,1,width);
+    }
+    shape(c,spiral(0),came,1,width*.65);
+    return;
+  }
   shape(c, spiral(0).concat(spiral(.044).reverse()), shadow, .91);
   shape(c, spiral(0).concat(spiral(.016).reverse()), o.color);
   sweepMark(c, spiral(0).reverse(), .005 * length, high, .94, o.mode);
@@ -42,6 +59,7 @@ export function paintRose(c, o, g, draft) {
   band(-.62, -.22, high, .18);
   if (o.mode === 0) pullWash(c, o, g, dark, dark, draft);
   if (o.mode === 1 || o.mode === 3) petalMarks(c, g, dark, dark, high, o.mode, draft);
+  if (o.mode === 1) hatchSurface(c, g, o.variation ? o.seed : 632, o.mode, draft);
   if (!side) coil(c, o, g.project, len);
   else {
     // The facing margin crosses the bud. Turn the lip out, leaving a
@@ -53,5 +71,6 @@ export function paintRose(c, o, g, draft) {
     sweepMark(c, lip(.2).slice(9), len * .006, dark, .79, o.mode);
   }
   c.restore();
-  shape(c, edge, dark, .68, Math.min(2.2, len * .005));
+  if (o.mode === 1) dryEdge(c, edge, dark, len, g.r);
+  else if (o.mode !== 3) shape(c, edge, dark, .68, Math.min(2.2, len * .005));
 }

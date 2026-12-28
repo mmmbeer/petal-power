@@ -1,10 +1,14 @@
+import { centerBox } from '../geometry/center.js';
+import { defaultShadow } from '../model/shadows.js';
+import { svgShadows } from './shadows.js';
 import { vectorInk } from '../media/options.js';
 import { petalGeometry } from '../geometry/shape.js';
 import { renderCenter } from '../render/centers/index.js';
 import { renderPetal } from '../render/petal.js';
 
 // Record the same vector paths as the canvas renderer in an editable SVG.
-function vectorFile(items, options) {
+function vectorFile(items, options, shadow = defaultShadow) {
+  const cast = svgShadows(shadow);
   let out = [],
     clips = 0,
     path = '',
@@ -87,15 +91,17 @@ function vectorFile(items, options) {
         out.push('</g>');
       },
     };
-  for (let item of items) {
+  for (const [index, item] of items.entries()) {
     let o = {
       ...item,
       color: vectorInk(item.color, options),
       mode: 2,
     };
-    out.push('<g opacity="' + o.opacity / 100 + '">');
+    const geometry = o.kind === 'center' ? null : petalGeometry(o);
+    out.push(cast(o, geometry?.edge ?? centerBox(o)));
+    out.push('<g opacity="' + o.opacity / 100 + '" id="layer' + index + '">');
     if (o.kind === 'center') renderCenter(pen, o);
-    else renderPetal(pen, o, petalGeometry(o));
+    else renderPetal(pen, o, geometry);
     out.push('</g>');
   }
   return (

@@ -1,10 +1,11 @@
+import { dryEdge, hatchSurface } from './dry-media.js';
 import { paintRose } from './rose.js';
-import { technique } from './techniques.js';
+import { technique, usesOwnFill } from './techniques.js';
 import { throats } from '../catalog/species.js';
 import { dist, mix } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
 import { leafPaint } from './leaf.js';
-import { contour, lead, linePoints, sweepMark } from './marks.js';
+import { contour, linePoints, sweepMark } from './marks.js';
 import { petalMarks, pullWash } from './petal-detail.js';
 import { paintThroat } from './pigment.js';
 import { paintStem } from './stem.js';
@@ -27,6 +28,7 @@ function renderPetal(c, o, g, draft = false) {
     return;
   }
   if (g.mark === 'leaf') return leafPaint(c, o, g, draft);
+  if (usesOwnFill(o.mode)) return technique(c,o,g,draft);
   if (g.rose) {
     paintRose(c, o, g, draft);
     if (o.mode >= 4) technique(c, o, g, draft);
@@ -108,14 +110,14 @@ function renderPetal(c, o, g, draft = false) {
   paintThroat(c, o, g, base, white);
   if (water) pullWash(c, o, g, base, dark, draft);
   else if (pencil || oil) petalMarks(c, g, base, dark, white, o.mode, draft);
+  if (pencil) hatchSurface(c, g, o.variation ? o.seed : 632, o.mode, draft);
   paintSurface(c, o, g, dark, white, draft);
   c.restore();
   if (o.mode >= 4) technique(c, o, g, draft);
   if (!vector) {
     if (pencil) {
       for (const side of [left, right]) {
-        lead(c, side, dark, L * 0.004, 0.76, r);
-        lead(c, side.slice(43, 114), shade, L * 0.0027, 0.58, r);
+        dryEdge(c, side, mix(dark, '#3b1433', .31), L, r);
       }
     } else if (water) {
       // A drying edge follows the wash perimeter. Avoid a continuous pen line.
@@ -135,7 +137,7 @@ function renderPetal(c, o, g, draft = false) {
           );
         }
       }
-    } else shape(c, edge, dark, 0.47, Math.min(1.85, L * 0.0028));
+    } else if (!oil) shape(c, edge, dark, 0.47, Math.min(1.85, L * 0.0028));
   }
 }
 

@@ -1,3 +1,4 @@
+import { defaultShadow } from '../model/shadows.js';
 import { modes, snapshot, studio } from '../editor/state.js';
 import { remember } from '../editor/history.js';
 import { drawAll } from '../editor/render.js';
@@ -44,6 +45,7 @@ function makeSlider(key, name) {
 }
 
 export function syncOptions() {
+  syncShadows();
   const fields = controls[studio.mode];
   if (currentMode !== studio.mode) {
     currentMode = studio.mode;
@@ -62,3 +64,34 @@ $('#resetStyle').onclick = () => {
   apply({});
   $('#styleOptions .close').focus();
 };
+
+const angle = $('#shadowAngle'), strengthInput = $('#shadowStrength');
+const directions = ['Right', 'Down right', 'Down', 'Down left', 'Left', 'Up left', 'Up', 'Up right'];
+function displayShadow(input) {
+  const value = +input.value;
+  const text = input === angle ? directions[Math.round(value / 45) % 8] + ' · ' + value + '°'
+    : value ? value + '%' : 'Off';
+  input.previousElementSibling.value = text;
+  input.style.setProperty('--value', 100 * value / input.max + '%');
+  input.setAttribute('aria-valuetext', text);
+  if (input === angle) input.parentNode.style.setProperty('--angle', value + 'deg');
+}
+function syncShadows() {
+  const shadow = studio.options.shadow ?? defaultShadow;
+  angle.value = shadow.angle;
+  strengthInput.value = shadow.strength;
+  displayShadow(angle);
+  displayShadow(strengthInput);
+}
+for (const input of [angle, strengthInput]) {
+  input.oninput = () => displayShadow(input);
+  input.onchange = () => {
+    if (studio.active) return syncShadows();
+    commitSlider();
+    const before = snapshot();
+    const shadow = { angle: +angle.value, strength: +strengthInput.value };
+    studio.options = { ...studio.options, shadow };
+    drawAll();
+    remember(before);
+  };
+}

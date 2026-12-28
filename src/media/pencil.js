@@ -14,12 +14,18 @@ function pencil(p, out, w, h, pad, x0, y0, { grain: texture = 100, pressure: for
       // and burnishing here without imposing a second direction on the page.
       const tone = 1 - l[i] / 255,
         edge = unit((contrast(l, i, w, 1) + contrast(l, i, w, 2) * 0.48) / 115);
-      const tooth = 0.5 + (texture / 100) * (grain(X, Y, 22) * 0.65 + paperNoise(X / 2.1, Y / 2.1, 876) * 0.35 - 0.5);
+      // Fixed pulp and finer fibres. A crossing stroke fills the same
+      // depressions as the previous pass. Light pressure skips the valleys.
+      const tooth = .5 + texture / 100 * (
+        .55 * grain(X,Y,22) + .29 * paperNoise(X/2.1,Y/2.1,876)
+        + .16 * paperNoise((X+.26*Y)/5.8,Y/1.1,61) - .5);
+      const local = (l[i-2]+l[i+2]+l[i-2*w]+l[i+2*w]-4*l[i])/255;
+      const track = Math.max(-.42, Math.min(.42, local));
       const pressure = unit(
-        (force / 100) * (0.27 + tone * 0.79 + edge * 0.26 + 0.13 * (paperNoise(X / 9, Y / 9, 781) - 0.5)),
+        (force / 100) * (0.18 + tone * 0.9 + edge * 0.17 + .47*track + 0.13 * (paperNoise(X / 9, Y / 9, 781) - 0.5)),
       );
-      const gap = unit((tooth - 0.5 - 0.29 * pressure) * 3.4);
-      const density = unit(0.84 + 0.185 * pressure - 0.31 * gap - 0.095 * (tooth - 0.5));
+      const gap = unit((tooth - .35 - .39 * pressure) * 3.6);
+      const density = Math.max(.42 + .34*pressure, unit(.75 + .28 * pressure - (.32 - .11*pressure)*gap - .12*(tooth-.5)));
       // Bind like pigments together in the heavily worked areas. Do not
       // pull color from a different surface or transparent paper.
       let rr = 0,
@@ -33,8 +39,8 @@ function pencil(p, out, w, h, pad, x0, y0, { grain: texture = 100, pressure: for
         bb += weight * p[4 * z + 2];
         total += weight;
       }
-      const amount = (0.25 * pressure * (1 - edge)) / (total || 1);
-      const value = 1 - 0.09 * edge - 0.038 * pressure + 0.147 * (tooth - 0.5);
+      const amount = (0.14 * pressure * (1 - edge)) / (total || 1);
+      const value = 1.025 - .1*edge - .09*pressure - .18*track + .29*(tooth-.5);
       for (let c = 0; c < 3; c++) {
         const channel = p[k + c],
           adjacent = c === 0 ? rr : c === 1 ? gg : bb;
