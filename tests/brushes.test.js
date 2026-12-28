@@ -209,8 +209,8 @@ console.log('Passed 31 leaf and center pairs in 10 media with distinct shapes an
 // the seeds, anthers or lobes. The center eraser uses these same silhouettes.
 {
   function silhouettes(item, draft) {
-    const fills = [];
-    let current;
+    const fills = [], clips = [];
+    let current, clip;
     const pen = {
       beginPath() {
         current = [];
@@ -223,8 +223,12 @@ console.log('Passed 31 leaf and center pairs in 10 media with distinct shapes an
       },
       closePath() {},
       stroke() {},
+      save() { clips.push(clip); },
+      clip() { clip = current; },
+      restore() { clip = clips.pop(); },
       fill() {
-        fills.push(current);
+        // The marker traverses the bounding box inside a silhouette clip.
+        fills.push(clip ?? current);
       },
     };
     renderCenter(pen, item, draft);

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { paintStem } from '../src/render/stem.js';
+import { brushVine } from '../src/studies/drawings.js';
 import { animateVine } from '../src/ui/tool-vine.js';
 
 function simulate(horizontal, reduced) {
@@ -11,6 +13,10 @@ function simulate(horizontal, reduced) {
   const idle = () => {};
   const ctx = new Proxy(
     {
+      createLinearGradient(...coords) {
+        assert(coords.every(Number.isFinite));
+        return { addColorStop: idle };
+      },
       drawImage() {
         painted++;
       },
@@ -94,10 +100,17 @@ function simulate(horizontal, reduced) {
       style: {},
     }),
     drawStroke: (c, o) => assert.equal(o.kind, 'leaf'),
-    brushVine: () => ({ kind: 'vine' }),
+    brushVine,
     petalGeometry: () => geom,
     leafPaint: idle,
-    paintStem: (c, o, g) => assert(g.stalk.flat().every(Number.isFinite)),
+    paintStem(c, o, g, draft) {
+      assert(g.stalk.flat().every(Number.isFinite));
+      assert(g.len > 0 && Number.isFinite(g.len));
+      assert.deepEqual(g.pt(0, -1), g.stalk[0]);
+      assert.deepEqual(g.pt(1, 1), g.stalk[g.stalk.length / 2]);
+      // Run the real watercolor painter on both the growing vine and its twigs.
+      paintStem(c, o, g, draft);
+    },
     pi: Math.PI,
     clamp: (x, l = 0, h = 1) => Math.min(h, Math.max(l, x)),
     dist: () => 40,

@@ -1,3 +1,4 @@
+import { markerFill } from '../marker.js';
 import { centerFill, finishDab, finishFold } from './materials.js';
 import { centerSpec } from '../../catalog/species.js';
 import { TAU, clamp, dist, interpolate, mix, pi, randomSource } from '../../core/math.js';
@@ -62,7 +63,13 @@ function centerBrushes(c, o, draft = false) {
     }
     const area = (a, b, rough = 0) => path(a, 0, 1, rough).concat(path(b, 1, 0, rough));
     const rim = area(-1, 1, vector ? 0 : pencil ? 0.065 : 0.11);
+    if (o.mode === 5 && width * R >= 4)
+      return markerFill(c, o, rim, ink, Math.atan2(-dy, -dx), grain, alpha);
     fill(rim, centerFill(c, o, ink, p, q, width * R), alpha * (water ? 0.61 : pencil ? 0.79 : 1));
+    if (o.mode === 5) {
+      shape(c, path(0.7), shade, alpha * (.22 + .0015 * (o.bleed ?? 100)), width * R * .47);
+      return;
+    }
     if (draft) return;
     if (vector) {
       if (!small) fill(area(0.39, 1), shade, alpha * 0.52);
@@ -121,6 +128,8 @@ function centerBrushes(c, o, draft = false) {
         d = 1 + 0.16 * Math.sin(3 * t + b) + 0.07 * Math.cos(5 * t - b);
       pts.push(point(d * Math.cos(t), d * Math.sin(t)));
     }
+    if (o.mode === 5 && size * R >= 8 && !packed)
+      return markerFill(c, o, pts, ink, a, grain);
     fill(pts, centerFill(c, o, ink, pts[7], pts[2], size * R), water ? 0.72 : pencil ? 0.84 : 1);
     if (draft) return;
     const bright = mix(ink, '#fffbd6', vector ? 0.46 : 0.61),
@@ -181,6 +190,7 @@ function centerBrushes(c, o, draft = false) {
     if (!water && !vector) {
       const ring = outline(1, 0),
         width = radius * R;
+      if (o.mode === 5) return markerFill(c, o, ring, ink, rot, grain);
       fill(ring, centerFill(c, o, ink, ring[51], ring[11], width));
       // Work across the curved face in parallel arcs that stop inside the rim.
       const path = (side, start = 0, end = 1) =>

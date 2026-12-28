@@ -1,4 +1,4 @@
-# Painting in Petal Studio
+# Painting in PetalPower
 
 [Open the studio](https://petals.fairway3games.com) · [Project overview](../README.md) · [Code map](code-map.md)
 
@@ -22,7 +22,7 @@ With snapping off, use **Center** for the bud and **Petal** for individual wrapp
 
 **Brush style** determines the flower part you draw next. **Illustration style** repaints the entire sheet. In watercolor, lower **Water load** to show individual brush tracks. Increase it for softer transitions and more pigment along the edge. Select an existing stroke to adjust its water load. New strokes use high variation automatically.
 
-Select the gear beside **Illustration style** to adjust the whole drawing. Release a slider or arrow key to repaint every layer in one undo step. During longer redraws, a daisy appears above the drawing. Its petals drift to the right until the new image is ready. The reset button restores the current style to 100%. Undo and redo include style adjustments.
+Select the gear beside **Illustration style** to adjust the whole drawing. Release a slider or arrow key to repaint every layer in one undo step. During longer redraws, a daisy appears above the drawing. Its petals drift to the right until the new image is ready. The reset button restores the current style’s defaults. Undo and redo include style adjustments.
 
 | Style | Controls |
 | --- | --- |
@@ -31,12 +31,13 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Vector | Color saturation and fill lightness, including SVG export |
 | Oil paint | Paint thickness and gloss |
 | Woodblock ink | Wood grain and ink load |
-| Markers | Ink saturation and edge bleed |
+| Markers | Ink saturation, edge bleed and stroke overlap |
 | Pen | Crosshatching and line weight |
 | Graphite | Paper grain and lead softness |
 | Stained glass | Lead weight and glass glow |
 | Spray paint | Graffiti, overspray and droplets |
 
+- **Markers** – Set **Stroke overlap** from 0% to 40% of the stroke width. At 0%, neighboring strokes meet. The default 14% leaves a narrow band of deeper color. Raise it for wider bands.
 - **Woodblock ink** – Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines.
 - **Stained glass** – Use thinner **Lead weight** on narrow petals. Raise **Glass glow** to brighten the panes. The light on the lead follows the shadow direction.
 - **Spray paint** – Use **Graffiti** to control the dark outlines, bright accents and paint runs. Set it to zero for a soft airbrush finish. Set **Overspray** to zero for clean edges or **Droplets** to zero to keep the mist without runs or flecks.

@@ -1,14 +1,18 @@
 import { readShadow } from '../model/shadows.js';
 import { clamp, mix } from '../core/math.js';
 
-// Sliders express a percentage of the original rendering strength.
+// Overlap measures the fraction of a nib width. Other settings scale
+// the original rendering strength.
+export const defaultValue = key => key === 'overlap' ? 14 : 100;
+export const maxValue = key => key === 'overlap' ? 40 : 200;
+
 export const controls = [
   { granulation: 'Granulation', pooling: 'Edge pooling' },
   { grain: 'Paper grain', pressure: 'Pencil pressure' },
   { saturation: 'Color saturation', tint: 'Fill lightness' },
   { relief: 'Paint thickness', gloss: 'Gloss' },
   { carving: 'Wood grain', ink: 'Ink load' },
-  { load: 'Ink saturation', bleed: 'Edge bleed' },
+  { load: 'Ink saturation', bleed: 'Edge bleed', overlap: 'Stroke overlap' },
   { hatch: 'Crosshatching', nib: 'Line weight' },
   { tooth: 'Paper grain', softness: 'Lead softness' },
   { leading: 'Lead weight', glow: 'Glass glow' },
@@ -21,7 +25,7 @@ export function readOptions(raw) {
   controls.forEach((fields, mode) => {
     for (const key of Object.keys(fields)) {
       const value = raw?.[mode]?.[key];
-      if (Number.isFinite(value)) (result[mode] ??= {})[key] = clamp(Math.round(value), 0, 200);
+      if (Number.isFinite(value)) (result[mode] ??= {})[key] = clamp(Math.round(value), 0, maxValue(key));
     }
   });
   return result;
@@ -50,7 +54,7 @@ export function styledStroke(item, { mode, options }) {
 // Settings that affect the painted layers require replay before the tile pass.
 // Pure paper/lighting filters can still reuse an unfiltered composite.
 const paintKeys = [
-  ['granulation', 'pooling'], [], ['saturation', 'tint'], [], [], ['bleed'],
+  ['granulation', 'pooling'], [], ['saturation', 'tint'], [], [], ['bleed', 'overlap'],
   ['hatch', 'nib'], [], ['leading'], ['graffiti', 'mist', 'spatter'],
 ];
 export function samePaint(base, { mode, options }) {

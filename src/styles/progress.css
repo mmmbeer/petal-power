@@ -1,29 +1,29 @@
-/* Keep the paper and controls available throughout a repaint. */
+/* Center the flower itself. Let petals drift without adding scrollbars
+   or intercepting drawing gestures, even inside the studies dialog. */
 #progress {
-  position:absolute;
+  position:fixed;
+  inset:0;
   z-index:4;
-  top:12px;
-  left:50%;
-  transform:translateX(-50%);
-  display:flex;
-  align-items:center;
-  gap:10px;
-  width:max-content;
-  max-width:92%;
+  display:grid;
+  place-items:center;
+  overflow:clip;
   pointer-events:none;
-  color:var(--sheet);
-  background:var(--texture),#224936;
-  padding:4px 7px 4px 20px;
-  border-radius:40px 40px 40px 6px;
-  box-shadow:0 4px 18px #18362430;
-  font:italic 1.03rem/1.2 var(--serif);
   animation:showProgress .12s backwards;
 }
 #progress svg {
-  width:56px;
-  height:56px;
+  width:clamp(108px,19vmin,184px);
+  height:auto;
+  aspect-ratio:1;
   overflow:visible;
-  filter:drop-shadow(0 1px 1px #142b2373);
+  filter:drop-shadow(0 2px 2px #142b2359);
+}
+#progressLabel {
+  position:absolute;
+  width:1px;
+  height:1px;
+  clip-path:inset(50%);
+  overflow:hidden;
+  white-space:nowrap;
 }
 #progress.starting {animation-delay:.16s}
 @keyframes showProgress {from{opacity:0}}
@@ -45,10 +45,6 @@
   67% {opacity:1;transform:translate(1760px,calc(var(--rise) + 225px)) rotate(calc(var(--spin)*.54)) scaleY(.95)}
   79% {transform:translate(2850px,calc(var(--rise) - 330px)) rotate(calc(var(--spin)*.8)) scaleY(.46)}
   90%,100% {opacity:0;transform:translate(3920px,var(--rise)) rotate(var(--spin)) scale(.68)}
-}
-@media(max-width:680px),(max-height:550px) {
-  #progress {top:4px;font-size:.91rem;padding:2px 4px 2px 13px;gap:4px}
-  #progress svg {width:42px;height:42px}
 }
 @media(prefers-reduced-motion:reduce) {
   #progress,.gust,.gust use {animation:none}

@@ -42,7 +42,7 @@ let exportsInProgress = 0;
 $('#svg').onclick = $('#png').onclick = $('#transparent').onclick = async (event) => {
   const format = event.currentTarget.id;
   const ext = format === 'svg' ? 'svg' : 'png';
-  const name = $('#project').value.trim().replace(/[^a-zA-Z0-9 _-]/g, '') || 'Petal Studio';
+  const name = $('#project').value.trim().replace(/[^a-zA-Z0-9 _-]/g, '') || 'PetalPower';
   menu(false);
   exportsInProgress++;
   progress('export', 'Preparing ' + ext.toUpperCase() + '…');
