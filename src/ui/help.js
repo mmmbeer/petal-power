@@ -181,9 +181,13 @@ function showBrushHelp() {
   strokeRing.hidden = true;
   const brush = !!studio.colors[studio.tool];
   $('#hint').style.visibility = brush && !strokeHelp ? 'hidden' : '';
-  if (studio.tool === 'center' && [8, redRose].includes(studio.profile)) {
+  if (studio.tool === 'center' && studio.profile === redRose) {
+    $('#hint').textContent = 'Tap or drag up for the bud · Switch to Petal to wrap it';
+    return;
+  }
+  if (studio.tool === 'center' && studio.profile === 8) {
     $('#hint').textContent = $('#snap').checked
-      ? studio.profile === redRose ? 'Tap a rose or drag from base to rim' : 'Tap a tulip or drag from base to rim'
+      ? 'Tap a tulip or drag from base to rim'
       : 'Drag from the base to the rim';
     return;
   }

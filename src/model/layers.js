@@ -15,6 +15,12 @@ function insertionIndex(list, o) {
     const first = list.findIndex((p) => p.kind !== 'stem' && p.kind !== 'vine');
     return first < 0 ? list.length : first;
   }
+  // A restored bud sits behind the petals already wrapped around it.
+  if (o.id === redRose && o.bloom?.index === 0) {
+    const front = list.findIndex((p) => p.id === redRose && sameBase(o, p) &&
+      (p.kind === 'brush' || p.kind === 'center'));
+    if (front >= 0) return front;
+  }
   // The tulip is seen from the side. Its center belongs between the
   // back petal and the two wings, regardless of painting order.
   if (o.cupCenter) {

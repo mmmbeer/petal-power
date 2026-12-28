@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles/studio.css">
 <link rel="stylesheet" href="styles/brushes.css">
 <link rel="stylesheet" href="styles/layers.css">
+<link rel="stylesheet" href="styles/progress.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -51,7 +52,7 @@
 <div id="paper"><canvas width="1800" height="1800" id="art" aria-label="Painting canvas. Drag from base to tip to draw one petal."></canvas><canvas width="900" height="900" id="draft" aria-hidden="true"></canvas><svg id="guides" aria-hidden="true" viewBox="0 0 1800 1800"></svg></div>
 <div id="cursor"></div>
 </div>
-<div id="progress" role="status" hidden></div>
+<div id="progress" class="starting" role="status" aria-atomic="true"><span id="progressLabel">Opening studio…</span><!--daisy--></div>
 <footer class="foot">
 <div class="history">
 <button id="undo" data-i="undo" title="Undo (Ctrl Z)"></button>
@@ -138,11 +139,11 @@
 <div class="heading"><h2 id="styleTitle"></h2>
 <button id="resetStyle" data-i="reset" title="Reset this style"></button>
 <button class="close" data-i="x" title="Close"></button></div>
-<p>Applies to every stroke in this drawing.</p>
+<p>Release to repaint the whole drawing.</p>
 <div class="sliders" id="styleSliders"></div>
 <div class="section" id="shadowPanel">
 <h3>Layer shadows</h3>
-<p>Shadows fall on layers below. Set strength to zero to turn them off.</p>
+<p>Set strength to zero to turn shadows off.</p>
 <div class="sliders">
 <label>Direction <output for="shadowAngle"></output><input type="range" id="shadowAngle" min="0" max="359" aria-label="Shadow direction"></label>
 <label>Strength <output for="shadowStrength"></output><input type="range" id="shadowStrength" min="0" max="60" aria-label="Shadow strength"></label>

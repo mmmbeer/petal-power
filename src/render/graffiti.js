@@ -6,7 +6,7 @@ import { pigments } from './palette.js';
 const ink = '#160c2b';
 export const sprayMargin = 64,
   dripMargin = 154;
-const amount = (o) => clamp((o.graffiti ?? 100) / 100, 0, 2);
+export const amount = (o) => clamp((o.graffiti ?? 100) / 100, 0, 2);
 
 // A run begins where wet paint gathers against a low edge. Always let
 // gravity act in page coordinates even when the petal points sideways.
@@ -122,7 +122,10 @@ export function graffiti(c, o, g, draft) {
   function line(a, b, u, du, bow, thick, tone, opacity = 1) {
     sweepMark(c, linePoints(pt, a, b, u, du, bow, 56), weight * thick, tone, alpha * opacity, 9);
   }
-  if (size > 18) {
+  if (g.shaft) {
+    line(0.13, 0.86, -0.61, 0.07, -0.08, 0.84, flash);
+    line(0.64, 0.11, 0.66, -0.14, 0.07, 0.57, accent);
+  } else if (size > 18) {
     if (leaf) {
       line(0.02, 0.99, 0, 0, 0, 0.68, key);
       line(0.39, 0.98, -0.08, 0.04, 0, 0.46, flash);

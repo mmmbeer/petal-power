@@ -108,7 +108,7 @@ export function woodcut(c, o, g, r, draft, throat) {
     if (!draft && i % 2)
       cut(c, pt, 0.975, 0.79 - r() * 0.1, u + 0.8 / count, -0.022, span * 0.53, key, r, true);
   }
-  if (!draft && breadth > 15) {
+  if (!draft && !g.shaft && breadth > 15) {
     if (leaf) leafRibs(c, g, r, weight);
     else {
       const { spots, veins } = petalPigment(o, g);

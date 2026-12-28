@@ -1,5 +1,5 @@
 import { redRose } from '../catalog/rose.js';
-import { vectorInk } from '../media/options.js';
+import { styledStroke } from '../media/options.js';
 import { centerSpec, profiles } from '../catalog/species.js';
 import { pi } from '../core/math.js';
 import { naturalColors, studio } from '../editor/state.js';
@@ -15,27 +15,25 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
   const c = can.getContext('2d', {
     willReadFrequently: true,
   });
+  if (id === redRose && part === 'center') part = 'brush';
   const a = id === redRose && part === 'brush' ? 0 : 0.59 + (id % 3) * 0.09,
     p = [Math.sin(a) * 64, -Math.cos(a) * 64];
-  const o = {
+  const o = styledStroke({
     kind: part,
     species: id,
     id: part === 'leaf' ? 30 : id,
-    color: studio.mode === 2 ? vectorInk(color, studio.options[2]) : color,
+    color,
     points: [
       [72 - p[0], 79 - p[1]],
       [71, 76],
       [72 + p[0], 79 + p[1]],
     ],
-    mode: studio.mode,
-    ...(studio.mode===9 ? studio.options[9] : {}),
-    leading: studio.options[8]?.leading,
     water: +$('#brushWater').value,
     size: 100,
     variation: 100,
     opacity: 100,
     seed: 632,
-  };
+  }, studio);
   if (part === 'brush') Object.assign(o, guideStroke(o, [], true, false));
   if (part === 'stem' || part === 'vine')
     o.points = [
@@ -49,7 +47,7 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
     o.points = [[75, 75]];
     o.radius = 61;
     o.angle = -pi * 0.5;
-    if (id === 8 || id === redRose) {
+    if (id === 8) {
       o.cupCenter = true;
       o.points = [[75, 140]];
       o.radius = 133;

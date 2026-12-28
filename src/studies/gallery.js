@@ -1,3 +1,4 @@
+import { progress } from '../ui/progress.js';
 import { remember } from '../editor/history.js';
 import { drawAll, job } from '../editor/render.js';
 import { commitSlider } from '../editor/slider-session.js';
@@ -79,6 +80,8 @@ function paintStudies(studies) {
     (playback ? final.getContext('2d') : c).putImageData(image, 0, 0);
     const thumb = thumbnail(final);
     slot.replaceChildren(thumb);
+    if ($('#studies').open && !list.querySelector('.studyPreview:not(:has(img))'))
+      progress('studies', false);
     if (!i) $('link[rel=icon]').href = thumb.src;
     if (playback) {
       playback.finish(image);
@@ -135,8 +138,11 @@ $('#openStudies').onclick = $('#studiesLink').onclick = () => {
   closePanels();
   $('#returnDrawing').hidden = !studio.savedDrawing;
   $('#studies').showModal();
+  if ($('#studiesList .studyPreview:not(:has(img))')) progress('studies', 'Painting studies…');
 };
 $('#returnDrawing').onclick = () => loadStudy(null);
 $('#dismissStudies').onclick = () => $('#studies').close();
 
 export { paintStudies };
+
+$('#studies').addEventListener('close', () => progress('studies', false));

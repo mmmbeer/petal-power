@@ -1,3 +1,4 @@
+import { washEdge } from './petal-detail.js';
 import { dryEdge, hatchSurface } from './dry-media.js';
 import { technique, usesOwnFill } from './techniques.js';
 import { TAU, clamp, interpolate, mix, pi, randomSource } from '../core/math.js';
@@ -78,7 +79,7 @@ function leafPaint(c, o, g, draft) {
           c,
           rim.concat(linePoints(pt, 1, 0, side * (0.76 + 0.07 * j), 0, 0.03, 45)),
           dark,
-          water ? 0.052 : 0.045,
+          water ? 0.052 * ((o.pooling ?? 100) / 100) : 0.045,
         );
     }
   }
@@ -87,7 +88,7 @@ function leafPaint(c, o, g, draft) {
   const hub = pt(0.47, 0);
   const radialPoint = (a, d) =>
     interpolate(hub, pt((1 + Math.cos(a)) * 0.5, Math.sin(a) > 0 ? 1 : -1), d);
-  if (!vector) {
+  if (water || pencil || oil) {
     const budget = (minor ? 0.27 : 1) * (spec?.[6] ? 0.62 : 1) * clamp(0.6 + w * 2, 0.55, 1.35);
     const n = Math.ceil(budget * (water ? 25 : pencil ? clamp(L * w * 1.72, 27, 187) : 32));
     for (let i = 0; i < n; i++) {
@@ -264,15 +265,8 @@ function leafPaint(c, o, g, draft) {
   if (!vector) {
     for (const margin of [left, right]) {
       if (pencil) dryEdge(c, margin, dark, L, grain);
-      else if (!oil) shape(c, margin, dark, water ? 0.38 : 0.47, Math.min(1.85, L * 0.0028));
-      if (!minor && water)
-        for (let j = 0; j < 2; j++) {
-          const start = Math.floor(grain() * 86);
-          const path = margin
-            .slice(start, start + 14 + Math.floor(grain() * 42))
-            .map((p) => p.map((q) => q + (grain() - 0.5) * L * 0.009));
-          shape(c, path, dark, 0.21, L * 0.0024);
-        }
+      else if (water) washEdge(c, o, margin, dark, L, grain);
+      else if (o.mode === 5) shape(c, margin, dark, 0.47, Math.min(1.85, L * 0.0028));
     }
   }
 }

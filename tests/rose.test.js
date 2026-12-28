@@ -5,7 +5,7 @@ import { flowerIds } from '../src/catalog/species.js';
 import { dist } from '../src/core/math.js';
 import { modes, naturalColors } from '../src/editor/state.js';
 import { petalGeometry } from '../src/geometry/shape.js';
-import { guideStroke } from '../src/guides/bloom.js';
+import { bloomGuide, guideStroke } from '../src/guides/bloom.js';
 import { decodeDrawing, encodeDrawing } from '../src/model/drawing.js';
 import { insertionIndex } from '../src/model/layers.js';
 import { vectorFile } from '../src/export/svg.js';
@@ -31,11 +31,15 @@ test('Red Rose follows an upward gesture with one editable fold per tap or repea
       list.push(part);
     }
     assert.equal(guideStroke(first, list, true, true), null);
-    const center = guideStroke({...first,kind:'center',points:[first.points[0]]}, list, true, true);
-    assert.equal(center.radius, 340);
-    assert.equal(insertionIndex(list,center),1);
-    assert.equal(insertionIndex([list[0],center],list[1]),2);
-    list.splice(1,0,center);
+    const center = {...first, kind:'center', points:[first.points[0]]};
+    assert.equal(guideStroke(center, list, true, true), null);
+    const petals = list.slice(1);
+    const restoredBud = guideStroke(center, petals, true, true);
+    const guide = bloomGuide(first, petals);
+    assert.equal(restoredBud.bloom.index, 0);
+    assert.ok(Math.abs(dist(...restoredBud.points) - guide.length) < 1e-6);
+    assert.equal(insertionIndex(petals, restoredBud), 0);
+    assert.equal(insertionIndex([restoredBud], petals[0]), 1);
     const drawing = {items:list, mode:9, options:{9:{mist:148}}, savedDrawing:null};
     const restored = decodeDrawing(encodeDrawing(drawing,'Rose'),modes);
     assert.deepEqual(restored.items,list);
@@ -43,6 +47,30 @@ test('Red Rose follows an upward gesture with one editable fold per tap or repea
     assert.equal(restored.mode,9);
     const svg = vectorFile(list);
     assert.doesNotMatch(svg,/NaN|Infinity|undefined/);
-    assert.equal(svg.match(/<g opacity=/g).length,8);
+    assert.equal(svg.match(/<g opacity=/g).length,rosePlan.length);
+  }
+});
+
+test('Center paints the first rolled bud and Petal continues with the first wrap', () => {
+  const center = {...first, kind:'center', color:naturalColors(redRose).center};
+  for (const snap of [true, false]) {
+    for (const points of [first.points, [[500,800],[552,620],[518,470]]]) {
+      const bud = guideStroke({...center, points}, [], snap, false);
+      const petal = guideStroke({...first, points}, [], true, false);
+      assert.deepEqual(bud, petal);
+      assert.equal(vectorFile([bud]), vectorFile([petal]));
+      for (const mode of modes.keys()) {
+        assert.deepEqual(petalGeometry({...bud, mode}).edge, petalGeometry({...petal, mode}).edge);
+      }
+    }
+    const tap = guideStroke({...center, points:[first.points[0]]}, [], snap, true);
+    assert.deepEqual(tap.points, [[500,800],[500,580]]);
+    const list = [tap];
+    for (let index=1; index<rosePlan.length; index++) {
+      const wrap = guideStroke(first, list, true, true);
+      assert.equal(wrap.bloom.index, index);
+      list.push(wrap);
+    }
+    assert.equal(guideStroke(first, list, true, true), null);
   }
 });

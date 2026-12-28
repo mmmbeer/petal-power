@@ -62,17 +62,21 @@ function petalGeometry(o) {
       spec,
     ),
   );
+  const reach = stop + 0.09;
+  function pt(t, side = 0) {
+    const c = sample(t * reach);
+    const w = len * 0.009 * side * (1 - 0.77 * t);
+    return [c[0] - dy * w, c[1] + dx * w];
+  }
   for (const side of [-1, 1])
     for (let i = 0; i <= 32; i++) {
-      const u = side < 0 ? i / 32 : 1 - i / 32,
-        c = sample(u * (stop + 0.09)),
-        w = len * 0.009 * side * (1 - 0.77 * u);
-      stalk.push([c[0] - dy * w, c[1] + dx * w]);
+      stalk.push(pt(side < 0 ? i / 32 : 1 - i / 32, side));
     }
   return {
     parts,
     stalk,
     pt: sample,
+    shaft: { pt, stalk, len: len * reach, origin: pt(0), tip: pt(1) },
     edge: stalk.concat(...parts.map((part) => part.edge)),
   };
 }

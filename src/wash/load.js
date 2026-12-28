@@ -53,9 +53,11 @@ function load(p, w, h, o, g, left, top, sx, sy) {
   const n = w * h,
     seed = o.variation ? o.seed : 632,
     r = randomSource(seed ^ 0x4305);
+  const grain = (o.granulation ?? 100) / 100;
+  const pooling = (o.pooling ?? 100) / 100;
   const level = amount(o),
     center = !g,
-    frames = center ? [] : (g.stem ? [g, ...g.parts] : g.parts || [g]).map(frame);
+    frames = center ? [] : (g.parts ? [g.shaft || g, ...g.parts] : [g]).map(frame);
   const mask = new Float32Array(n),
     flowX = new Float32Array(n),
     flowY = new Float32Array(n);
@@ -124,7 +126,7 @@ function load(p, w, h, o, g, left, top, sx, sy) {
       const wetEdge =
         charge * clamp(1 - Math.abs(distance - 1.19) * 2.8) * clamp(0.69 + band * 1.4 + warp * 0.67);
       const drying = clamp(1 - Math.abs(band + 0.49 * warp + 0.23 * tip - 0.135) * 9);
-      front[i] = level * (0.62 * wetEdge + 0.29 * drying);
+      front[i] = pooling * level * (0.62 * wetEdge + 0.29 * drying);
       const contact = clamp(alpha * 1.48);
       mask[i] = contact;
       flowX[i] = dx;
@@ -138,8 +140,8 @@ function load(p, w, h, o, g, left, top, sx, sy) {
             0.26 * u +
             0.42 * band +
             0.21 * warp +
-            0.18 * tip +
-            0.44 * bristles * (1 - level) -
+            0.18 * tip * grain +
+            0.44 * bristles * (1 - level) * grain -
             0.41 * pool * level +
             0.1 * Math.sin(phase + v * 4 + u * 2),
           0.23,

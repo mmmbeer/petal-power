@@ -14,15 +14,15 @@ For a tulip, draw upward from the bottom of the cup. Tap the guide for the side 
 
 ## Paint an upright red rose
 
-Choose **Red Rose** beside **Rose**. With snapping on, drag upward from the base to set the height of the rolled bud. Tap the ring six times to wrap successive petals around it. Stop early for a tighter bud. You can also repeat the upward stroke. Each petal stays editable.
+Choose **Red Rose** beside **Rose**. With snapping on, start with **Center** or **Petal**. Both paint the same rolled bud. Tap to place it or drag upward from the base to set its height. Use **Petal** and tap the ring six times to wrap petals around the bud. You can also repeat the upward stroke. Stop early for a tighter bud. Each part stays editable.
 
-With snapping off, draw individual petals and use **Center** to paint the spiral from the base toward the rim. Choose the original **Rose** for a bloom viewed from above.
+With snapping off, use **Center** for the bud and **Petal** for individual wrapping petals. Choose the original **Rose** for a bloom viewed from above.
 
 ## Choose a finish
 
 **Brush style** determines the flower part you draw next. **Illustration style** repaints the entire sheet. In watercolor, lower **Water load** to show individual brush tracks. Increase it for softer transitions and more pigment along the edge. Select an existing stroke to adjust its water load. New strokes use high variation automatically.
 
-Select the gear beside **Illustration style** to adjust the whole drawing. Release a slider to repaint. The reset button restores the current style to 100%. Undo and redo include style adjustments.
+Select the gear beside **Illustration style** to adjust the whole drawing. Release a slider or arrow key to repaint every layer in one undo step. During longer redraws, a daisy appears above the drawing. Its petals drift to the right until the new image is ready. The reset button restores the current style to 100%. Undo and redo include style adjustments.
 
 | Style | Controls |
 | --- | --- |

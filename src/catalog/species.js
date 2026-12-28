@@ -91,7 +91,7 @@ const leafSpec = (id) => foliage[profiles[id][0]];
 // Shape, default pigment, accent, count and default radius for each center.
 const centers = {
   Plumeria: ['throat', '#ffbd25', '#dc6a0c', 5, 55],
-  'Red Rose': ['coil', '#bb0b28', '#6e0924', 3, 180],
+  'Red Rose': ['coil', '#ce102c', '#6e0924', 3, 220],
   Rose: ['curls', '#ffb642', '#b32b42', 32, 50],
   Daisy: ['disk', '#ffca27', '#cf7b0d', 95, 72],
   Hibiscus: ['column', '#e84255', '#ffcc32', 28, 128],

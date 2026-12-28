@@ -2,31 +2,17 @@ import { dryEdge, hatchSurface } from './dry-media.js';
 import { paintRose } from './rose.js';
 import { technique, usesOwnFill } from './techniques.js';
 import { throats } from '../catalog/species.js';
-import { dist, mix } from '../core/math.js';
+import { mix } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
 import { leafPaint } from './leaf.js';
-import { contour, linePoints, sweepMark } from './marks.js';
-import { petalMarks, pullWash } from './petal-detail.js';
+import { contour, linePoints } from './marks.js';
+import { petalMarks, pullWash, washEdge } from './petal-detail.js';
 import { paintThroat } from './pigment.js';
 import { paintStem } from './stem.js';
 import { paintSurface } from './surface.js';
-import { Watercolor } from '../wash/dry.js';
 
 function renderPetal(c, o, g, draft = false) {
-  if (g.stem) return paintStem(c, o, g, draft);
-  if (g.parts) {
-    shape(c, g.stalk, mix(o.color, '#163f25', 0.48));
-    sweepMark(
-      c,
-      g.stalk.slice(0, 33),
-      dist(o.points[0], o.points.at(-1)) * 0.005,
-      mix(o.color, '#ecf995', 0.7),
-      0.79,
-      o.mode,
-    );
-    for (const blade of g.parts) renderPetal(c, o, blade, draft);
-    return;
-  }
+  if (g.parts) return paintStem(c, o, g, draft);
   if (g.mark === 'leaf') return leafPaint(c, o, g, draft);
   if (usesOwnFill(o.mode)) return technique(c,o,g,draft);
   if (g.rose) {
@@ -39,6 +25,7 @@ function renderPetal(c, o, g, draft = false) {
     pencil = o.mode === 1,
     vector = o.mode === 2,
     oil = o.mode === 3;
+  const pooling = (o.pooling ?? 100) / 100;
   let white = '#fffdf4',
     dark = mix(color, '#721b51', 0.39),
     shade = mix(color, dark, 0.68),
@@ -102,7 +89,7 @@ function renderPetal(c, o, g, draft = false) {
           c,
           e.concat(linePoints(pt, 0.999, 0.001, sign * (0.32 + 0.64 * t), 0, 0.1 * Math.sin(t * 3))),
           sign < 0 ? dark : white,
-          (water ? 0.03 : 0.029) * (1 + t),
+          (water ? 0.03 * pooling : 0.029) * (1 + t),
         );
       }
     }
@@ -120,23 +107,8 @@ function renderPetal(c, o, g, draft = false) {
         dryEdge(c, side, mix(dark, '#3b1433', .31), L, r);
       }
     } else if (water) {
-      // A drying edge follows the wash perimeter. Avoid a continuous pen line.
-      const wet = Watercolor.amount(o);
-      for (const pts of [left, right]) {
-        const ink = mix(color, '#54143e', 0.46);
-        for (let k = 0; k < 4; k++) {
-          const begin = Math.floor(((k + 0.39 * r()) * pts.length) / 4);
-          const segment = pts.slice(begin, begin + 19 + Math.floor(25 * r()));
-          sweepMark(
-            c,
-            segment,
-            Math.min(2.5, L * 0.004) * (0.56 + 0.75 * r()),
-            ink,
-            (0.19 + 0.29 * wet) * (0.63 + 0.47 * r()),
-            0,
-          );
-        }
-      }
+      const ink = mix(color, '#54143e', 0.46);
+      for (const side of [left, right]) washEdge(c, o, side, ink, L, r);
     } else if (!oil) shape(c, edge, dark, 0.47, Math.min(1.85, L * 0.0028));
   }
 }

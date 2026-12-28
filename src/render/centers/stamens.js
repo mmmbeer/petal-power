@@ -9,6 +9,7 @@ function paintCenterThroat({
   dark,
   light,
   vector,
+  water,
   rot,
   at,
   wobble,
@@ -18,7 +19,7 @@ function paintCenterThroat({
   mound,
 }) {
   // The exposed petal folds dissolve into the surrounding washes.
-  if (!vector)
+  if (water)
     for (let i = 0; i < 9; i++) {
       const scale = 0.89 - i * 0.067;
       fill(
@@ -41,15 +42,16 @@ function paintCenterThroat({
   for (let j = 0; j < count; j++) {
     const a = rot + (TAU * j) / count + wobble(0.11),
       d = 0.79 + wobble(0.27);
-    for (let k = vector ? 2 : 6; k > 0; k--) {
-      const w = k / (vector ? 2 : 6);
+    const layers = water ? 6 : vector ? 2 : 1;
+    for (let k = layers; k > 0; k--) {
+      const w = k / layers;
       stroke(
         O,
         at(a + 0.16, d * (0.48 + 0.58 * w)),
         0.14 * w + 0.036,
         -0.12 * w,
         mix(accent, col, w),
-        vector ? 0.56 : 0.14,
+        water ? 0.14 : vector ? 0.56 : 1,
       );
     }
     stroke(at(a, 0.05), at(a + 0.11, d * 0.61), 0.046, -0.067, accent, 0.55);
