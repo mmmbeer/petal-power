@@ -1,5 +1,6 @@
+import { modes } from '../src/editor/state.js';
 import assert from 'node:assert/strict';
-import { profiles } from '../src/catalog/species.js';
+import { flowerIds, profiles } from '../src/catalog/species.js';
 import { bloomPlans as plans, centerRatio } from '../src/catalog/plans.js';
 import { bloomGuide as guide, guideStroke as fit, startAngle as angle } from '../src/guides/bloom.js';
 import { petalGeometry as geometry } from '../src/geometry/shape.js';
@@ -7,7 +8,7 @@ import { insertAt, insertionIndex } from '../src/model/layers.js';
 import { rotatePart } from '../src/model/transform.js';
 import { vectorFile as svg } from '../src/export/svg.js';
 
-for (let id = 0; id < 30; id++) {
+for (const id of flowerIds) {
   const origin = [910, 870],
     a = angle(id);
   const first = {
@@ -31,7 +32,7 @@ for (let id = 0; id < 30; id++) {
     assert.equal(o.kind, 'brush');
     assert.deepEqual(o.points[0], origin);
     if (id !== 8) assert.equal(o.bloom.index, k);
-    for (let mode = 0; mode < 4; mode++) {
+    for (let mode = 0; mode < modes.length; mode++) {
       const g = geometry({ ...o, mode });
       assert.ok(g.edge.flat().every(Number.isFinite));
       assert.deepEqual(g.edge, geometry({ ...JSON.parse(JSON.stringify(o)), mode }).edge);
@@ -70,5 +71,5 @@ for (let id = 0; id < 30; id++) {
   assert.equal(fit(leaf, list, true, true), leaf);
 }
 console.log(
-  '30 complete flower plans passed all four media, single-part insertion, centers, freehand, layer order, erasing, persistence and SVG checks',
+  '31 complete flower plans passed all ten media, single-part insertion, centers, freehand, layer order, erasing, persistence and SVG checks',
 );

@@ -2,7 +2,7 @@
 
 [Open Petal Studio](https://petals.fairway3games.com) · [Painting guide](docs/guide.md) · [Code map](docs/code-map.md)
 
-Paint flowers one stroke at a time. Choose from 30 species, draw a petal from base to tip, then tap the guide ring to add the next petal. Each stroke stays editable. Switch the whole drawing between watercolor, colored pencil, vector, and oil paint.
+Paint flowers one stroke at a time. Choose from 31 flower brushes, draw a petal from base to tip, then tap the guide ring to add the next petal. Each stroke stays editable. Switch the whole drawing between watercolor, colored pencil, vector, oil paint, woodblock ink, markers, pen, graphite, stained glass, and spray paint.
 
 [![Wildflower corner in Petal Studio with the Plumeria brush and watercolor controls](docs/images/studio.jpg)](docs/images/studio.jpg)
 

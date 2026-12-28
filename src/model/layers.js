@@ -1,3 +1,4 @@
+import { redRose } from '../catalog/rose.js';
 import { clamp, dist } from '../core/math.js';
 
 function sameBase(a, b) {
@@ -17,7 +18,7 @@ function insertionIndex(list, o) {
   // The tulip is seen from the side. Its center belongs between the
   // back petal and the two wings, regardless of painting order.
   if (o.cupCenter) {
-    const front = list.findIndex((p) => ['wing', 'front'].includes(p.tulip?.role) && sameBase(o, p));
+    const front = list.findIndex((p) => sameBase(o, p) && (o.species === redRose ? p.id === redRose && p.bloom?.index > 0 : ['wing', 'front'].includes(p.tulip?.role)));
     return front < 0 ? list.length : front;
   }
   if (o.kind === 'center') return list.length;
@@ -26,6 +27,7 @@ function insertionIndex(list, o) {
       ? !foliagePart(p)
       : p.kind === 'center' &&
         sameBase(o, p) &&
+        !(p.cupCenter && p.species === redRose && o.id === redRose && o.bloom?.index > 0) &&
         !(p.cupCenter && o.id === 8 && ['wing', 'front'].includes(o.tulip?.role)),
   );
   return i < 0 ? list.length : i;

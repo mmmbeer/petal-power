@@ -1,3 +1,4 @@
+import { redRose } from '../catalog/rose.js';
 import { clamp, pi } from '../core/math.js';
 import { axis } from '../geometry/axis.js';
 
@@ -29,7 +30,7 @@ function rotatePart(o, value) {
   };
 }
 function centerLimit(o) {
-  return o.kind === 'center' && o.species === 8 ? 2700 : 600;
+  return o.kind === 'center' && [8, redRose].includes(o.species) ? 2700 : 600;
 }
 function reshape(o, handle, delta) {
   const [u, v] = delta,

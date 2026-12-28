@@ -12,6 +12,12 @@
 
 For a tulip, draw upward from the bottom of the cup. Tap the guide for the side petals. Choose **Center** and tap the cup or drag from its base toward the rim. The stamens sit behind the side petals.
 
+## Paint an upright red rose
+
+Choose **Red Rose** beside **Rose**. With snapping on, drag upward from the base to set the height of the rolled bud. Tap the ring six times to wrap successive petals around it. Stop early for a tighter bud. You can also repeat the upward stroke. Each petal stays editable.
+
+With snapping off, draw individual petals and use **Center** to paint the spiral from the base toward the rim. Choose the original **Rose** for a bloom viewed from above.
+
 ## Choose a finish
 
 **Brush style** determines the flower part you draw next. **Illustration style** repaints the entire sheet. In watercolor, lower **Water load** to show individual brush tracks. Increase it for softer transitions and more pigment along the edge. Select an existing stroke to adjust its water load. New strokes use high variation automatically.
@@ -24,6 +30,12 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Colored pencil | Paper grain and pencil pressure |
 | Vector | Color saturation and fill lightness, including SVG export |
 | Oil paint | Paint thickness and gloss |
+| Woodblock ink | Wood grain and ink load |
+| Markers | Ink saturation and edge bleed |
+| Pen | Crosshatching and line weight |
+| Graphite | Paper grain and lead softness |
+| Stained glass | Lead weight and glass glow |
+| Spray paint | Overspray and droplets |
 
 The studio saves each style’s settings with your drawing. Switching styles preserves those settings.
 
@@ -47,7 +59,7 @@ Click the drawing name to change the download filename. The studio saves the wor
 | Transparent PNG | A 1,800 × 1,800 cutout for a game, card, or composition |
 | SVG in vector style | Editable path groups, one per stroke, in a vector editor |
 
-PNG export becomes available when rendering finishes. SVG always uses vector shapes. To preserve the appearance of watercolor, pencil, or oil, use PNG. The studio cannot reopen an exported file as the original set of brush strokes.
+PNG export becomes available when rendering finishes. SVG always uses vector shapes. Use PNG to preserve the selected finish. The studio cannot reopen an exported file as the original set of brush strokes.
 
 ## Keyboard shortcuts
 

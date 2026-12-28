@@ -1,3 +1,4 @@
+import { redRose } from '../catalog/rose.js';
 // Stroke help lives entirely outside the paint, history and export canvases.
 import { centerRatio } from '../catalog/plans.js';
 import { TAU, clamp } from '../core/math.js';
@@ -64,23 +65,23 @@ function demonstrate() {
     height: size + 'px',
   });
   ghost.hidden = false;
-  const tulipHeart = studio.tool === 'center' && studio.profile === 8;
+  const uprightCenter = studio.tool === 'center' && [8, redRose].includes(studio.profile);
   const angle =
     studio.tool === 'leaf'
       ? -0.97
-      : studio.tool === 'center' && !tulipHeart
+      : studio.tool === 'center' && !uprightCenter
         ? -1.2
         : startAngle(studio.profile);
-  const cup = studio.tool === 'brush' && (studio.profile === 8 || studio.profile === 26);
-  const center = studio.tool === 'center' && !tulipHeart,
-    length = cup || tulipHeart ? 265 : studio.tool === 'leaf' ? 244 : center ? 106 : 176;
+  const cup = studio.tool === 'brush' && ([8, 26, redRose].includes(studio.profile));
+  const center = studio.tool === 'center' && !uprightCenter,
+    length = cup || uprightCenter ? 265 : studio.tool === 'leaf' ? 244 : center ? 106 : 176;
   const start = [
     260,
     center
       ? 260
       : cup && studio.profile === 26
         ? 130
-        : cup || tulipHeart
+        : cup || uprightCenter
           ? 390
           : studio.tool === 'leaf'
             ? 350
@@ -180,9 +181,9 @@ function showBrushHelp() {
   strokeRing.hidden = true;
   const brush = !!studio.colors[studio.tool];
   $('#hint').style.visibility = brush && !strokeHelp ? 'hidden' : '';
-  if (studio.tool === 'center' && studio.profile === 8) {
+  if (studio.tool === 'center' && [8, redRose].includes(studio.profile)) {
     $('#hint').textContent = $('#snap').checked
-      ? 'Tap a tulip or drag from base to rim'
+      ? studio.profile === redRose ? 'Tap a rose or drag from base to rim' : 'Tap a tulip or drag from base to rim'
       : 'Drag from the base to the rim';
     return;
   }

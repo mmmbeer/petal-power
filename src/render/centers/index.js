@@ -1,3 +1,4 @@
+import { roseCenter } from '../rose.js';
 import { centerBrushes } from './brushes.js';
 import { paintPodHaloCrown, paintSeedsDiskRing, paintStars, paintTuftCone } from './disks.js';
 import { paintBeardEye, paintLip, paintSpiralCurls, paintTrumpet } from './folds.js';
@@ -27,6 +28,7 @@ const painters = {
 };
 function renderCenter(c, o, draft = false) {
   const brushes = centerBrushes(c, o, draft);
+  if (brushes.type === 'coil') return roseCenter(c, o);
   painters[brushes.type](brushes);
 }
 

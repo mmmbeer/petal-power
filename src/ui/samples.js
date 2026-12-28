@@ -1,3 +1,4 @@
+import { redRose } from '../catalog/rose.js';
 import { vectorInk } from '../media/options.js';
 import { centerSpec, profiles } from '../catalog/species.js';
 import { pi } from '../core/math.js';
@@ -14,7 +15,7 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
   const c = can.getContext('2d', {
     willReadFrequently: true,
   });
-  const a = 0.59 + (id % 3) * 0.09,
+  const a = id === redRose && part === 'brush' ? 0 : 0.59 + (id % 3) * 0.09,
     p = [Math.sin(a) * 64, -Math.cos(a) * 64];
   const o = {
     kind: part,
@@ -46,7 +47,7 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
     o.points = [[75, 75]];
     o.radius = 61;
     o.angle = -pi * 0.5;
-    if (id === 8) {
+    if (id === 8 || id === redRose) {
       o.cupCenter = true;
       o.points = [[75, 140]];
       o.radius = 133;

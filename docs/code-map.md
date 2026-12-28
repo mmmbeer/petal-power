@@ -22,6 +22,8 @@ Start at [index.html](../src/index.html) for the controls and [main.js](../src/m
 | Adjust illustration settings | [Controls](../src/ui/style-options.js), [options](../src/media/options.js) | Save settings by medium and invalidate cached frames on change |
 | Fit the tool vine | [Layout](../src/ui/vine-layout.js), [animation](../src/ui/tool-vine.js) | Measure the button and attach the twig to its selection leaf |
 | Change watercolor | [Load](../src/wash/load.js), [settle](../src/wash/settle.js), [dry](../src/wash/dry.js), [paper effects](../src/media/watercolor.js) | Stroke drying precedes whole-image filtering |
+| Tune Red Rose | [Folds](../src/catalog/rose.js), [geometry](../src/geometry/rose.js), [paint](../src/render/rose.js) | Keep both margins attached to the same base and tip |
+| Tune print, dry media, glass or spray | [Stroke techniques](../src/render/techniques.js), [print](../src/media/print.js), [spray](../src/media/spray.js) | Keep tile noise in paper coordinates |
 | Tune pencil or oil | [Pencil](../src/media/pencil.js), [oil](../src/media/oil.js), [fields](../src/media/fields.js) | Update filter padding in finish.js if sample reach changes |
 | Edit paths | [Picking](../src/editor/picking.js), [handles](../src/editor/handles.js), [dragging](../src/editor/transform.js), [transform math](../src/model/transform.js) | Compute each change from the original gesture |
 | Change selection or layer order | [Commands](../src/editor/commands.js), [list](../src/ui/layer-list.js), [drag](../src/ui/layer-drag.js), [order](../src/editor/order.js) | Rows run front to back. The model stores back to front |
@@ -36,10 +38,10 @@ Start at [index.html](../src/index.html) for the controls and [main.js](../src/m
 
 Append a profile to [species.js](../src/catalog/species.js). Leave index 8 for tulips and index 30 for the generic leaf. The picker uses `flowerIds` and skips the leaf. Add matching foliage, center, petal form, and bloom plan entries. Set `centerRatio` at the new numeric index, leaving index 30 unused. Use zero for an optional center. Review the initial stroke angle and hint. Update the species count in the page description, documentation, and any fixed-size test cases.
 
-Run [catalog](../tests/catalog.test.js), [bloom](../tests/bloom.test.js), and [brush](../tests/brushes.test.js) coverage. Try one guided bloom and one freehand bloom. Check all four media, layer selection, and SVG output.
+Run [catalog](../tests/catalog.test.js), [bloom](../tests/bloom.test.js), and [brush](../tests/brushes.test.js) coverage. Try one guided bloom and one freehand bloom. Check all ten media, layer selection, and SVG output.
 
 ## Change the editor safely
 
-The current sheet lives in `studio.items` with a single `studio.mode`. The mode order is watercolor, colored pencil, vector, oil. Saved IDs and mode numbers are persistent. Each stroke retains its points, pigment, seed, and parameters. Snapshots share references. Replace changed strokes and arrays so undo and partial redraw can identify a change. A drag or held arrow should create one undo step.
+The current sheet lives in `studio.items` with a single `studio.mode`. Append new modes in [state.js](../src/editor/state.js), [options.js](../src/media/options.js) and [finish.js](../src/media/finish.js) in the same order. Saved IDs and mode numbers are persistent. Each stroke retains its points, pigment, seed, and parameters. Snapshots share references. Replace changed strokes and arrays so undo and partial redraw can identify a change. A drag or held arrow should create one undo step.
 
 Run `npm test` before `npm run build`. [check.js](../scripts/check.js) checks physical script length and links the browser entry points without running DOM code. [build.js](../scripts/build.js) copies only the app into the deployment directory. Test a reload, an interrupted drag, a rapid style switch, and all three download options in a browser.

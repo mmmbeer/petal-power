@@ -3,6 +3,7 @@
 // cup, twist (radians), opening near tip, pleats, throat length, pigment family
 const petalForms = {
   Plumeria: [0.43, 0.48, 0.24, 0, 0.53, 'wash'],
+  'Red Rose': [0.76, -0.36, 0.04, 0, 0, 'wrap'],
   Rose: [0.71, -0.48, 0.04, 3, 0, 'roll'],
   Daisy: [0.24, 0.08, 0.12, 3, 0.16, 'rib'],
   Hibiscus: [0.34, 0.29, 0.18, 7, 0.35, 'fan'],
