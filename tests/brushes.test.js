@@ -1,0 +1,283 @@
+import assert from 'node:assert/strict';
+import { profiles, leafSpec, centerSpec } from '../src/catalog/species.js';
+import { petalGeometry } from '../src/geometry/shape.js';
+import { traceTip, axis } from '../src/geometry/axis.js';
+import { renderCenter } from '../src/render/centers/index.js';
+import { drawStroke } from '../src/render/stroke.js';
+import { vectorFile } from '../src/export/svg.js';
+import { loadedBrush } from '../src/render/marks.js';
+import { randomSource } from '../src/core/math.js';
+
+const noop = () => {};
+let count = 0;
+function check(...values) {
+  values.forEach((n) => assert.ok(Number.isFinite(n)));
+  count++;
+}
+const context = {
+  clearRect: noop,
+  save: noop,
+  restore: noop,
+  clip: noop,
+  beginPath: noop,
+  closePath: noop,
+  createImageData(w, h) {
+    return { data: new Uint8Array(w * h * 4) };
+  },
+  putImageData: noop,
+  createLinearGradient(...points) {
+    check(...points);
+    return { addColorStop: noop };
+  },
+  getImageData(w0, h0, w, h) {
+    return this.createImageData(w, h);
+  },
+  createPattern: noop,
+  arc: check,
+  moveTo: check,
+  lineTo: check,
+  fill: noop,
+  stroke: noop,
+  drawImage: noop,
+  fillRect: noop,
+  translate: check,
+  scale: check,
+  resetTransform: noop,
+  canvas: { width: 512, height: 512 },
+};
+globalThis.document = { createElement: () => ({ getContext: () => context }) };
+{
+  assert.equal(profiles.length - 1, 30);
+  let list = [];
+  for (let id = 0; id < 30; id++)
+    for (let mode = 0; mode < 4; mode++) {
+      const item = {
+        kind: 'brush',
+        id,
+        mode,
+        color: profiles[id][1],
+        points: [
+          [540, 800],
+          [290, 480],
+          [320, 250],
+          [580, 120],
+        ],
+        size: 100,
+        variation: 65,
+        seed: 4567,
+        opacity: 100,
+      };
+      let geo = petalGeometry(item);
+      assert.deepEqual(geo.edge, petalGeometry(item).edge);
+      assert.notDeepEqual(geo.edge, petalGeometry({ ...item, seed: 1234 }).edge);
+      assert.deepEqual(
+        petalGeometry({ ...item, variation: 0 }).edge,
+        petalGeometry({ ...item, variation: 0, seed: 1234 }).edge,
+      );
+      drawStroke(context, item);
+      list.push(item);
+    }
+  let svg = vectorFile(
+    list.concat([
+      { ...list[0], kind: 'center', radius: 50 },
+      { ...list[0], kind: 'leaf', id: 30 },
+    ]),
+  );
+  assert.ok(/C[0-9-]/.test(svg));
+  assert(!/NaN|Infinity|undefined|<image/.test(svg));
+  assert.equal((svg.match(/<g opacity=/g) || []).length, 122);
+  assert.equal((svg.match(/<g /g) || []).length, (svg.match(/<\/g>/g) || []).length);
+}
+console.log('Passed 30 profiles × 4 styles, SVG groups and ' + count + ' numerical drawing checks');
+{
+  for (let id = 0; id < 31; id++) {
+    const item = {
+      kind: id === 30 ? 'leaf' : 'brush',
+      id,
+      mode: 0,
+      color: profiles[id][1],
+      size: 100,
+      variation: 55,
+      seed: 1234,
+      opacity: 100,
+    };
+    let points = [[900, 900]];
+    for (let pass = 0; pass < 4; pass++) {
+      for (const y of [250, 400, 550, 860, 898, 900, 902, 1050, 1600, 1400, 920, 899, 600]) {
+        points = traceTip(points, [900, y]);
+        const actual = petalGeometry({ ...item, points });
+        const direct = petalGeometry({
+          ...item,
+          points: [
+            [900, 900],
+            [900, y],
+          ],
+        });
+        assert.equal(actual.len, Math.abs(y - 900));
+        assert.deepEqual(actual.edge, direct.edge);
+      }
+    }
+  }
+  let path = [[100, 200]];
+  for (let i = 0; i < 2000; i++) {
+    const p = [100 + Math.sin(i * 0.06) * 100, 200 + Math.sin(i * 0.01) * 120];
+    path = traceTip(path, p);
+    assert(path.length <= 180);
+    assert.deepEqual(path.at(-1), p);
+  }
+  const curved = axis([
+    [0, 0],
+    [75, -120],
+    [0, -240],
+  ]);
+  assert(curved.sample(0.5)[0] > 30);
+}
+console.log(
+  'Passed repeated reversals for 30 petals and leaves, retracing the base and a 2,000-point drag',
+);
+{
+  const leafShapes = new Set(),
+    heads = new Set();
+  for (let species = 0; species < 30; species++) {
+    const leaf = leafSpec(species),
+      head = centerSpec(species);
+    assert(leaf && head, profiles[species][0]);
+    for (let mode = 0; mode < 4; mode++) {
+      let stem = {
+        kind: 'leaf',
+        id: 30,
+        species,
+        mode,
+        points: [
+          [540, 800],
+          [360, 680],
+          [430, 350],
+        ],
+        variation: 57,
+        opacity: 100,
+        size: 100,
+        seed: 97,
+        color: leaf[0],
+      };
+      let heart = {
+        ...stem,
+        id: species,
+        kind: 'center',
+        points: [[490, 340]],
+        angle: 0.57,
+        radius: head[4],
+        color: head[1],
+      };
+      drawStroke(context, stem);
+      drawStroke(context, heart);
+      const geo = petalGeometry(stem);
+      if (leaf[6]) assert.equal(geo.parts.length, leaf[6] * 2 + 1);
+      const back = petalGeometry({
+        ...stem,
+        points: [
+          [200, 250],
+          [200, 80],
+          [200, 220],
+          [200, 300],
+        ],
+      });
+      assert.deepEqual(
+        back.edge,
+        petalGeometry({
+          ...stem,
+          points: [
+            [200, 250],
+            [200, 300],
+          ],
+        }).edge,
+      );
+      if (mode === 2) {
+        const svg = vectorFile([stem, heart]);
+        assert(!/undefined|NaN|Infinity|<image/.test(svg));
+        assert.equal((svg.match(/<g /g) || []).length, (svg.match(/<\/g>/g) || []).length);
+        leafShapes.add(JSON.stringify(geo.edge));
+        heads.add(vectorFile([heart]));
+      }
+    }
+  }
+  assert.equal(leafShapes.size, 30);
+  assert.equal(heads.size, 30);
+}
+console.log('Passed 30 leaf and center pairs in 4 media with distinct shapes and vector output');
+// Changing medium or moving from preview to full detail must not rearrange
+// the seeds, anthers or lobes. The center eraser uses these same silhouettes.
+{
+  function silhouettes(item, draft) {
+    const fills = [];
+    let current;
+    const pen = {
+      beginPath() {
+        current = [];
+      },
+      moveTo(x, y) {
+        current.push([x, y]);
+      },
+      lineTo(x, y) {
+        current.push([x, y]);
+      },
+      closePath() {},
+      stroke() {},
+      fill() {
+        fills.push(current);
+      },
+    };
+    renderCenter(pen, item, draft);
+    return fills;
+  }
+  for (let species = 0; species < 30; species++) {
+    const head = {
+      kind: 'center',
+      points: [[0, 0]],
+      seed: 497,
+      species,
+      mode: 2,
+      angle: 1.4,
+      radius: 600,
+      color: centerSpec(species)[1],
+      opacity: 100,
+      variation: 100,
+    };
+    const blank = { ...head, variation: 0 };
+    assert.deepEqual(silhouettes(blank, true), silhouettes({ ...blank, seed: 701 }, true));
+    for (let mode = 0; mode < 4; mode++) {
+      const sample = { ...head, mode };
+      const preview = silhouettes(sample, true),
+        final = silhouettes(sample, false);
+      assert(preview.length > 1);
+      const bounds = (points) => points.flat().reduce((m, p) => Math.max(m, Math.hypot(...p)), 0);
+      assert(bounds(final) < head.radius * 1.3, profiles[species][0]);
+      assert(Math.abs(bounds(preview) - bounds(final)) < head.radius * 0.025, profiles[species][0]);
+    }
+    const svg = vectorFile([head]);
+    assert.equal(svg, vectorFile([head]));
+    assert.notEqual(svg, vectorFile([{ ...head, seed: 378 }]));
+    assert(!svg.includes('<image'));
+  }
+}
+console.log('Passed maximum-radius center bounds, draft coverage, seed controls and SVG repeatability');
+// Check split bristle tracks even with the most uneven brush loads.
+// The center renderer projects them through fractional powers of sin(pi*t).
+{
+  for (let seed = 1; seed <= 250; seed++) {
+    const sample = (t, u) => {
+      assert.ok(t >= 0 && t <= 1 && Number.isFinite(u));
+      return [t, u];
+    };
+    loadedBrush(
+      context,
+      sample,
+      seed / 6,
+      '#908877',
+      '#663322',
+      '#cccaaa',
+      randomSource(seed),
+      seed % 5 === 0,
+    );
+  }
+}
+console.log('Passed bristle endpoints across 250 brush loads');

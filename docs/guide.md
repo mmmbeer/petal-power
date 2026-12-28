@@ -1,0 +1,62 @@
+# Painting in Petal Studio
+
+[Open the studio](https://petals.fairway3games.com) · [Project overview](../README.md) · [Code map](code-map.md)
+
+## Paint a plumeria
+
+1. Choose **New canvas**. If you want to keep the current picture, export it first. You can also undo a new canvas while the tab is open.
+2. Select **Petal**, open **Brush style**, and choose **Plumeria**. Keep **Snap to petal bases** and **Stroke help** on.
+3. Start near the middle of the paper and drag upward about a quarter of the paper height. Release to finish the first petal. Its length and direction set the scale and orientation of the bloom.
+4. Tap the ring at the base four times to place the remaining petals. Follow the hint below the paper for the center. For freehand petals, turn snapping off and draw each stroke yourself.
+5. Select **Stem** and drag from below the flower toward its base. Choose **Leaf** and drag out from the stem. The selected species determines the leaf shape and center.
+
+For a tulip, draw upward from the bottom of the cup. Tap the guide for the side petals. Choose **Center** and tap the cup or drag from its base toward the rim. The stamens sit behind the side petals.
+
+## Choose a finish
+
+**Brush style** determines the flower part you draw next. **Illustration style** repaints the entire sheet. In watercolor, lower **Water load** to show individual brush tracks. Increase it for softer transitions and more pigment along the edge. Select an existing stroke to adjust its water load.
+
+## Edit parts and layers
+
+[![A selected cosmos petal with two white bend points, end handles, and its highlighted layer](images/layers.jpg)](images/layers.jpg)
+
+- Choose **Select** and click a stroke. Choose its row in **Layers** if another part covers it. On smaller screens, open **Edit layers**.
+- Drag the part to move it. Drag an end to change the length or angle. Pull either white point sideways to bend the stroke.
+- Drag a row by its dotted handle. The top row paints last, in front of everything below it.
+- Check **Reorder whole flower** to move petals and their center together in the stack. Deleting still removes only the selected part.
+- Click **Delete** or press Delete or Backspace. Undo restores the part and its layer position.
+
+## Save and export
+
+Click the drawing name to change the download filename. The studio saves the working drawing in this browser. Undo history lasts for the current session. Open a study from the flower beside the title, then use **Return to my drawing** to recover the picture you were editing.
+
+| Choose | Use it for |
+| --- | --- |
+| PNG with paper | A 1,800 × 1,800 image of the finished painting on textured paper |
+| Transparent PNG | A 1,800 × 1,800 cutout for a game, card, or composition |
+| SVG in vector style | Editable path groups, one per stroke, in a vector editor |
+
+PNG export becomes available when rendering finishes. SVG always uses vector shapes. To preserve the appearance of watercolor, pencil, or oil, use PNG. The studio cannot reopen an exported file as the original set of brush strokes.
+
+## Keyboard shortcuts
+
+Press **?** to see shortcuts in the studio. Use Command in place of Ctrl on macOS.
+
+| Action | Keys |
+| --- | --- |
+| Petal, leaf, center | 1 or B, 2 or L, 3 or C |
+| Stem, vine | 4 or S, 5 or G |
+| Select, erase, pan | 6 or V, 7 or E, 8 or H |
+| Pan temporarily | Hold Space while dragging |
+| Brush styles, illustration style, export | F, I, X |
+| Toggle snapping or stroke help | N or J |
+| Change brush size | [ or ] |
+| Select adjacent layer | Page Up or Page Down |
+| Lower or raise selected layer | [ or ] |
+| Send to back or bring to front | Shift+[ or Shift+] |
+| Move by 1 or 10 pixels | Arrow keys or Shift+Arrow keys |
+| Duplicate, delete, deselect | D, Delete or Backspace, Esc |
+| Cancel the current gesture or close a panel | Esc |
+| Undo, redo | Ctrl+Z, Ctrl+Shift+Z |
+| Zoom in, zoom out, fit | +, −, 0 |
+| New canvas | Shift+N |

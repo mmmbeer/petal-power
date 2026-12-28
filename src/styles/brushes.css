@@ -1,0 +1,157 @@
+/* Keep the tape behind every painted stroke, including edits at the edges. */
+#paper:before,#paper:after{z-index:0}
+#art{position:relative}
+#progress{width:max-content;max-width:94vw}
+#species{gap:clamp(6px,.86vw,14px)}
+#species small{white-space:nowrap;letter-spacing:.09em}
+#species strong{font-size:clamp(1.12rem,1.63vw,1.55rem)}
+#species [data-i=down]{margin-right:0}
+#previewPart{flex-shrink:1;min-width:38px}
+#previewPart img{height:100%;min-width:0}
+#modes{position:relative;gap:12px 38px;padding-top:10px}
+#modes:before{content:"";position:absolute;inset:0 39%;background:url(../assets/twigs.svg) center/100% 100%}
+#modes button{position:relative;background:var(--texture),#eeeeda;border-radius:5px 62px 5px 62px;transform-origin:right bottom;animation-name:bloom;animation-duration:.32s}
+#modes button:nth-child(even){border-radius:62px 5px;transform-origin:left bottom}
+#modes button:hover{background-color:#dee7ce}
+#modes button.selected{background-color:#c9dfbe}
+#modes img{width:59%}
+@keyframes bloom{from{opacity:0;transform:scale(.42) rotate(7deg)}}
+@media(min-width:901px) and (min-height:551px){
+ .corner{width:min(29vw,33dvh);bottom:-3.5dvh}
+ .branch button.active .specimen{filter:drop-shadow(0 1px 2px #fbffd78c)}
+
+ #library.fromBranch{left:var(--left);right:auto;transform-origin:left 28%;border-radius:34px 3px 34px 3px}
+ .side{width:min(88%,320px)}
+}
+@media(min-width:901px) and (max-width:1150px){
+ .branch h2{margin-left:36%}
+ #species small{font-size:.75rem;letter-spacing:.03em}
+ #species{gap:6px}
+ #previewPart{width:26%}
+ .foliage{font-size:.87rem;gap:6px}
+}
+@media(max-width:900px) and (min-height:551px){
+ .branch button:nth-child(n){height:90%}
+
+ .specimen img{height:auto;max-height:min(38px,4.9dvh)}
+}
+@media(max-width:680px) and (min-height:551px){
+ .foot{grid-template-rows:33px 40px}
+ #hint{font-size:1.05rem}
+ .doc input{max-width:min(30vw,calc(100vw - 263px))}
+ #medium{gap:3px}
+ #medium small{letter-spacing:.025em}
+}
+@media(max-width:370px){
+ .doc input{max-width:calc(100vw - 215px)}
+ #styles{padding:10px 14px 16px}
+ #modes{gap:10px 24px}
+ #modes button{font-size:.875rem}
+}
+@media(max-height:550px){
+ #modes{padding-top:4px}
+ #modes img{width:48%}
+}
+#strokeRing{position:absolute;pointer-events:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--green);box-shadow:0 0 0 2px white,inset 0 0 0 2px white,0 2px 7px #35224940;transform:translate(-50%,-50%)}
+
+#ghostStroke{position:absolute;pointer-events:none;filter:drop-shadow(0 1px 3px #263d2d55);z-index:3}
+.libraryFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:8px;gap:3px 8px}
+.libraryFoot #sources{margin:0}
+.libraryFoot .foliage,.strokeHelp{display:flex;align-items:center;min-height:34px}
+.strokeHelp{margin-top:5px}
+#strokeRing{z-index:3}
+@media(max-width:400px){.libraryFoot #sources{font-size:.85rem;padding:0}.libraryFoot .foliage{font-size:.85rem}}
+@media(min-width:901px) and (min-height:551px){
+ .branch{height:clamp(407px,63dvh,690px)}
+ .branch button{height:93%}
+ .branch button svg{max-height:24px}
+ .specimen{min-height:0;display:flex;justify-content:center}
+ .specimen img{width:auto;height:100%;max-width:100%}
+ .corner{width:min(28vw,31dvh)}
+}
+@media(min-width:901px) and (max-height:680px){
+ .branch{height:70dvh}
+ .branch button{font-size:1rem}
+ .branch h2{font-size:.75rem}
+ .corner{width:28dvh}
+}
+@media(max-width:900px) and (min-height:551px){
+ .branch{width:min(96vw,640px)}
+ .branch button:nth-child(n){width:12%;margin-right:0}
+ .branch button:nth-child(6){margin-right:3%}
+}
+@media(max-width:480px) and (min-height:551px){
+ :root{--stem:clamp(90px,13.7dvh,114px)}
+ .branch{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:57% 43%;max-width:385px;justify-items:center}
+ .branch button:nth-child(n){grid-column:span 2;width:94%;height:100%;margin:0;gap:1px}
+ .branch button:nth-child(n+8){grid-column:span 3;font-size:.875rem;flex-direction:row;gap:4px;min-height:34px}
+ .branch button:nth-child(8){grid-column:1/5}
+ .branch button svg{width:20px;height:20px;padding:0}
+ .specimen{display:flex;justify-content:center;height:52%}
+ .specimen img{width:auto;height:100%}
+ .pocket{padding-top:0}
+}
+@media(max-height:550px){
+ .branch button:nth-child(n){height:12%;min-height:26px}
+ .branch button svg,.specimen,.specimen img{max-height:7dvh}
+}
+.studyPreview{width:100%;aspect-ratio:1;display:grid;place-items:center;color:var(--muted);font-size:.875rem}
+.branch .active:is([data-tool=leaf],[data-tool=stem],[data-tool=vine]) .specimen{background:#f7f9e8;border-radius:75% 15%;padding:3px}
+@media(min-width:901px) and (min-height:551px){
+ #meadow{left:-1.4vw;bottom:-3.7dvh}
+ #sprig{right:-.6vw;bottom:-1.5dvh}
+}
+#returnDrawing{display:flex;margin:15px auto 0;padding:0 24px;min-height:44px;background:#285b43;color:white;border-radius:36px 4px}
+.libraryFoot .reading{margin:0;gap:14px}
+.libraryFoot .reading button{font-size:.855rem;gap:5px}
+.libraryFoot .reading svg{width:16px}
+@media(max-width:480px){.libraryFoot .reading{flex:1;justify-content:space-around;min-width:100%}.libraryFoot .foliage{width:100%}}
+
+/* The button holds its place while its contents open from the stem. */
+.branch{isolation:isolate}
+#toolVine{position:absolute;pointer-events:none;z-index:-1;display:block}
+@media(min-width:901px) and (min-height:551px){
+ #toolVine{mask-image:linear-gradient(black 91%,transparent 98%)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .branch:has(#toolVine:not([width])) button{animation:waitForVine 1.2s step-end}
+ @keyframes waitForVine{from{opacity:0}to{opacity:1}}
+}
+.branch .blade{
+ position:absolute;inset:0;display:flex;align-items:inherit;justify-content:inherit;
+ flex-direction:inherit;gap:inherit;padding:inherit;pointer-events:none;
+ transform-origin:0 58%;isolation:isolate
+}
+.selectionLeaf{
+ position:absolute;pointer-events:none;z-index:-1;
+ width:111%;height:143%;left:-5%;top:-21%;transform-origin:1% 59%;
+ filter:drop-shadow(0 2px 1px #27462232)
+}
+.branch button{overflow:visible}
+.branch button:focus-visible{border-radius:32px 4px}
+@media(min-width:901px) and (min-height:551px){
+ .branch button:nth-child(n){width:74%;margin-left:26%}
+ .branch button:nth-child(3),.branch button:nth-child(9){margin-left:23%}
+ .branch button:nth-child(5),.branch button:nth-child(6){margin-left:28%}
+}
+@media(max-width:900px) and (min-height:551px){
+ nav{padding-top:22px;align-self:stretch}
+ .branch .blade{transform-origin:50% 0}
+ .selectionLeaf{width:144%;height:124%;left:-22%;top:-8%;transform-origin:41% 1%}
+ .branch button:nth-child(n){margin-block:0;min-height:0}
+ .specimen img{max-height:100%;height:100%}
+ .specimen{display:flex;min-height:0;justify-content:center}
+}
+@media(max-width:680px) and (min-height:551px){
+ :root{--stem:clamp(88px,12dvh,105px)}
+}
+@media(max-width:480px) and (min-height:551px){
+ :root{--stem:clamp(112px,15.8dvh,136px)}
+ .branch button:nth-child(n+8) .selectionLeaf{width:110%;left:-5%;height:145%;top:-22%;transform-origin:1% 59%}
+ #studiesList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studyPreview{width:min(110px,24vw)}
+}
+@media(max-height:550px){
+ .branch button:nth-child(n){width:84%;margin-left:16%;padding-left:5%}
+ .selectionLeaf{width:116%;left:-8%}
+}

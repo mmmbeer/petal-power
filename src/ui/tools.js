@@ -1,0 +1,81 @@
+import { profiles } from '../catalog/species.js';
+import { cursor, view } from '../editor/canvases.js';
+import { groupBox } from '../editor/selection.js';
+import { commitSlider } from '../editor/slider-session.js';
+import { studio } from '../editor/state.js';
+import { toolCursor } from './cursor.js';
+import { $, all, pressed } from './dom.js';
+import { clearGhost, showBrushHelp } from './help.js';
+import { refreshEditor } from './inspector.js';
+import { partNames } from './labels.js';
+import { showPart } from './library.js';
+import { palette } from './palette.js';
+import { closePanels, compact, togglePanel } from './panels.js';
+
+$('#done').onclick = () => {
+  setTool(studio.part);
+  closePanels();
+};
+$('#sources').onclick = () => $('#references').showModal();
+$('#dismiss').onclick = () => $('#references').close();
+$('#snap').addEventListener('change', () => {
+  if (studio.tool === 'stem') setTool('stem');
+  else {
+    clearGhost();
+    showBrushHelp();
+  }
+});
+function setTool(t) {
+  clearGhost();
+  if (studio.active) return;
+  commitSlider();
+  if (t !== 'select') studio.selected = -1;
+  groupBox.checked = false;
+  if (t !== studio.tool) {
+    if (!$('#library').classList.contains('open')) closePanels();
+    $('#settings').scrollTop = 0;
+  }
+  if (studio.colors[t]) showPart(t);
+  const name = profiles[studio.profile][0];
+  const label = partNames[studio.part];
+  $('#brushTitle').textContent = label[0].toUpperCase() + label.slice(1) + ' brush';
+  $('#profileName').textContent = name;
+  $('#quickName').textContent = name + ' ' + label;
+  $('#species').title = 'Choose a ' + label + ' brush style';
+  $('#size').parentNode.firstChild.textContent = studio.part === 'center' ? 'Size ' : 'Width ';
+  studio.tool = t;
+  all('[data-tool]').forEach((b) => pressed(b, t === b.dataset.tool, 'active'));
+  $('#hint').textContent = {
+    select: 'Select a part to edit',
+    brush: 'Drag from base to tip to paint a petal',
+    leaf: 'Drag from stem to tip to paint a leaf',
+    stem: $('#snap').checked ? 'Drag to a flower to join its base' : 'Drag to paint a tapered stem',
+    vine: 'Drag a curve to grow a leafy vine',
+    center: 'Tap to place or drag to size the center',
+    eraser: 'Click or drag to erase individual strokes',
+    hand: 'Drag to move the canvas',
+  }[studio.tool];
+  view.style.cursor = toolCursor();
+  cursor.style.display = 'none';
+  palette(setTool);
+  refreshEditor();
+  showBrushHelp();
+}
+all('[data-tool]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      const t = b.dataset.tool;
+      if (studio.tool === t && studio.colors[t]) {
+        togglePanel('library', b);
+        return;
+      }
+      if (studio.tool === t && t === 'select' && compact.matches) {
+        togglePanel('settings', b);
+        return;
+      }
+      closePanels();
+      setTool(t);
+    }),
+);
+
+export { setTool };

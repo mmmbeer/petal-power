@@ -1,0 +1,33 @@
+import { centerBrushes } from './brushes.js';
+import { paintPodHaloCrown, paintSeedsDiskRing, paintStars, paintTuftCone } from './disks.js';
+import { paintBeardEye, paintLip, paintSpiralCurls, paintTrumpet } from './folds.js';
+import { paintAnthersFork, paintCenterThroat, paintColumn, paintCup } from './stamens.js';
+
+const painters = {
+  throat: paintCenterThroat,
+  column: paintColumn,
+  seeds: paintSeedsDiskRing,
+  disk: paintSeedsDiskRing,
+  ring: paintSeedsDiskRing,
+  pod: paintPodHaloCrown,
+  halo: paintPodHaloCrown,
+  crown: paintPodHaloCrown,
+  cup: paintCup,
+  anthers: paintAnthersFork,
+  fork: paintAnthersFork,
+  lip: paintLip,
+  beard: paintBeardEye,
+  eye: paintBeardEye,
+  tuft: paintTuftCone,
+  cone: paintTuftCone,
+  trumpet: paintTrumpet,
+  stars: paintStars,
+  spiral: paintSpiralCurls,
+  curls: paintSpiralCurls,
+};
+function renderCenter(c, o, draft = false) {
+  const brushes = centerBrushes(c, o, draft);
+  painters[brushes.type](brushes);
+}
+
+export { renderCenter };

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Petal Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e6ecde">
+<meta name="description" content="Paint botanical artwork with 30 procedural petal brushes. Export transparent PNGs or editable vector flowers.">
+<link rel="stylesheet" href="styles/studio.css">
+<link rel="stylesheet" href="styles/brushes.css">
+<link rel="stylesheet" href="styles/layers.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas class="corner" id="meadow" width="360" height="360" aria-hidden="true"></canvas>
+<canvas class="corner" id="sprig" width="360" height="360" aria-hidden="true"></canvas>
+<header>
+<div class="identity">
+<div class="brand"><button id="openStudies" aria-haspopup="dialog" title="Open the studio flower studies"><canvas id="emblem" width="220" height="220"></canvas></button>Petal <i>Studio</i></div>
+<div class="doc"><input id="project" value="Untitled garden" aria-label="Drawing name" maxlength="50"><label for="project" data-i="edit"></label></div>
+</div>
+<button id="medium" aria-expanded="false" aria-controls="styles" title="Change the illustration style of the whole canvas">
+<span id="mediumMark"></span><span><small>Illustration style</small><strong id="mediumName"></strong></span><span data-i="down"></span>
+</button>
+<div class="actions">
+<button id="new" data-i="plus" aria-label="New canvas">New<span>canvas</span></button>
+<button id="export" data-i="download" aria-expanded="false" aria-controls="menu">Export</button>
+</div>
+</header>
+<main>
+<nav aria-label="Studio tools">
+<div class="branch">
+<h2>Brushes</h2>
+<button data-tool="brush" title="Petal brush (1 or B)"><span class="specimen"></span>Petal</button>
+<button data-tool="leaf" title="Leaf brush (2 or L)"><span class="specimen"></span>Leaf</button>
+<button data-tool="center" title="Center brush (3 or C)"><span class="specimen"></span>Center</button>
+<button data-tool="stem" title="Stem brush (4 or S)"><span class="specimen"></span>Stem</button>
+<button data-tool="vine" title="Vine brush (5 or G)"><span class="specimen"></span>Vine</button>
+<h2>Tools</h2>
+<button data-tool="select" data-i="select" title="Select and edit parts (6 or V)">Select</button>
+<button data-tool="eraser" data-i="eraser" title="Erase a stroke (7 or E)">Erase</button>
+<button data-tool="hand" data-i="hand" title="Pan (8 or H or hold Space)">Pan</button>
+<canvas id="toolVine" aria-hidden="true"></canvas>
+</div>
+</nav>
+<div id="workspace">
+<div id="viewport">
+<div id="paper"><canvas width="1800" height="1800" id="art" aria-label="Painting canvas. Drag from base to tip to draw one petal."></canvas><canvas width="900" height="900" id="draft" aria-hidden="true"></canvas><svg id="guides" aria-hidden="true" viewBox="0 0 1800 1800"></svg></div>
+<div id="cursor"></div>
+</div>
+<div id="progress" role="status" hidden></div>
+<div class="foot">
+<div class="history">
+<button id="undo" data-i="undo" title="Undo (Ctrl Z)"></button>
+<button id="redo" data-i="redo" title="Redo (Ctrl Shift Z)"></button>
+<button id="showKeys" data-i="keyboard" title="Keyboard shortcuts (?)" aria-haspopup="dialog"></button>
+</div>
+<div class="selectionActions" hidden>
+<button data-delete data-i="trash" title="Delete selected part (Delete or Backspace)">Delete</button>
+<button data-deselect data-i="x" title="Deselect (Esc)">Deselect</button>
+</div>
+<div id="hint">Drag from base to tip to paint a petal</div><div class="zoom">
+<button id="minus" data-i="minus" title="Zoom out"></button><button id="percent" title="Reset zoom">100%</button><button id="plus" data-i="plus" title="Zoom in"></button>
+<span class="divider"></span><button data-i="fit" id="fit" title="Fit canvas"></button>
+</div>
+
+</div></div>
+<div class="pocket">
+<button id="showFlowers" aria-controls="library" aria-expanded="false"><span class="mini"></span><span id="quickName"></span><span data-i="down"></span></button>
+<button id="showSettings" aria-controls="settings" aria-expanded="false" data-i="sliders">Brush</button>
+</div>
+<div class="side">
+<aside id="settings" aria-label="Brush and layer controls">
+<section id="editor" hidden>
+<div class="heading"><h2>Edit parts</h2><button class="close" data-i="x" title="Close"></button></div>
+<p id="pick">Select a part on the canvas or choose a layer below.</p>
+<div id="inspector" hidden>
+<h3 id="selectedName"></h3>
+<div class="selectionActions compactActions">
+<button data-delete data-i="trash" title="Delete selected part (Delete or Backspace)">Delete</button>
+<button data-deselect data-i="x" title="Deselect (Esc)">Deselect</button>
+</div>
+<p id="editHelp"></p>
+<div class="section sliders">
+<label id="curlLabel">Curl <output for="curl"></output><input id="curl" type="range" min="-100" max="100"></label>
+<label id="radiusLabel">Radius <output for="radius"></output><input id="radius" type="range" min="6" max="600"></label>
+<label>Rotation <output for="rotation"></output><input id="rotation" type="range" min="-180" max="180"></label>
+<label id="waterLabel">Water load <output for="water"></output><input id="water" type="range" min="0" max="100" value="58" aria-label="Water load"><span class="waterScale" aria-hidden="true"><span>Dry brush</span><span>Wet wash</span></span></label>
+</div>
+<div class="section">
+<h3>Layer order</h3>
+<label id="groupLabel"><input type="checkbox" id="group">Reorder whole flower</label>
+<div id="order">
+<button data-order="back" title="Send to back">To back</button>
+<button data-order="backward" title="Move back one layer">Backward</button>
+<button data-order="forward" title="Move forward one layer">Forward</button>
+<button data-order="front" title="Bring to front">To front</button>
+</div>
+</div>
+</div>
+<h3 class="layerTitle">Layers <span>Front to back</span></h3>
+<div id="layers" role="group" aria-label="Layers, front to back"></div>
+<button id="done" data-i="brush">Return to drawing</button>
+</section>
+
+<div id="brushPanel">
+<div class="heading"><h2 id="brushTitle">Petal brush</h2>
+<button data-i="reset" id="reset" title="Reset brush settings"></button><button class="close" data-i="x" title="Close"></button></div>
+<button id="species" aria-controls="library" aria-expanded="false">
+<span id="previewPart"></span>
+<span><small>Brush style</small><strong id="profileName"></strong></span><span data-i="down"></span>
+</button>
+<div class="section colors">
+<h3>Petal color</h3>
+<div id="colors"></div>
+</div>
+<div class="section sliders">
+<label>Width <output for="size"></output><input id="size" type="range" min="20" max="200" step="1"></label>
+<label>Opacity <output for="opacity"></output><input id="opacity" type="range" min="5" max="100"></label>
+<label>Variation <output for="variation"></output><input id="variation" type="range" min="0" max="100"></label>
+<label id="brushWaterLabel">Water load <output for="brushWater"></output><input id="brushWater" type="range" min="0" max="100" value="58" aria-label="Water load"><span class="waterScale" aria-hidden="true"><span>Dry brush</span><span>Wet wash</span></span></label>
+
+</div>
+<label class="section foliage"><span data-i="magnet"></span>Snap to petal bases<input id="snap" type="checkbox" checked role="switch"></label>
+<label class="foliage strokeHelp"><span data-i="brush"></span>Stroke help<input type="checkbox" data-help checked role="switch"></label>
+</div>
+</aside>
+
+</div>
+</main>
+<aside id="styles" class="sheet" aria-label="Illustration style">
+<div class="heading"><h2>Illustration style</h2><button class="close" data-i="x" title="Close"></button></div>
+<p>Applies to the entire canvas, including existing strokes.</p>
+<div id="modes"></div>
+</aside>
+<aside class="sheet" aria-label="Brush styles" id="library">
+<div class="heading"><h2>Brush styles</h2><span class="count">30</span><button class="close" data-i="x" title="Close"></button></div>
+<div id="parts" role="group" aria-label="Flower part">
+<button data-part="brush">Petals</button><button data-part="leaf">Leaves</button><button data-part="center">Centers</button><button data-part="stem">Stems</button><button data-part="vine">Vines</button>
+</div>
+<label class="search"><span data-i="search"></span><input id="find" placeholder="Search flowers" type="search" aria-label="Search flowers"></label>
+<div id="flowers"></div>
+<div class="libraryFoot">
+<label class="foliage">Stroke help<input type="checkbox" data-help checked role="switch"></label>
+<div class="reading"><button id="studiesLink" data-i="flower">Studio flowers</button><button id="sources" data-i="book" aria-haspopup="dialog">Brush references</button></div>
+</div>
+</aside>
+<div id="menu" class="popover" hidden>
+<h3>Export artwork</h3>
+<button id="png" data-i="image">PNG with paper</button>
+<button id="transparent" data-i="grid">Transparent PNG</button>
+<button id="svg" data-i="vector">SVG in vector style</button>
+</div>
+<dialog id="keys" aria-labelledby="keysTitle">
+<div class="heading"><h2 id="keysTitle">Keyboard shortcuts</h2><button id="dismissKeys" data-i="x" title="Close" autofocus></button></div>
+<div class="keyGroups">
+<section><h3>Brushes &amp; tools</h3><dl id="toolKeys"></dl>
+<h3>Canvas</h3><dl>
+<dt>Pan while dragging</dt><dd>Space</dd>
+<dt>Zoom in / out</dt><dd>+ / −</dd>
+<dt>Fit canvas</dt><dd>0</dd>
+<dt>New canvas</dt><dd>Shift N</dd>
+<dt>Export menu</dt><dd>X</dd>
+</dl></section>
+<section><h3>Editing</h3><dl>
+<dt>Delete part</dt><dd>Del / Backspace</dd>
+<dt>Deselect or cancel</dt><dd>Esc</dd>
+<dt>Duplicate part</dt><dd>D</dd>
+<dt>Move 1 px</dt><dd>Arrows</dd>
+<dt>Move 10 px</dt><dd>Shift Arrows</dd>
+<dt>Select layer</dt><dd>PgUp / PgDn</dd>
+<dt>Lower / raise layer</dt><dd>[ / ]</dd>
+<dt>To back / front</dt><dd>Shift [ / ]</dd>
+<dt>Undo</dt><dd>Ctrl Z</dd>
+<dt>Redo</dt><dd>Ctrl Shift Z</dd>
+</dl><h3>Studio</h3><dl>
+<dt>Brush styles</dt><dd>F</dd>
+<dt>Illustration style</dt><dd>I</dd>
+<dt>Brush size</dt><dd>[ / ]</dd>
+<dt>Snap to bases</dt><dd>N</dd>
+<dt>Stroke help</dt><dd>J</dd>
+<dt>Shortcuts</dt><dd>?</dd>
+</dl></section>
+</div>
+<p>On Mac, use ⌘ instead of Ctrl. Drag the dotted handle beside a layer to change its position. “Reorder whole flower” only affects layer order.</p>
+</dialog>
+<dialog id="studies" aria-labelledby="studiesTitle">
+<div class="heading"><h2 id="studiesTitle">Studio flowers</h2><button id="dismissStudies" data-i="x" title="Close"></button></div>
+<p>These are the original brush strokes behind the studio decorations. Choose a study to edit on the canvas. Your drawing stays saved here.</p>
+<div id="studiesList"></div>
+<button id="returnDrawing" hidden data-i="brush">Return to my drawing</button>
+</dialog>
+<dialog id="references" aria-labelledby="refTitle">
+<div class="heading"><h2 id="refTitle">Brush references</h2><button data-i="x" id="dismiss" title="Close"></button></div>
+<p>Each stroke shapes one flower part. These papers describe the ideas behind the brushes. The shapes and colors are artistic interpretations.</p>
+<h3>Drawing from a sketch</h3>
+<a href="https://www-ui.is.s.u-tokyo.ac.jp/~takeo/papers/ijiri_siggraph2005_flower.pdf" target="_blank" rel="noopener">Ijiri et al. · Floral diagrams and inflorescences (PDF)</a>
+<p>The curve you draw guides the petal from base to tip. Two interior handles let you refine an S-shaped stroke.</p>
+<h3>Related reading on petal and leaf shape</h3>
+<a href="https://academic.oup.com/insilicoplants/article/4/1/diab039/6459040" target="_blank" rel="noopener">Cieslak et al. · L-system models for image-based phenomics, figure 8</a>
+<p>The brush varies width along the central curve. It shapes the cross section separately to suggest cupping and twist.</p>
+<h3>Ruffled edges</h3>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9279173/" target="_blank" rel="noopener">Portet et al. · Ripples at edges of blooming lilies and torn plastic sheets</a>
+<p>Smaller ripples follow larger folds along the margins while the central vein stays smooth.</p>
+<h3>Veins and markings</h3>
+<a href="https://algorithmicbotany.org/papers/FlowerPatterns.sigasia2021.compressed.pdf" target="_blank" rel="noopener">Ringham et al. · Modeling Flower Pigmentation Patterns (PDF)</a>
+<p>Veins, spots and nectar guides follow the petal surface as you bend or rotate it.</p>
+<h3>Watercolor</h3>
+<a href="https://grail.cs.washington.edu/projects/watercolor/paper_small.pdf" target="_blank" rel="noopener">Curtis et al. · Computer-Generated Watercolor (PDF)</a>
+<a href="https://research.adobe.com/publication/a-procedural-watercolor-engine/" target="_blank" rel="noopener">DiVerdi et al. · Painting with Polygons</a>
+<p>Water load controls how far pigment spreads within each stroke. A dry brush leaves distinct tracks. A wetter brush softens them and collects color at drying edges. Each stroke dries before the next one overlaps it.</p>
+</dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="main.js"></script>
+</body></html>

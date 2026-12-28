@@ -1,0 +1,86 @@
+import { centerSpec } from '../catalog/species.js';
+import { clamp, dist, pi } from '../core/math.js';
+import { S, dc, draft, pendingInk } from './canvases.js';
+import { fittedStroke, paintDraft, preview } from './draft.js';
+import { hitIndex } from './picking.js';
+import { schedulePreview } from './preview-frame.js';
+import { drawAll } from './render.js';
+import { nearest } from './snapping.js';
+import { studio } from './state.js';
+import { traceTip } from '../geometry/axis.js';
+import { startAngle } from '../guides/bloom.js';
+import { tulipGuide } from '../guides/tulip.js';
+import { insertAt, insertionIndex } from '../model/layers.js';
+import { centerLimit } from '../model/transform.js';
+import { $ } from '../ui/dom.js';
+import { showBrushHelp } from '../ui/help.js';
+export function beginStroke(type, raw) {
+  studio.active.o = {
+    kind: type,
+    species: studio.profile,
+    id: type === 'leaf' ? 30 : studio.profile,
+    points: [nearest(raw)],
+    seed: Math.floor(Math.random() * 4294967295),
+    size: +$('#size').value,
+    opacity: +$('#opacity').value,
+    variation: +$('#variation').value,
+    water: studio.mode === 0 ? +$('#brushWater').value : 58,
+    radius: (centerSpec(studio.profile)[4] * $('#size').value) / 100,
+    color: studio.colors[type],
+  };
+  studio.active.snap = $('#snap').checked;
+  if (
+    type === 'center' &&
+    studio.profile === 8 &&
+    studio.active.snap &&
+    studio.active.o.points[0] === raw
+  ) {
+    // A tap anywhere on the painted cup can use its base. A deliberate
+    // drag still starts under the pointer and controls the actual height.
+    const target = studio.items[hitIndex(raw)];
+    if (target && (target.tulip || target.cupCenter) && tulipGuide(target, studio.items))
+      studio.active.cupBase = target.points[0];
+  }
+  studio.active.insert = insertionIndex(studio.items, studio.active.o);
+  if (type === 'center') preview();
+}
+export function extendStroke(a, p, eventType) {
+  let o = a.o;
+  if (o.kind === 'center') {
+    if (dist(p, a.raw) > 5) {
+      a.dragged = true;
+      const [x, y] = o.points[0];
+      o.radius = clamp(dist(p, o.points[0]), 6, centerLimit(o));
+      o.angle = Math.atan2(p[1] - y, p[0] - x);
+    }
+  } else if (
+    dist(o.points.at(-1), p) > Math.min(4, (1.7 * S) / (studio.fitSize * studio.zoom)) ||
+    eventType === 'pointerup'
+  ) {
+    if (dist(p, a.raw) > Math.min(8, (3 * S) / (studio.fitSize * studio.zoom))) a.dragged = true;
+    if (!a.dragged) return;
+    o.points = traceTip(o.points, o.kind === 'stem' ? nearest(p, 'stem') : p);
+  }
+  schedulePreview(preview);
+}
+export function commitStroke(a) {
+  let o = a.o,
+    start = o.points[0];
+  if (o.kind !== 'center' && a.dragged && dist(start, o.points.at(-1)) < 3) return;
+  if (o.kind !== 'center' && !a.dragged) {
+    let theta = o.kind === 'brush' && a.snap ? startAngle(o.id) : -pi / 2;
+    if ((start[1] < 220 && Math.sin(theta) < 0) || (start[1] > S - 220 && Math.sin(theta) > 0))
+      theta += pi;
+    o.points = [start, [start[0] + Math.cos(theta) * 220, start[1] + Math.sin(theta) * 220]];
+  }
+  o = fittedStroke(a, !a.dragged);
+  if (!o) {
+    showBrushHelp();
+    return;
+  }
+  paintDraft(a, o);
+  pendingInk.drawImage(draft, 0, 0, S, S);
+  dc.clearRect(0, 0, S, S);
+  studio.items = insertAt(studio.items, a.insert, o);
+  drawAll();
+}

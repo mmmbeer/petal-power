@@ -1,0 +1,55 @@
+import { dist } from '../core/math.js';
+import { S } from './canvases.js';
+import { studio } from './state.js';
+import { centerBox } from '../geometry/center.js';
+import { petalGeometry } from '../geometry/shape.js';
+
+const boxes = new WeakMap();
+function bounds(o) {
+  if (!boxes.has(o)) {
+    const edge =
+      o.kind === 'center'
+        ? centerBox(o)
+        : petalGeometry({
+            ...o,
+            mode: 2,
+          }).edge;
+    const xs = edge.map((p) => p[0]),
+      ys = edge.map((p) => p[1]);
+    // Include ink texture, outlines and the antialiasing fringe.
+    const pad = 12 + Math.ceil(0.016 * dist(o.points[0], o.points.at(-1)));
+    boxes.set(o, [
+      Math.floor(Math.min(...xs)) - pad,
+      Math.floor(Math.min(...ys)) - pad,
+      Math.ceil(Math.max(...xs)) + pad,
+      Math.ceil(Math.max(...ys)) + pad,
+    ]);
+  }
+  return boxes.get(o);
+}
+function damage(displayed) {
+  if (!displayed || displayed.mode !== studio.mode || !studio.items.length) return null;
+  const prior = new Set(displayed.items),
+    next = new Set(studio.items);
+  let x = S,
+    y = S,
+    X = 0,
+    Y = 0;
+  for (const o of [...prior, ...next]) {
+    if (prior.has(o) === next.has(o)) continue;
+    const [a, b, c, d] = bounds(o);
+    x = Math.min(x, a);
+    y = Math.min(y, b);
+    X = Math.max(X, c);
+    Y = Math.max(Y, d);
+  }
+  return [Math.max(0, x), Math.max(0, y), Math.min(S, X), Math.min(S, Y)];
+}
+function overlaps([x, y, X, Y], [a, b, c, d]) {
+  return a < X && c > x && b < Y && d > y;
+}
+function expand([x, y, X, Y], by) {
+  return [Math.max(0, x - by), Math.max(0, y - by), Math.min(S, X + by), Math.min(S, Y + by)];
+}
+
+export { bounds, damage, expand, overlaps };
