@@ -89,3 +89,37 @@ test('solid midtones carry pigment variation even under full ink coverage', () =
   }
   assert.ok(blues.size > 30);
 });
+
+function printSwatch(tone, carving, n = 320, x = 0, y = 0) {
+  const w = n + 4, pixels = new Uint8ClampedArray(w * w * 4).fill(tone);
+  for (let i = 3; i < pixels.length; i += 4) pixels[i] = 255;
+  const out = new Uint8ClampedArray(n * n * 4);
+  woodblock(pixels, out, w, w, 2, x, y, { carving });
+  return out;
+}
+
+test('grain reads along the board at normal strength and preserves the key at maximum', () => {
+  const n = 320, ink = printSwatch(125, 100, n);
+  // Compare the visible tone on white paper over the same distance in both axes.
+  const tone = i => 255 - (255 - ink[i]) * ink[i + 3] / 255;
+  let along = 0, across = 0;
+  for (let y = 0; y < n - 4; y++) {
+    for (let x = 0; x < n - 4; x++) {
+      const i = 4 * (y * n + x);
+      along += Math.abs(tone(i) - tone(i + 16));
+      across += Math.abs(tone(i) - tone(i + 16 * n));
+    }
+  }
+  assert.ok(across > 1.6 * along, 'fibres should vary more across the grain');
+  const key = printSwatch(17, 200, n);
+  for (let i = 3; i < key.length; i += 4) assert.ok(key[i] > 128);
+});
+
+test('repainting through a knot keeps the same rings and pores', () => {
+  const full = printSwatch(125, 100, 256, 1110, 510);
+  const crop = printSwatch(125, 100, 96, 1193, 587);
+  for (let y = 0; y < 96; y++) {
+    const k = 4 * (256 * (y + 77) + 83);
+    assert.deepEqual(crop.subarray(y * 384, (y + 1) * 384), full.subarray(k, k + 384));
+  }
+});
