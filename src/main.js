@@ -1,3 +1,6 @@
+import { slug } from './catalog/slug.js';
+import { flowerIds } from './catalog/species.js';
+import { studio } from './editor/state.js';
 import './ui/selection-actions.js';
 import './editor/document.js';
 import { updateActions } from './editor/history.js';
@@ -18,6 +21,9 @@ import { mountVine } from './ui/tool-vine.js';
 import { setTool } from './ui/tools.js';
 
 restoreDrawing();
+const requested = new URLSearchParams(location.search).get('flower');
+const flower = flowerIds.find(id => slug(id) === requested);
+if (flower !== undefined) studio.profile = flower;
 document.fonts.ready.then(projectSize);
 projectSize();
 initModes();

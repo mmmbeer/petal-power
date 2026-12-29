@@ -1,0 +1,102 @@
+@font-face{font-family:Brand;src:url(../assets/fonts/BerkshireSwash-Regular.ttf);font-display:swap}
+@font-face{font-family:Fraunces;src:url(../assets/fonts/Fraunces_400Regular.ttf);font-display:swap}
+@font-face{font-family:DM;src:url(../assets/fonts/DMSans_400Regular.ttf);font-display:swap}
+@font-face{font-family:DM;src:url(../assets/fonts/DMSans_700Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Caveat;src:url(../assets/fonts/Caveat_400Regular.ttf);font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#1d402e;--soil:#8b3f2e;--line:1px solid #48634648;--grain:url(../assets/grain.svg)}
+body{margin:0;background:var(--grain),linear-gradient(125deg,#f1f3e4,#fffbee 52%,#f0f2df) fixed;color:var(--ink);font:1.075rem/1.58 DM,sans-serif}
+body>*,.study,.intro,.practice{width:min(90%,1100px);margin:auto}
+a{color:inherit;text-underline-offset:.22em}
+a:hover{color:var(--soil)}
+:focus-visible{outline:3px solid #99412e;outline-offset:4px}
+img{display:block;max-width:100%;height:auto}
+header,footer,header nav,.brand,.colors,.compare,.colors li{display:flex;align-items:center;gap:clamp(.8rem,3vw,2.4rem)}
+header,footer{justify-content:space-between;padding:1.05rem 0;border-bottom:var(--line);font-size:1rem}
+header a,.garden a,.compare,.paint{text-decoration:none}
+header nav a:hover,.garden a:hover,.compare:hover{text-decoration:underline}
+header nav,footer,.paint{font-weight:700}
+.brand{font:2rem Brand,serif;gap:.3rem}
+footer{flex-wrap:wrap;border-top:var(--line);border-bottom:0;padding:2rem 0 3rem}
+.trail,.source{font-size:.93rem;color:#4c6553}
+.trail{padding-top:1.4rem;word-spacing:.2em}
+h1,h2,p,figure,ul,ol{margin:0}
+h1,h2{font:400 clamp(3rem,6.7vw,5.4rem)/1.06 Fraunces,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(2rem,4vw,3rem)}
+p{max-width:64ch;margin-top:1rem}
+.intro,.study,.practice{width:100%;display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:6%;padding:clamp(2.5rem,5vw,5rem) 0}
+.intro h1{font-size:clamp(2.4rem,4.1vw,3.7rem)}
+.intro figure{transform:rotate(1.5deg);background:var(--grain),#fffef7;box-shadow:0 8px 22px #40381720;padding:2.8% 2.8% 1.4%}
+figcaption{text-align:center;font:1.5rem/1.3 Caveat,cursive;color:#4a6249;padding-top:.4rem}
+.paint{display:inline-block;border-radius:32px 5px;margin-top:1.6rem;padding:.76rem 1.55rem;background:var(--grain),#245637;color:white}
+.paint span{margin-left:.75rem}
+.paint:hover{background-color:#813524;color:white}
+#flowers,.lesson,.practice{padding-block:clamp(2.5rem,5vw,4rem);border-top:var(--line)}
+ul,ol{list-style:none;padding:0}
+.garden{display:grid;grid-template-columns:repeat(5,1fr);gap:2rem 1.5rem;margin:2rem 0 1rem;text-align:center}
+.garden a{display:block;font:1.42rem/1.25 Fraunces,serif}
+.garden img{margin:0 auto .5rem;transition:transform .22s}
+.garden a:hover img{transform:rotate(-4deg) scale(1.04)}
+.study{padding:1rem 3% 3.4rem 0;grid-template-columns:1fr 1.08fr;gap:5%}
+.study figure{background:radial-gradient(ellipse closest-side,#d8dfbc88,transparent)}
+.latin{font:italic 1.45rem Georgia,serif;color:var(--soil);margin:.45rem 0 1.25rem}
+.colors{gap:1.2rem;margin-top:1.55rem;flex-wrap:wrap}
+.colors li{gap:.45rem;font-size:.92rem;font-weight:700;display:grid;grid-template-columns:auto 1fr;row-gap:0}
+.colors i{grid-row:span 2;width:2rem;aspect-ratio:1;border-radius:65% 36% 56% 41%;box-shadow:inset 0 0 0 1px #0002;background-image:var(--grain)}
+.colors span{font: .8rem monospace;color:#506558}
+.lesson ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6%;margin-top:1.5rem}
+.frame{display:block;contain:inline-size;width:min(100%,175px);aspect-ratio:1;overflow:hidden;margin:0 auto 1rem}
+.frame img{height:100%;width:auto;max-width:none}
+.middle img{transform:translateX(-50%)}
+.lesson li strong,.compare strong{display:block;font:1.5rem Fraunces,serif;margin-bottom:.5rem}
+.practice{grid-template-columns:1.55fr 1fr}
+.compare{gap:1rem;justify-content:center}
+.compare img{width:40%}
+@media(max-width:900px){
+ .garden{grid-template-columns:repeat(4,1fr)}
+ .colors{gap:.7rem}
+ .study{padding-right:0;grid-template-columns:.85fr 1.15fr}
+ .intro{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+ body{font-size:1rem}
+ header,footer{font-size:.9rem}
+ .brand{font-size:1.5rem;gap:0}
+ .brand img{width:36px}
+ .study,.intro,.practice{grid-template-columns:1fr;gap:1.75rem;padding:2rem 0}
+ .intro figure{transform:none}
+ .study{gap:1rem;padding-top:.4rem}
+ .study figure{max-width:min(82%,34vh);margin:auto}
+ .study figcaption{font-size:1.2rem;padding:0}
+ .garden{grid-template-columns:repeat(3,1fr);gap:1.6rem 1rem}
+ .garden a{font-size:1.25rem}
+ .lesson ol{grid-template-columns:minmax(0,1fr);gap:1.2rem}
+ .lesson li{display:flow-root}
+ .frame{float:left;width:30%;margin:0 1rem 0 0}
+ .compare img{width:28%}
+ .compare{justify-content:start}
+}
+@media(max-width:500px){
+ .garden{grid-template-columns:repeat(2,1fr)}
+ .brand img,header nav span{display:none}
+ .brand{font-size:1.3rem}
+ header,footer{font-size:.83rem}
+ .colors i{width:1.6rem}
+ .colors span{font-size:.74rem}
+}
+@media(prefers-reduced-motion:reduce){.garden img{transition:none}}
+
+.study>*,.practice>*,.lesson li,.intro>*,.garden li{min-width:0}
+
+.botany,.sources{padding-block:clamp(2.5rem,5vw,4rem);border-top:var(--line)}
+.botany h2{max-width:32ch}
+.botany div{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+sup{font-size:.78em;vertical-align:super;line-height:0}
+sup a{color:#7f3823;text-decoration:none;padding:.2rem .15rem;font-weight:700}
+sup a:hover{text-decoration:underline}
+.sources h2{font-size:1.8rem}
+.sources ol{list-style:decimal;padding-left:1.5rem;margin-top:1rem}
+.sources li{font-size:1rem;padding:.4rem;scroll-margin:2rem}
+.sources li::marker{font-weight:bold;color:var(--soil)}
+.sources li:target{background:#f5e7b5}
+@media(max-width:720px){.botany div{display:block}}

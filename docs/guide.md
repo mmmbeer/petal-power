@@ -2,6 +2,12 @@
 
 [Open the studio](https://petals.fairway3games.com) · [Project overview](../README.md) · [Code map](code-map.md)
 
+## Browse the flower guide
+
+Choose **About** in the footer to open the [illustrated flower guide](https://petals.fairway3games.com/about/#flowers) in another tab. Select a flower for its watercolor, colors, illustrated strokes and botanical reference. **Paint with** opens the studio with that brush selected. Keep editing in one studio tab at a time. Tabs on the same device share a saved drawing.
+
+On a phone, tap near the base with the same flower selected. With snapping on, the studio accepts small shifts of your finger while you tap. Drag to draw a deliberate stroke. Press **J** or use **Stroke help** to switch the demonstration on or off.
+
 ## Paint a plumeria
 
 1. Choose **New canvas**. If you want to keep the current picture, export it first. You can also undo a new canvas while the tab is open.
