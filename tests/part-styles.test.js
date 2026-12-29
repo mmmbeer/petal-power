@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { modes } from '../src/editor/state.js';
 import { centerSpec } from '../src/catalog/species.js';
 import { petalGeometry } from '../src/geometry/shape.js';
 import { renderCenter } from '../src/render/centers/index.js';
@@ -47,7 +48,7 @@ function marks(mode, kind, species, options = {}) {
       ]);
     },
     stroke() {
-      result.push([this.strokeStyle, this.lineWidth, vertices]);
+      result.push([this.strokeStyle, this.lineWidth, vertices, this.globalAlpha]);
     },
   };
   const o = {
@@ -93,8 +94,8 @@ const parts = [
 for (const [name, kind, species] of parts) {
   test(name + ' uses distinct brushwork and follows the illustration controls', () => {
     const draw = (mode, options) => marks(mode, kind, species, options);
-    const passes = Array.from({ length: 10 }, (_, mode) => JSON.stringify(draw(mode)));
-    assert.equal(new Set(passes).size, 10);
+    const passes = Array.from({ length: modes.length }, (_, mode) => JSON.stringify(draw(mode)));
+    assert.equal(new Set(passes).size, modes.length);
     assert.notDeepEqual(draw(5, { bleed: 0 }), draw(5, { bleed: 200 }));
     assert.notDeepEqual(draw(6, { nib: 0 }), draw(6, { nib: 200 }));
     assert.notDeepEqual(draw(8, { leading: 0 }), draw(8, { leading: 200 }));
@@ -120,7 +121,37 @@ test('every illustration style paints the full looping stem and vine runner', ()
   const points = [[100, 350], [160, 270], [260, 270], [350, 200], [330, 90],
     [230, 55], [160, 120], [170, 200], [230, 250], [150, 300], [100, 350]];
   for (const kind of ['stem', 'vine']) {
-    for (let mode = 0; mode < 10; mode++)
+    for (let mode = 0; mode < modes.length; mode++)
       marks(mode, kind, 0, { freehand: true, points });
+  }
+});
+
+test('craft settings redraw the actual paths and honor the variation switch', () => {
+  const controls = [
+    ['threadWidth', 'stitchLength', 'sheen'],
+    ['paperThickness', 'edgeCurl', 'roughness'],
+    ['dryness'],
+    ['turns', 'stripWidth', 'paperHeight'],
+    ['wax'],
+    ['bristles'],
+  ];
+  for (const [i, keys] of controls.entries()) {
+    const mode = 10+i;
+    const paint = (options) => marks(mode,'brush',6,options);
+    const normal = paint({});
+    assert.deepEqual(normal,paint({}), modes[mode]);
+    assert.deepEqual(paint({variation:0}),paint({variation:0,seed:9382}),modes[mode]);
+    for (const key of keys)
+      assert.notDeepEqual(paint({[key]:25}),paint({[key]:175}),key);
+  }
+});
+
+test('every craft medium changes the material on every supporting part and center', () => {
+  const primary = ['threadWidth','paperThickness','dryness','stripWidth','wax','bristles'];
+  for (const [i,key] of primary.entries()) {
+    for (const [label,kind,species] of parts) {
+      const draw = value => marks(10+i,kind,species,{[key]:value});
+      assert.notDeepEqual(draw(25),draw(175),label+' responds to '+key);
+    }
   }
 });

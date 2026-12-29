@@ -1,3 +1,4 @@
+import { paintCraft } from './craft/index.js';
 import { woodOutline } from './wood-key.js';
 import { hatchSurface, dryEdge, nibScale } from './dry-media.js';
 import { clamp, mix, randomSource } from '../core/math.js';
@@ -37,8 +38,13 @@ function sketch(c, g, r, o, draft) {
 }
 
 export function technique(c, o, g, draft) {
-  const seed = o.mode === 4 && !o.variation ? 632 : o.seed;
+  const seed = (o.mode === 4 || o.mode >= 10) && !o.variation ? 632 : o.seed;
   const r = randomSource((g.detailSeed ?? seed) ^ 0xdfe7);
+  if (o.mode >= 10) {
+    paintCraft(c, o, g, r, draft);
+    if (g.rose && !g.rose.side) coil(c, o, g.project, g.len);
+    return;
+  }
   c.save();
   if (o.mode === 9) underpaint(c,o,g,draft);
   // Marker ink clips to its own smoothed boundary.
@@ -74,4 +80,4 @@ export function technique(c, o, g, draft) {
   }
 }
 
-export const usesOwnFill = mode => mode === 4 || mode === 5 || mode === 8 || mode === 9;
+export const usesOwnFill = mode => mode === 4 || mode === 5 || mode === 8 || mode >= 9;

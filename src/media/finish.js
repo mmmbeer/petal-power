@@ -1,3 +1,4 @@
+import { craftFinishes } from './craft.js';
 import { graphite, graphiteReach } from './graphite.js';
 import { woodblock } from './woodcut.js';
 import { glass } from './glass.js';
@@ -10,8 +11,8 @@ import { watercolor, watercolorReach } from './watercolor.js';
 // Each tile includes source pixels beyond the output rectangle. All procedural
 // fields use paper coordinates. A cropped repaint must match a full repaint.
 
-const reach = [watercolorReach, 2, 0, 20, 2, 2, 2, graphiteReach, 16, 42];
-const techniques = [watercolor, pencil, null, oil, woodblock, markers, pen, graphite, glass, spray];
+const reach = [watercolorReach, 2, 0, 20, 2, 2, 2, graphiteReach, 16, 42, ...craftFinishes.map(() => 1)];
+const techniques = [watercolor, pencil, null, oil, woodblock, markers, pen, graphite, glass, spray, ...craftFinishes];
 function finishTile({ mode, options, pixels, w, h, x, y }) {
   const pad = reach[mode];
   if (mode === 2) return pixels;

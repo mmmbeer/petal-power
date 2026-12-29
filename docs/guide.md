@@ -58,6 +58,12 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Graphite | Paper grain and lead softness |
 | Stained glass | Lead weight and glass glow |
 | Spray paint | Graffiti, overspray, droplets and overpaint color |
+| Embroidery | Thread thickness, stitch length and thread sheen |
+| Cut paper | Paper thickness, edge curl and edge roughness |
+| Pressed flowers | Dryness, translucency and color fading |
+| Quilling | Strip width, coil density and paper height |
+| Batik | Wax thickness, crack density and dye saturation |
+| Gouache | Paint opacity, brush texture and pigment density |
 
 - **Watercolor** – Set **Paper bleed** to 100% for the original wash. Lower it to keep pigment closer to the brush marks. Raise it toward 200% to let color spread across nearby washes and feather past their edges.
 - **Graphite** – Increase **Lead softness** to blend pencil marks into wider shadows. Lower **Paper grain** for a smoother surface.
@@ -65,6 +71,13 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 - **Woodblock ink** – Rotate **Grain direction** clockwise from 0° to 359°. Use 90° for vertical grain. Set **Grain scale** to 50% for fine fibers or up to 300% for wider rings and larger knots. The original grain uses 0° and 100%. Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines. **Border blackness** runs from paper white to pure black. **Border thickness** ranges from 0% (no outline) to 200% (double width). The original print uses 94% blackness and 100% thickness.
 - **Stained glass** – Use thinner **Lead weight** on narrow petals. Raise **Glass glow** to brighten the panes. The light on the lead follows the shadow direction.
 - **Spray paint** – Use **Graffiti** to control the dark outlines, bright accents and paint runs. Set it to zero for a soft airbrush finish. Choose an **Overpaint color** swatch or use the rainbow picker to change the turquoise spray around the edges. The colored edge appears when **Graffiti**, **Overspray** and **Droplets** are all above zero. Set **Overspray** to zero for clean edges or **Droplets** to zero to keep the mist without runs or flecks.
+
+- **Embroidery** – Try longer stitches on broad petals. Reduce thread thickness on narrow rays. Raise thread sheen to bring out the direction of the thread.
+- **Cut paper** – Raise edge curl for deep folds. Use low edge roughness for clean cuts. Paper thickness controls the depth of the cut edge and the shadow directly beneath it.
+- **Pressed flowers** – Raise translucency to reveal overlapping petals. Dryness brings out creases and brittle edges. Color fading softens the original pigment independently.
+- **Quilling** – Increase coil density to add turns. For small flowers, use thinner strips to keep the gaps open. Paper height controls the exposed strip wall and its shadow.
+- **Batik** – Set crack density to zero for an unbroken dye bath. Increase wax thickness for wider pale lines. Lower dye saturation for a muted palette.
+- **Gouache** – Set paint opacity to 100% for an opaque layer. Raise brush texture for split bristle marks or increase pigment density for stronger colors.
 
 The studio saves each style’s settings with your drawing. Switching styles preserves those settings.
 

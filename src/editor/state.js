@@ -47,6 +47,7 @@ const studio = {
   layerDrag: null,
 };
 const modes = ['Watercolor', 'Colored pencil', 'Vector', 'Oil paint',
-  'Woodblock ink', 'Markers', 'Pen', 'Graphite', 'Stained glass', 'Spray paint'];
+  'Woodblock ink', 'Markers', 'Pen', 'Graphite', 'Stained glass', 'Spray paint',
+  'Embroidery', 'Cut paper', 'Pressed flowers', 'Quilling', 'Batik', 'Gouache'];
 
 export { modes, naturalColors, snapshot, studio };

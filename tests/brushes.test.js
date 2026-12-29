@@ -89,7 +89,7 @@ globalThis.document = { createElement: () => ({ getContext: () => context }) };
   assert.equal((svg.match(/<g opacity=/g) || []).length, list.length + 2);
   assert.equal((svg.match(/<g /g) || []).length, (svg.match(/<\/g>/g) || []).length);
 }
-console.log('Passed 31 profiles × 10 styles, SVG groups and ' + count + ' numerical drawing checks');
+console.log('Passed 31 profiles × 16 styles, SVG groups and ' + count + ' numerical drawing checks');
 {
   for (let id = 0; id < profiles.length; id++) {
     const item = {
@@ -204,7 +204,7 @@ console.log(
   assert.equal(leafShapes.size, flowerIds.length);
   assert.equal(heads.size, flowerIds.length);
 }
-console.log('Passed 31 leaf and center pairs in 10 media with distinct shapes and vector output');
+console.log('Passed 31 leaf and center pairs in 16 media with distinct shapes and vector output');
 // Changing medium or moving from preview to full detail must not rearrange
 // the seeds, anthers or lobes. The center eraser uses these same silhouettes.
 {
@@ -221,8 +221,13 @@ console.log('Passed 31 leaf and center pairs in 10 media with distinct shapes an
       lineTo(x, y) {
         current.push([x, y]);
       },
+      arc(x,y,r) {
+        current.push([x-r,y], [x+r,y], [x,y-r], [x,y+r]);
+      },
       closePath() {},
-      stroke() {},
+      stroke() {
+        if (item.mode >= 10) fills.push(clip ?? current);
+      },
       save() { clips.push(clip); },
       clip() { clip = current; },
       restore() { clip = clips.pop(); },
@@ -286,3 +291,22 @@ console.log('Passed maximum-radius center bounds, draft coverage, seed controls 
   }
 }
 console.log('Passed bristle endpoints across 250 brush loads');
+
+// Apply transparency once to the whole mark. Raising a layer's opacity
+// must not alter the relative opacity of a crease or a bristle track.
+for (const kind of ['brush','center','leaf','stem','vine']) {
+  const alpha = (mode, options) => {
+    let result;
+    const probe = { ...context, drawImage() { result = this.globalAlpha; } };
+    drawStroke(probe, {
+      kind, mode, species: 6, id: kind === 'leaf' ? 30 : 6, seed: 17,
+      variation: 90, color: '#f68f53', opacity: 80, size: 100, radius: 26,
+      points: [[30,180],[60,125],[140,60]], ...options,
+    });
+    return result;
+  };
+  assert.equal(alpha(15,{coverage:50}), .4);
+  assert.equal(alpha(15,{coverage:100}), .8);
+  assert.equal(alpha(12,{translucency:0}), .8);
+  assert(alpha(12,{translucency:200}) < alpha(12,{translucency:100}));
+}
