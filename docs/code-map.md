@@ -32,7 +32,8 @@ Start at [index.html](../src/index.html) for the controls and [main.js](../src/m
 | Tune woodblock | [Pigments](../src/render/block-ink.js), [carved shapes](../src/render/woodcut.js), [black outlines](../src/render/wood-key.js), [wood grain](../src/media/wood-grain.js), [ink contact](../src/media/woodcut.js) | Carve in stroke coordinates and apply grain in paper coordinates |
 | Adjust glass and spray colour ramps | [Shared palette](../src/render/palette.js) | Preserve the selected hue through shaded folds and bright rims |
 | Tune stained glass | [Pane geometry](../src/render/glass.js), [glass lighting](../src/media/glass.js), [lead profile](../src/media/lead.js) | Changing lead width invalidates the stroke cache |
-| Change overpaint colors | [Swatches and custom picker](../src/ui/overpaint.js), [settings](../src/ui/style-options.js), [defaults](../src/media/options.js) | Store the color with the spray settings. Keep turquoise for existing drawings without a saved color |
+| Tune tile mosaics | [Blade contours](../src/render/mosaic/blade.js), [tile rows](../src/render/mosaic/rows.js), [centers](../src/render/mosaic/centers.js), [cuts and glaze](../src/render/mosaic/tile.js) | Keep layout independent of grout color and lighting. Check [mosaic tests](../tests/mosaic.test.js) |
+| Change overpaint colors | [Swatches and custom picker](../src/ui/color-picker.js), [settings](../src/ui/style-options.js), [defaults](../src/media/options.js) | Store the color with the spray settings. Keep turquoise for existing drawings without a saved color |
 | Tune spray paint | [Nozzle passes](../src/render/aerosol.js), [outlines and runs](../src/render/graffiti.js), [mist and droplets](../src/media/spray.js) | Allow three blur radii of padding at maximum overspray |
 | Change embroidery, cut paper, pressed flowers, quilling, batik or gouache | [Material paths](../src/render/craft/index.js), [center brushes](../src/render/craft/centers.js), [tile finishes](../src/media/craft.js), [research and comparisons](materials.md) | Match the order in the style list. Apply transparency to the complete stamp before compositing. Keep marks seeded independently of center placement. |
 | Change quilling coils, leaf loops or visibility through gaps | [Strip geometry](../src/render/craft/quilling.js), [layer composition](../src/render/stroke.js), [coil tests](../tests/quilling.test.js) | Fit turns to both sampled edges. Keep the paper opacity independent of the visibility of earlier layers. |
@@ -79,7 +80,7 @@ Pass `portraits` to regenerate flower studies and icons only, or `field` for the
 
 Append a profile to [species.js](../src/catalog/species.js). Leave index 8 for tulips and index 30 for the generic leaf. The picker uses `flowerIds` and skips the leaf. Add matching foliage, center, petal form, and bloom plan entries. Set `centerRatio` at the new numeric index, leaving index 30 unused. Use zero for an optional center. Review the initial stroke angle and hint. Add a botanical example, source, description, painting exercise and comparison in the guide notes. Regenerate portraits and update documentation and fixed-size tests. The build derives the directory and metadata counts from the catalog.
 
-Run [catalog](../tests/catalog.test.js), [bloom](../tests/bloom.test.js), and [brush](../tests/brushes.test.js) coverage. Try one guided bloom and one freehand bloom. Check all sixteen media, layer selection, and SVG output.
+Run [catalog](../tests/catalog.test.js), [bloom](../tests/bloom.test.js), and [brush](../tests/brushes.test.js) coverage. Try one guided bloom and one freehand bloom. Check all seventeen media, layer selection, and SVG output.
 
 ## Change the editor safely
 

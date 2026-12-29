@@ -110,7 +110,7 @@ function queueSamples() {
 // Refresh the selected specimen first. Only render other thumbnails when visible.
 function sampleStyle() {
   return studio.mode + ':' + JSON.stringify(studio.options[studio.mode]) +
-    (studio.mode === 11 || studio.mode === 3 ? ':' + (studio.options.shadow?.angle ?? 45) : '') +
+    (studio.mode === 16 || studio.mode === 11 || studio.mode === 3 ? ':' + (studio.options.shadow?.angle ?? 45) : '') +
     (studio.mode === 0 ? ':' + $('#brushWater').value : '');
 }
 function refreshSpecimen(target, kind, id, color) {

@@ -54,6 +54,15 @@ function material(mode) {
           sat=.61+pigment*.0045;
           tint=.0013*Math.max(0,110-pigment);
           gain=1-.0011*Math.max(0,pigment-100);
+          break;
+        }
+        case 16: {
+          // Fine pits in the joints and cloudy inclusions in the fired glaze.
+          const cloud = paperNoise(X/7,Y/9,93);
+          const pores = paperNoise(X*.47,Y*.56,18);
+          delta = 11*grainy + 17*(cloud-.5) + 11*(pores-.5)
+            - 75*Math.max(0,.25-pores) + 8*slope - 6*rim;
+          break;
         }
       }
       for(let channel=0;channel<3;channel++) {
@@ -65,4 +74,4 @@ function material(mode) {
     }
   };
 }
-export const craftFinishes = [10,11,12,13,14,15].map(mode=>mode===14 ? batikFinish : material(mode));
+export const craftFinishes = [10,11,12,13,14,15,16].map(mode=>mode===14 ? batikFinish : material(mode));

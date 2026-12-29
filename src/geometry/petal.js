@@ -32,7 +32,7 @@ function petalBend(points, { dx, dy, len }) {
   }
   return clamp((projection * 105) / 8, -0.49 * len, 0.49 * len);
 }
-export const overlapsThroat = mode => mode === 1 || mode === 3 || mode === 11 || mode === 14 || mode === 15;
+export const overlapsThroat = mode => mode === 1 || mode === 3 || mode === 11 || mode === 14 || mode === 15 || mode === 16;
 
 function petalSurface(o, axisData, profile, r, w, A, B, normal, skew, phase, curl, color) {
   let [name, , , , , , frill, cleft, mark] = profile;

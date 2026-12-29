@@ -1,3 +1,4 @@
+import { mosaicDab, mosaicFold } from '../mosaic/centers.js';
 import { paperPiece } from './paper.js';
 import { stemStitch } from './stem-stitch.js';
 import { clamp, mix } from '../../core/math.js';
@@ -11,6 +12,7 @@ import { closed, level, spiral } from './paths.js';
 // Keep species-specific placement, orientation and counts. Small pollen
 // grains use one material gesture instead of a whole petal's detail.
 export function craftDab(c,o,pts,point,size,ink,r) {
+  if (o.mode === 16) return mosaicDab(c,o,point,size,ink,r);
   const dark = mix(ink,'#311029',.6), light = mix(ink,'#fff7c2',.66);
   switch(o.mode) {
     case 10:
@@ -47,6 +49,7 @@ export function craftDab(c,o,pts,point,size,ink,r) {
 
 // Use the rails of the original filament, trumpet, receptacle or rose roll.
 export function craftFold(c,o,rim,path,width,ink,alpha,r,center=null) {
+  if (o.mode === 16) return mosaicFold(c,o,rim,path,width,ink,r,center);
   const dark = mix(ink,'#301024',.58), light = mix(ink,'#ffface',.57);
   const n = clamp(Math.ceil(width*.61),2,17);
   const w = Math.max(.29,width/n);

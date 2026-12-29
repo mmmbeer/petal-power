@@ -64,6 +64,7 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Quilling | Strip width, coil density, paper height and lower layer visibility |
 | Batik | Wax thickness, wax pattern density, crack density and dye saturation |
 | Gouache | Paint opacity, brush texture and pigment density |
+| Tile mosaic | Tile size, grout width and grout color |
 
 - **Watercolor** – Set **Paper bleed** to 100% for the original wash. Lower it to keep pigment closer to the brush marks. Raise it toward 200% to let color spread across nearby washes and feather past their edges.
 - **Colored pencil** – Lower **Pencil pressure** to expose more paper between strokes. Raise it to blend the color in shadows. **Paper grain** controls how rough the paper looks.
@@ -79,6 +80,7 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 - **Pressed flowers** – Raise translucency to reveal overlapping petals. Dryness brings out creases and brittle edges. Color fading softens the original pigment independently.
 - **Quilling** – Increase **Coil density** to add turns to petals and loops to leaves. For small flowers, use thinner strips to keep the gaps open. **Paper height** controls the exposed strip wall and its shadow. **Lower layer visibility** sets how much of the artwork beneath each shape shows through the gaps. Start at 35%. Set it to 0% to hide lower layers or 100% to see them at full strength. The top strips keep their own opacity.
 - **Batik** – Use **Wax pattern density** to adjust the groups of dots and tapered strokes on petals, borders, leaves and stems. Set it to 0% to keep the main divisions and omit the decorative fills. **Wax thickness** controls line width. Set **Crack density** to 0% for unbroken dye. Lower **Dye saturation** for muted colors.
+- **Tile mosaic** starts with 22 px tiles and warm gray grout. Try 12–18 px for small flowers or 32–45 px for wide petals. The size is a target on the 1,800 px sheet. Smaller pieces fit tight corners and flower centers. Choose one of seven grout colors or use the rainbow picker. Only painted strokes get tiles. **PNG with paper** keeps the original paper. **Transparent PNG** keeps the grout in your artwork and leaves unpainted areas transparent.
 - **Gouache** – Set **Paint opacity** to 100% for a fully opaque layer. At 0% **Brush texture**, the flat brush lays down smooth blocks of color. Raise it to break up the tips and reveal the color beneath the drier strokes. Increase **Pigment density** for stronger color.
 
 The studio saves each style’s settings with your drawing. Switching styles preserves those settings.
@@ -137,7 +139,7 @@ Press **?** to see shortcuts in the studio. Use Command in place of Ctrl on macO
 
 ## Set layer shadows
 
-Choose the gear beside **Illustration style**. Under **Layer shadows**, drag **Direction** toward the side where you want the shadow to fall. The arrow follows the slider. Release to repaint. The default is down and right at 45° with 16% strength. Set **Strength** to zero to turn shadows off across the drawing. Oil paint also uses the direction to light its ridges.
+Choose the gear beside **Illustration style**. Under **Layer shadows**, drag **Direction** toward the side where you want the shadow to fall. The arrow follows the slider. Release to repaint. The default is down and right at 45° with 16% strength. Set **Strength** to zero to turn shadows off across the drawing. The direction also lights oil paint ridges and the beveled edges of mosaic tiles.
 
 Choose **Select**, then pick a part on the canvas or in **Layers**. Turn off **Cast shadow** to stop that part from shading anything below it. It can still receive shadows from other parts. Reordering changes which parts can receive each shadow. A single layer casts no shadow on bare paper.
 

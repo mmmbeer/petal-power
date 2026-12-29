@@ -85,8 +85,9 @@ test('all craft controls travel with the drawing and the saved study', () => {
     13: { stripWidth: 108, turns: 139, paperHeight: 0, showThrough: 71 },
     14: { wax: 0, waxDetail: 76, cracks: 128, dye: 179 },
     15: { coverage: 68, bristles: 36, pigment: 109 },
+    16: { tileSize: 32, groutWidth: 90, groutColor: '#123abc' },
   };
-  for (let mode=10; mode<16; mode++) {
+  for (let mode=10; mode<modes.length; mode++) {
     const savedDrawing = { items:[], mode, options };
     const copy = decodeDrawing(encodeDrawing({...savedDrawing,savedDrawing},'Study'),modes);
     assert.equal(copy.mode,mode);
