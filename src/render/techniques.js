@@ -39,7 +39,8 @@ function sketch(c, g, r, o, draft) {
 }
 
 export function technique(c, o, g, draft) {
-  const r = randomSource((g.detailSeed ?? o.seed) ^ 0xdfe7);
+  const seed = o.mode === 4 && !o.variation ? 632 : o.seed;
+  const r = randomSource((g.detailSeed ?? seed) ^ 0xdfe7);
   c.save();
   if (o.mode === 9) underpaint(c,o,g,draft);
   // Marker ink clips to its own smoothed boundary.
