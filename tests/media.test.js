@@ -81,7 +81,7 @@ assert.ok(deep.average > soft.average + 12);
 console.log('Passed pencil texture, minimum coverage and burnished shadows');
 
 for (const [mode, keys] of [
-  [0, ['granulation', 'pooling']],
+  [0, ['granulation', 'pooling', 'paperBleed']],
   [1, ['grain', 'pressure']],
   [3, ['relief', 'gloss']],
   ...controls.slice(4).map((fields,i) => [i + 4, Object.keys(fields)]),
@@ -174,3 +174,35 @@ for (let i = 0; i < mural.length; i += 4) {
   if (softSpray[i+3] > 0) assert.ok(softSpray[i] >= softSpray[i+1]);
 }
 console.log('Passed rounded metal, dark crown, continuous reflections and graffiti control');
+
+// Only additional paper bleed can spread beyond the existing wash.
+// Neighboring transparent RGB must never tint the escaped pigment.
+const wash = x => x < 50 ? [202, 60, 10, 255] : [0, 0, 255, 0];
+const wet = render(0, 50, 0, 16, 32, wash, { paperBleed: 200 });
+assert.deepEqual(render(0, 50, 0, 16, 32, wash), new Uint8ClampedArray(wet.length));
+assert.deepEqual(render(0, 50, 0, 16, 32, wash, { paperBleed: 0 }), new Uint8ClampedArray(wet.length));
+for (let y = 0; y < 32; y++) {
+  const at = 64*y;
+  assert.ok(wet[at+3] > 0 && wet[at+3] < 255);
+  assert.deepEqual([...wet.slice(at, at+3)], [202, 60, 10]);
+  assert.equal(wet[at+4*Media.reach[0]+3], 0);
+  assert.deepEqual(render(0, 51, y, 12, 1, wash, { paperBleed: 200 }), wet.slice(at+4, at+52));
+}
+
+// Graphite carries a soft tone away from a dark line while retaining its
+// core. A clean area should have very little pixel-to-pixel stippling.
+const gray = v => [v, v, v, 255];
+const line = x => gray(x === 40 ? 20 : 215);
+const trace = softness => render(7, 40, 0, 12, 1, line, { softness, tooth: 0 });
+const softLead = trace(200), hardLead = trace(0);
+assert.ok(softLead[0] + 70 < softLead[4*4]);
+assert.ok(softLead[4*4] < softLead[4*11]);
+assert.equal(hardLead[4*4], hardLead[4*11]);
+const field = render(7, 0, 0, 128, 32, () => gray(183));
+let roughness = 0;
+for (let i = 4; i < field.length; i += 4) {
+  assert.equal(field[i], field[i+1]);
+  assert.equal(field[i], field[i+2]);
+  roughness += Math.abs(field[i]-field[i-4]);
+}
+assert.ok(roughness / (128*32) < 5);

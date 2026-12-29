@@ -1,39 +1,40 @@
 import { commitSlider } from './slider-session.js';
 import { snapshot, studio } from './state.js';
 import { replaceSelected } from './transform.js';
-import { rotatePart } from '../model/transform.js';
+import { rotation } from '../model/selection.js';
 import { $, all } from '../ui/dom.js';
-import { syncControls } from '../ui/inspector.js';
+import { refreshEditor, syncControls } from '../ui/inspector.js';
+
+function apply(id, value, control) {
+  if (studio.active || studio.layerDrag || !studio.selection.length) return;
+  studio.sliderEdit ??= { before: snapshot() };
+  const { before } = studio.sliderEdit;
+  const edit = id === 'rotation' ? rotation(before, value) : o => {
+    if (id === 'radius' && o.kind !== 'center') return o;
+    if (id === 'curl' && o.kind === 'center') return o;
+    return { ...o, [id]: value };
+  };
+  replaceSelected(edit, before);
+  syncControls(control);
+}
 
 for (const el of all('#editor input[type=range]')) {
-  el.oninput = () => {
-    if (studio.active || !studio.items[studio.selected]) return;
-    if (!studio.sliderEdit)
-      studio.sliderEdit = {
-        before: snapshot(),
-      };
-    const { before } = studio.sliderEdit,
-      o = before.items[studio.selected],
-      value = +el.value;
-    const next =
-      el.id === 'rotation'
-        ? rotatePart(o, value)
-        : {
-            ...o,
-            [el.id]: value,
-          };
-    replaceSelected(next, before);
-    syncControls(el);
-  };
+  el.oninput = () => apply(el.id, +el.value, el);
   el.onchange = el.onblur = () => commitSlider();
   el.onpointercancel = () => commitSlider(true);
 }
 
-$('#castShadow').onchange = (event) => {
-  const item = studio.items[studio.selected];
-  if (!item || studio.active) return syncControls();
+function change(id, value) {
+  if (studio.active || studio.layerDrag) return syncControls();
   commitSlider();
-  studio.sliderEdit = { before: snapshot() };
-  replaceSelected({ ...item, castShadow: event.target.checked }, studio.sliderEdit.before);
+  apply(id, value);
   commitSlider();
-};
+  if (id === 'color') refreshEditor();
+}
+
+$('#castShadow').onchange = e => change('castShadow', e.target.checked);
+$('#editColor').onchange = e => change('color', e.target.value);
+for (const swatch of all('#editColors button')) {
+  swatch.style.setProperty('--pigment', swatch.dataset.color);
+  swatch.onclick = () => change('color', swatch.dataset.color);
+}

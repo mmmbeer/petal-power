@@ -2,7 +2,10 @@
 // subtracted from the donor and added to the receiver before drying.
 import { clamp } from '../core/math.js';
 
-function settle(fields, w, h, steps) {
+function settle(fields, w, h, steps, paperBleed = 100) {
+  // On less absorbent paper pigment stays closer to the loaded brush.
+  // Extra wicking above 100% happens on the sheet after the washes meet.
+  const mobility = clamp(paperBleed / 100);
   const { mask, flowX, flowY, water, mobile, front } = fields;
   const n = w * h,
     delta = new Float32Array(n * 3),
@@ -23,7 +26,7 @@ function settle(fields, w, h, steps) {
     for (let c = 0; c < 3; c++) {
       const from = i * 3 + c,
         to = j * 3 + c,
-        quantity = out * mobile[from] - back * mobile[to];
+        quantity = mobility * (out * mobile[from] - back * mobile[to]);
       delta[from] -= quantity;
       delta[to] += quantity;
     }

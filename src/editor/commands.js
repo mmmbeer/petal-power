@@ -1,42 +1,40 @@
-import { bounds } from './bounds.js';
-import { S } from './canvases.js';
 import { remember } from './history.js';
 import { drawAll } from './render.js';
-import { groupBox } from './selection.js';
+import { setSelection } from './selection.js';
 import { commitSlider } from './slider-session.js';
 import { snapshot, studio } from './state.js';
 import { storeDrawing } from './storage.js';
+import { outside } from './bounds.js';
 import { insertAt } from '../model/layers.js';
 import { reshape } from '../model/transform.js';
 import { refreshEditor } from '../ui/inspector.js';
 
 let nudgeEnd = null;
-function editSelected(action, delta, repeat = false) {
-  if (studio.tool !== 'select' || !studio.items[studio.selected] || studio.active || studio.layerDrag)
+export function editSelected(action, delta, repeat = false) {
+  if (studio.tool !== 'select' || !studio.selection.length || studio.active || studio.layerDrag)
     return;
   commitSlider();
-  const before = snapshot(),
-    item = studio.items[studio.selected];
+  const before = snapshot(), indices = before.selection;
   if (action === 'delete') {
-    studio.items = studio.items.filter((_, i) => i !== studio.selected);
-    studio.selected = -1;
+    const removed = new Set(indices);
+    studio.items = before.items.filter((_, i) => !removed.has(i));
+    setSelection([], -1);
   } else {
-    const next = reshape(item, 'move', delta);
-    const [x, y, X, Y] = bounds(next);
-    if (x >= S || X <= 0 || y >= S || Y <= 0) return;
-    if (action === 'duplicate') studio.items = insertAt(studio.items, ++studio.selected, next);
-    else {
-      studio.items = studio.items.slice();
-      studio.items[studio.selected] = next;
+    const moved = indices.map(i => reshape(before.items[i], 'move', delta));
+    if (moved.some(outside)) return;
+    if (action === 'duplicate') {
+      const start = indices.at(-1) + 1;
+      studio.items = insertAt(before.items, start, ...moved);
+      setSelection(indices.map((_, i) => start + i), start + indices.indexOf(before.selected));
+    } else {
+      studio.items = before.items.slice();
+      indices.forEach((index, i) => studio.items[index] = moved[i]);
+      studio.hover = null;
     }
   }
-  groupBox.checked = false;
   refreshEditor(action !== 'move');
   drawAll();
-  // Holding an arrow makes a single undo step.
   if (repeat && action === 'move' && nudgeEnd === before.items) storeDrawing();
   else remember(before);
   nudgeEnd = action === 'move' ? studio.items : null;
 }
-
-export { editSelected };

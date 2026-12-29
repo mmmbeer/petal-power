@@ -56,3 +56,8 @@ function expand([x, y, X, Y], by) {
 }
 
 export { bounds, paintBounds, damage, expand, overlaps };
+
+export function outside(o) {
+  const [x, y, X, Y] = bounds(o);
+  return x >= S || X <= 0 || y >= S || Y <= 0;
+}

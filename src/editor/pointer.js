@@ -2,9 +2,10 @@ import { beginStroke, extendStroke, commitStroke } from './stroke.js';
 import { clamp, dist } from '../core/math.js';
 import { S, cursor, dc, paper, view } from './canvases.js';
 import { erase } from './erase.js';
-import { handleAt } from './handles.js';
+import { drawGuides } from './handles.js';
 import { remember } from './history.js';
-import { hitIndex } from './picking.js';
+import { targetAt } from './targets.js';
+import { choose } from './choose.js';
 import { cancelPreview } from './preview-frame.js';
 import { displayed, drawAll } from './render.js';
 import { commitSlider } from './slider-session.js';
@@ -22,11 +23,12 @@ function updateHover(e) {
   let p = local(e),
     q = nearest(p);
   if (studio.tool === 'select' && !studio.space) {
-    view.style.cursor = handleAt(p, e.pointerType === 'touch')
-      ? 'grab'
-      : hitIndex(p) >= 0
-        ? 'move'
-        : 'default';
+    const hit = targetAt(p, e);
+    view.style.cursor = hit?.handle || hit?.dot ? 'grab' : hit ? 'move' : 'default';
+    if (hit?.index !== studio.hover?.index || hit?.dot !== studio.hover?.dot) {
+      studio.hover = hit;
+      drawGuides();
+    }
   }
   cursor.style.display = q !== p ? 'block' : 'none';
   if (q !== p)
@@ -108,7 +110,13 @@ view.onpointerdown = (e) => {
   beginStroke(type, raw);
 };
 view.onpointermove = move;
-view.onpointerleave = () => (cursor.style.display = 'none');
+view.onpointerleave = () => {
+  cursor.style.display = 'none';
+  if (studio.hover) {
+    studio.hover = null;
+    drawGuides();
+  }
+};
 function finish(e, cancel = false) {
   if (!studio.active || (e && studio.active.id !== e.pointerId)) return;
   let a = studio.active;
@@ -125,7 +133,11 @@ function finish(e, cancel = false) {
     }
     return;
   }
-  if (a.type === 'select') refreshEditor(false);
+  if (a.type === 'select') {
+    if (a.click && !a.moved) choose(a.click.index, false, a.click.indices);
+    else refreshEditor(false);
+    if (e.pointerType !== 'touch') updateHover(e);
+  }
   if (a.type === 'eraser' && a.before.items !== studio.items && displayed?.items !== studio.items)
     drawAll();
   if (a.o) commitStroke(a);

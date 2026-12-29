@@ -7,6 +7,7 @@ import { clearGhost } from '../ui/help.js';
 
 function layout() {
   clearGhost();
+  studio.hover = null;
   let w = view.clientWidth,
     h = view.clientHeight;
   studio.fitSize = Math.max(100, Math.min(w - 24, h - 24));
