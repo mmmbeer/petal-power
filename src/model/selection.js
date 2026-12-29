@@ -83,10 +83,25 @@ export function flowers(items) {
       owners.set(item, owner);
     }
   });
+  // A branch without its own bloom belongs to the parent's flower.
+  const byId = new Map(stems.filter(s => s.stemId != null).map(s => [s.stemId, s]));
+  const positions = new Map(items.map((o, i) => [o, i]));
+  for (const stem of stems) {
+    if (owners.get(stem) || !stem.attachment) continue;
+    let parent = stem;
+    const seen = new Set();
+    while (parent?.attachment && !owners.get(parent) && !seen.has(parent)) {
+      seen.add(parent);
+      parent = byId.get(parent.attachment.id);
+    }
+    const owner = owners.get(parent);
+    owners.set(stem, owner);
+    owner?.indices.push(positions.get(stem));
+  }
   items.forEach((item, i) => {
     if (item.kind !== 'leaf') return;
     if (item.attachment) {
-      const parent = stems.find(s => s.stemId === item.attachment.id);
+      const parent = byId.get(item.attachment.id);
       owners.get(parent)?.indices.push(i);
       return;
     }

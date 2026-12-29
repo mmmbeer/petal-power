@@ -20,7 +20,11 @@ In **Select**, drag an existing leaf or its base near the stem. A double ring ma
 
 **Rose** and **Red Rose** stems have small hooked thorns. Draw from the bottom toward the flower so the tips point back toward the base. **Lotus** has shorter prickles. **Poppy** and **Sunflower** have fine bristles.
 
-With **Stem** or **Vine**, keep dragging to draw turns, loops and switchbacks as one layer. PetalPower adds points as you go. Lift to finish the stroke.
+## Draw stems and vines
+
+**Stem** follows the broad curve of your stroke and smooths out tight turns. Longer stems have up to four white bend handles. With snapping on, start a new stem anywhere along another stem or vine to grow a branch. The branch and its leaves follow edits to the parent. A double ring marks the joint.
+
+**Vine** follows tighter bends, loops and switchbacks. Keep drawing to add more points and leaves. Lift to finish the stroke.
 
 ## Paint an upright red rose
 
@@ -62,7 +66,8 @@ The studio saves each style’s settings with your drawing. Switching styles pre
 
 - Choose **Select** and click a stroke. Choose its row in **Layers** if another part covers it. On smaller screens, open **Edit layers**.
 - Drag the part to move it. Drag an end to change the length or angle. Pull either white point sideways to bend a petal.
-- On a new stem or vine, drag any point in any direction to adjust that section. Zoom in to reveal points that are close together.
+- On a stem, drag a white point sideways to bend the curve. Drag either end to resize and turn it. For an older stem, choose **Smooth stem** to simplify it in one undoable step.
+- On a vine, drag any point in any direction to adjust that section. Zoom in to reveal points that are close together.
 - Drag a row by its dotted handle. The top row paints last, in front of everything below it.
 - Hover over a stroke to see its outline. Hover over a gold dot to preview the entire flower. Click the dot to select petals and centers sharing that base, along with attached stems, vines and leaves.
 - Ctrl-click a part, layer or dot to add it. Repeat to remove it. On Mac, use Command-click. Click empty paper or press Esc to clear the selection.
