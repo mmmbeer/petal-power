@@ -1,7 +1,13 @@
+import { stemWidth } from '../geometry/stem.js';
 import { bendStem } from '../geometry/stem-path.js';
 import { redRose } from '../catalog/rose.js';
 import { clamp, dist, pi } from '../core/math.js';
 import { axis } from '../geometry/axis.js';
+
+export function withStemWidth(o, value) {
+  const width = stemWidth(o);
+  return width == null || width === value ? o : { ...o, stemWidth: value };
+}
 
 // Edits are relative to the original gesture. Keep its pressure-independent
 // fit and random seed so changing the path never rerolls the markings.

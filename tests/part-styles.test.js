@@ -34,8 +34,9 @@ function marks(mode, kind, species, options = {}) {
     restore() {},
     clip() {},
     translate() {},
-    createLinearGradient() {
-      return { addColorStop() {} };
+    createLinearGradient(...axis) {
+      const stops = [];
+      return { axis, stops, addColorStop(t, color) { stops.push([t, color]); } };
     },
     fill() {
       result.push([
@@ -48,7 +49,10 @@ function marks(mode, kind, species, options = {}) {
       ]);
     },
     stroke() {
-      result.push([this.strokeStyle, this.lineWidth, vertices, this.globalAlpha]);
+      const ink = this.strokeStyle;
+      // Compare the actual gradient data, independent of object identity.
+      const stroke = typeof ink === 'string' ? ink : [ink.axis, ink.stops];
+      result.push([stroke, this.lineWidth, vertices, this.globalAlpha]);
     },
   };
   const o = {
@@ -128,7 +132,7 @@ test('every illustration style paints the full looping stem and vine runner', ()
 
 test('craft settings redraw the actual paths and honor the variation switch', () => {
   const controls = [
-    ['threadWidth', 'stitchLength', 'sheen'],
+    ['threadWidth', 'stitchLength', 'outlineWidth', 'sheen'],
     ['paperThickness', 'edgeCurl', 'roughness'],
     ['dryness'],
     ['turns', 'stripWidth', 'paperHeight'],
@@ -153,5 +157,13 @@ test('every craft medium changes the material on every supporting part and cente
       const draw = value => marks(10+i,kind,species,{[key]:value});
       assert.notDeepEqual(draw(25),draw(175),label+' responds to '+key);
     }
+  }
+});
+
+test('the embroidery edge is optional on petals, leaves, stalks and center folds', () => {
+  for (const [label,kind,species] of [['petal','brush',3],...parts]) {
+    const draw = outlineWidth => marks(10,kind,species,{outlineWidth});
+    assert.deepEqual(draw(undefined),draw(100),label);
+    assert.notDeepEqual(draw(0),draw(100),label);
   }
 });

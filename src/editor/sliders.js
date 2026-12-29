@@ -1,6 +1,7 @@
 import { commitSlider } from './slider-session.js';
 import { snapshot, studio } from './state.js';
 import { replaceSelected } from './transform.js';
+import { withStemWidth } from '../model/transform.js';
 import { rotation } from '../model/selection.js';
 import { $, all } from '../ui/dom.js';
 import { refreshEditor, syncControls } from '../ui/inspector.js';
@@ -10,6 +11,7 @@ function apply(id, value, control) {
   studio.sliderEdit ??= { before: snapshot() };
   const { before } = studio.sliderEdit;
   const edit = id === 'rotation' ? rotation(before, value) : o => {
+    if (id === 'stemWidth') return withStemWidth(o, value);
     if (id === 'radius' && o.kind !== 'center') return o;
     if (id === 'curl' && o.kind === 'center') return o;
     return { ...o, [id]: value };

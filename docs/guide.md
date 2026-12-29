@@ -58,10 +58,10 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Graphite | Paper grain and lead softness |
 | Stained glass | Lead weight and glass glow |
 | Spray paint | Graffiti, overspray, droplets and overpaint color |
-| Embroidery | Thread thickness, stitch length and thread sheen |
+| Embroidery | Thread thickness, stitch length, outline weight and thread sheen |
 | Cut paper | Paper thickness, edge curl and edge roughness |
 | Pressed flowers | Dryness, translucency and color fading |
-| Quilling | Strip width, coil density and paper height |
+| Quilling | Strip width, coil density, paper height and lower layer visibility |
 | Batik | Wax thickness, crack density and dye saturation |
 | Gouache | Paint opacity, brush texture and pigment density |
 
@@ -72,10 +72,10 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 - **Stained glass** – Use thinner **Lead weight** on narrow petals. Raise **Glass glow** to brighten the panes. The light on the lead follows the shadow direction.
 - **Spray paint** – Use **Graffiti** to control the dark outlines, bright accents and paint runs. Set it to zero for a soft airbrush finish. Choose an **Overpaint color** swatch or use the rainbow picker to change the turquoise spray around the edges. The colored edge appears when **Graffiti**, **Overspray** and **Droplets** are all above zero. Set **Overspray** to zero for clean edges or **Droplets** to zero to keep the mist without runs or flecks.
 
-- **Embroidery** – Try longer stitches on broad petals. Reduce thread thickness on narrow rays. Raise thread sheen to bring out the direction of the thread.
+- **Embroidery** – Satin stitches cross each petal and turn with its curve. Shorten **Stitch length** to add staggered joins and smaller stitches around the edge. **Outline weight** controls the raised border on petals, leaves, stems and center shapes. Set it to 0% to remove the border or increase it to separate overlapping petals. Reduce **Thread thickness** for narrow rays. Raise **Thread sheen** to bring out the individual strands.
 - **Cut paper** – Raise edge curl for deep folds. Use low edge roughness for clean cuts. Paper thickness controls the depth of the cut edge and the shadow directly beneath it.
 - **Pressed flowers** – Raise translucency to reveal overlapping petals. Dryness brings out creases and brittle edges. Color fading softens the original pigment independently.
-- **Quilling** – Increase coil density to add turns. For small flowers, use thinner strips to keep the gaps open. Paper height controls the exposed strip wall and its shadow.
+- **Quilling** – Increase **Coil density** to add turns to petals and loops to leaves. For small flowers, use thinner strips to keep the gaps open. **Paper height** controls the exposed strip wall and its shadow. **Lower layer visibility** sets how much of the artwork beneath each shape shows through the gaps. Start at 35%. Set it to 0% to hide lower layers or 100% to see them at full strength. The top strips keep their own opacity.
 - **Batik** – Set crack density to zero for an unbroken dye bath. Increase wax thickness for wider pale lines. Lower dye saturation for a muted palette.
 - **Gouache** – Set paint opacity to 100% for an opaque layer. Raise brush texture for split bristle marks or increase pigment density for stronger colors.
 
@@ -87,6 +87,7 @@ The studio saves each style’s settings with your drawing. Switching styles pre
 
 - Choose **Select** and click a stroke. Choose its row in **Layers** if another part covers it. On smaller screens, open **Edit layers**.
 - Drag the part to move it. Drag an end to change the length or angle. Pull either white point sideways to bend a petal.
+- Select a stem or vine and drag **Width** in **Edit parts** to adjust its thickness from 20% to 200%. The curve and leaves stay in place. In a group, this sets the same width percentage for all selected stems and vines.
 - On a stem, drag a white point sideways to bend the curve. Drag either end to resize and turn it. For an older stem, choose **Smooth stem** to simplify it in one undoable step.
 - On a vine, drag any point in any direction to adjust that section. Zoom in to reveal points that are close together.
 - Drag a row by its dotted handle. The top row paints last, in front of everything below it.

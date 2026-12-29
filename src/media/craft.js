@@ -34,8 +34,8 @@ function material(mode) {
       let delta=0, tint=0, sat=1, gain=1;
       switch(mode) {
         case 10: {
-          const twist=Math.sin((X+Y*.74)*2.2)*Math.sin((Y-X*.29)*.88);
-          delta=grainy*13+twist*6+(rim*11+slope*34)*sheen*.01;
+          // Thread relief follows the painted fibers, including rotated petals.
+          delta=grainy*10+(rim*13+slope*40)*sheen*.01;
           break;
         }
         case 11:

@@ -1,3 +1,4 @@
+import { stemWidth } from '../geometry/stem.js';
 import { canSmooth } from '../geometry/stem-path.js';
 import { renderLayers, revealLayer } from './layer-list.js';
 import { drawGuides } from '../editor/handles.js';
@@ -24,24 +25,29 @@ function syncControls(except) {
     $('#radiusLabel').firstChild.textContent = center.cupCenter ? 'Height ' : 'Radius ';
     $('#radius').max = Math.min(...group.filter(item => item.kind === 'center').map(centerLimit));
   }
+  const stalks = group.filter(item => stemWidth(item) != null);
+  const widthLabel = $('#stemWidthLabel');
+  widthLabel.hidden = !stalks.length;
+  widthLabel.firstChild.textContent = group.length > 1 ? 'Stem/vine width ' : 'Width ';
   $('#curlLabel').hidden = !blade;
   $('#radiusLabel').hidden = !center;
   $('#waterLabel').hidden = studio.mode !== 0;
-  for (const id of ['rotation', 'radius', 'curl', 'water']) {
+  const values = {
+    rotation: degrees(o),
+    radius: center?.radius,
+    curl: blade ? blade.curl ?? 0 : undefined,
+    water: o.water ?? 58,
+    stemWidth: stalks.length ? stemWidth(o) ?? stemWidth(stalks[0]) : undefined,
+  };
+  for (const [id, value] of Object.entries(values)) {
+    if (value == null) continue;
     const el = $('#' + id);
-    const source = id === 'radius' ? center : id === 'curl' ? blade : o;
-    if (!source) continue;
-    if (el !== except)
-      el.value = id === 'rotation' ? degrees(o) : Math.round(source[id] ?? (id === 'water' ? 58 : 0));
+    if (el !== except) el.value = Math.round(value);
     el.style.setProperty('--value', (100 * (el.value - el.min)) / (el.max - el.min) + '%');
     el.previousElementSibling.textContent =
-      el.value +
-      {
-        rotation: '°',
-        curl: '%',
-        radius: ' px',
-        water: '%',
-      }[id];
+      id === 'stemWidth' && stalks.some(item => stemWidth(item) !== value)
+        ? 'Mixed'
+        : el.value + (id === 'rotation' ? '°' : id === 'radius' ? ' px' : '%');
   }
 }
 function syncOrder() {

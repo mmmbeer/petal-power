@@ -212,6 +212,7 @@ console.log('Passed 31 leaf and center pairs in 16 media with distinct shapes an
     const fills = [], clips = [];
     let current, clip;
     const pen = {
+      createLinearGradient: context.createLinearGradient,
       beginPath() {
         current = [];
       },
@@ -309,4 +310,34 @@ for (const kind of ['brush','center','leaf','stem','vine']) {
   assert.equal(alpha(15,{coverage:100}), .8);
   assert.equal(alpha(12,{translucency:0}), .8);
   assert(alpha(12,{translucency:200}) < alpha(12,{translucency:100}));
+}
+
+// The lower layer fades inside the outline. The incoming strip keeps its
+// original opacity, even at either end of the visibility slider.
+for (const kind of ['brush','center','leaf','stem','vine']) {
+  for (const showThrough of [undefined,0,100]) {
+    let opacity;
+    const fades = [];
+    const probe = {
+      ...context,
+      save() { this.saved = this.globalAlpha; },
+      restore() { this.globalAlpha = this.saved; },
+      fill() {
+        assert.equal(this.globalCompositeOperation,'destination-out');
+        fades.push(this.globalAlpha);
+      },
+      drawImage() { opacity = this.globalAlpha; },
+    };
+    drawStroke(probe, {
+      kind, showThrough, mode:13, species:1, id:kind==='leaf'?30:1, seed:72,
+      variation:90, color:'#d75776', opacity:80, size:116, radius:49,
+      points:[[45,365],[110,192],[200,45]],
+    });
+    assert.equal(opacity,.8);
+    if (showThrough === 100) assert.equal(fades.length,0);
+    else {
+      assert.ok(fades.length>0,kind);
+      for (const fade of fades) assert.ok(Math.abs(fade-(showThrough === 0 ? .8 : .52)) < 1e-8);
+    }
+  }
 }
