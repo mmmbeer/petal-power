@@ -1,28 +1,11 @@
-import { clamp, dist } from '../core/math.js';
-import { stemGeometry } from '../geometry/stem.js';
+import { followStems, nearestJoint } from './attachments.js';
+import { dist } from '../core/math.js';
 import { foliagePart, sameBase } from './layers.js';
 import { degrees, direction, rotatePart } from './transform.js';
 
 // Drawings predate group selection. Derive membership from the same joints
 // used for painting, so old drawings and detached parts behave the same way.
 const byDrawing = new WeakMap();
-const stalks = new WeakMap();
-function distanceToStalk(item, point) {
-  if (!stalks.has(item)) {
-    const g = stemGeometry(item);
-    const steps = g.steps || 80;
-    stalks.set(item, Array.from({ length: steps + 1 }, (_, i) => g.pt(i / steps)));
-  }
-  const path = stalks.get(item);
-  let best = Infinity;
-  for (let i = 1; i < path.length; i++) {
-    const [x, y] = path[i - 1], dx = path[i][0] - x, dy = path[i][1] - y;
-    const u = point[0] - x, v = point[1] - y;
-    const t = clamp((u * dx + v * dy) / (dx * dx + dy * dy || 1));
-    best = Math.min(best, Math.hypot(u - t * dx, v - t * dy));
-  }
-  return best;
-}
 
 // A separately painted disk may cover the petal joint without snapping
 // to it. Match only the closest compatible bare bloom. Never merge two
@@ -64,7 +47,7 @@ function attachCenters(items, groups) {
 
 export function flowers(items) {
   if (byDrawing.has(items)) return byDrawing.get(items);
-  const bases = [], stems = [];
+  const bases = [], stems = [], owners = new Map();
   items.forEach((item, i) => {
     if (foliagePart(item)) return;
     let group = bases.find(g => sameBase(items[g.index], item));
@@ -95,20 +78,23 @@ export function flowers(items) {
     if (!['stem', 'vine'].includes(item.kind)) return;
     const { owner } = closest([item.points.at(-1), item.points[0]]);
     owner?.indices.push(i);
-    if (groups.length) stems.push({ item, owner });
+    if (groups.length) {
+      stems.push(item);
+      owners.set(item, owner);
+    }
   });
   items.forEach((item, i) => {
     if (item.kind !== 'leaf') return;
-    const base = item.points[0];
-    let { owner, best } = closest([base]);
-    for (const stem of stems) {
-      const d = distanceToStalk(stem.item, base);
-      if (d < best) {
-        owner = stem.owner;
-        best = d;
-      }
+    if (item.attachment) {
+      const parent = stems.find(s => s.stemId === item.attachment.id);
+      owners.get(parent)?.indices.push(i);
+      return;
     }
-    owner?.indices.push(i);
+    const base = item.points[0];
+    const { owner, best } = closest([base]);
+    const joint = nearestJoint(stems, base, best);
+    const group = joint ? owners.get(joint.parent) : owner;
+    group?.indices.push(i);
   });
   for (const g of groups) g.indices.sort((a, b) => a - b);
   byDrawing.set(items, groups);
@@ -130,7 +116,7 @@ export function selectIndices(current, targets, toggle, primary) {
 export function updateParts(before, edit) {
   const items = before.items.slice();
   for (const i of before.selection) items[i] = edit(items[i], i);
-  return items;
+  return followStems(before, items);
 }
 
 // Turn every stroke by the same angle around a common pivot. In particular,

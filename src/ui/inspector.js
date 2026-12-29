@@ -109,6 +109,10 @@ function refreshEditor(rebuild = true) {
         : o.kind === 'center'
           ? 'Drag the middle to move. Drag the outer point to resize and turn.'
           : 'Drag the ends to change length and direction. Pull the white points sideways to bend. Zoom in for short strokes.';
+  if (count === 1 && o.kind === 'leaf')
+    $('#editHelp').textContent = o.attachment
+      ? 'The double ring marks an attached base. Drag it along the stem or pull it away to detach.'
+      : 'Drag the base near a stem or vine to attach it. Press N to toggle snapping.';
   $('#groupLabel').hidden = !flower || flower.indices.length < 2 || (count > 1 && !whole);
   groupBox.checked = !!whole && count > 1;
   syncControls();

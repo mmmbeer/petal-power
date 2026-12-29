@@ -4,7 +4,8 @@ import { view } from './canvases.js';
 import { choose } from './choose.js';
 import { drawGuides } from './handles.js';
 import { drawAll, job } from './render.js';
-import { nearest } from './snapping.js';
+import { setJoint } from '../model/attachments.js';
+import { leafJoint, nearest } from './snapping.js';
 import { snapshot, studio } from './state.js';
 import { targetAt } from './targets.js';
 import { pointer } from './view.js';
@@ -39,10 +40,10 @@ export function beginEdit(a, e) {
   view.style.cursor = 'grabbing';
 }
 
-export function replaceSelected(edit, before) {
+export function replaceSelected(edit, before, joint) {
   const items = updateParts(before, edit);
   if (before.selection.some(i => items[i].points !== before.items[i].points && outside(items[i]))) return;
-  studio.items = items;
+  studio.items = joint === undefined ? items : setJoint(items, before.selected, joint);
   // The renderer follows the newest snapshot when its current pass finishes.
   drawGuides();
   if (!job) drawAll();
@@ -52,12 +53,17 @@ export function dragEdit(a, p, e) {
   if (!a.moved && dist(pointer(e), a.start) < 2) return;
   a.moved = true;
   const delta = [p[0] - a.raw[0], p[1] - a.raw[1]];
+  let joint;
   if (a.before.selection.length === 1 && (a.handle === 'base' || a.handle === 'move')) {
     const start = a.original.points[0];
-    const q = nearest(start.map((v, i) => v + delta[i]), a.original.kind, studio.selected);
+    const target = start.map((v, i) => v + delta[i]);
+    if (a.original.kind === 'leaf') joint = leafJoint(target, a.before.items);
+    const q = joint === undefined
+      ? nearest(target, a.original.kind, studio.selected)
+      : joint?.point ?? target;
     delta[0] = q[0] - start[0];
     delta[1] = q[1] - start[1];
   }
-  replaceSelected(o => reshape(o, a.handle, delta), a.before);
+  replaceSelected(o => reshape(o, a.handle, delta), a.before, joint);
   syncControls();
 }

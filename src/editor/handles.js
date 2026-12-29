@@ -111,6 +111,8 @@ function drawGuides() {
   }
   for (const [key, [x, y]] of Object.entries(studio.handles)) {
     const anchor = !key.startsWith('bend');
+    if (key === 'base' && o.attachment)
+      html += '<circle cx="' + x + '" cy="' + y + '" r="' + 9 * unit + '"/>';
     html +=
       '<circle class="' +
       (anchor ? 'anchor' : '') +
