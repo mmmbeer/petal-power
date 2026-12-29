@@ -42,11 +42,14 @@ export function technique(c, o, g, draft) {
   const r = randomSource((g.detailSeed ?? o.seed) ^ 0xdfe7);
   c.save();
   if (o.mode === 9) underpaint(c,o,g,draft);
-  c.beginPath();
-  c.moveTo(...g.edge[0]);
-  for (const p of g.edge) c.lineTo(...p);
-  c.closePath();
-  c.clip();
+  // Marker ink clips to its own smoothed boundary.
+  if (o.mode !== 5) {
+    c.beginPath();
+    c.moveTo(...g.edge[0]);
+    for (const p of g.edge) c.lineTo(...p);
+    c.closePath();
+    c.clip();
+  }
   const throat = o.tulip || g.rose ? mix(g.color,'#530d32',.58) : throats[g.mark] || g.color;
   switch (o.mode) {
     case 4: woodcut(c, o, g, r, draft, throat); break;

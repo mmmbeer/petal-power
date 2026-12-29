@@ -43,7 +43,7 @@ function centerBrushes(c, o, draft = false) {
     // must never move the perimeter of a later mark.
     const grain = randomSource(Math.floor(brushSeeds() * 4294967296));
     const small = width * R < 7,
-      n = small ? 7 : 16,
+      n = o.mode === 5 && !small ? 32 : small ? 7 : 16,
       phase = grain() * TAU;
     const shade = mix(ink, '#260e29', 0.52),
       glint = mix(ink, '#fffdee', 0.65);
@@ -62,7 +62,7 @@ function centerBrushes(c, o, draft = false) {
       return list;
     }
     const area = (a, b, rough = 0) => path(a, 0, 1, rough).concat(path(b, 1, 0, rough));
-    const rim = area(-1, 1, vector ? 0 : pencil ? 0.065 : 0.11);
+    const rim = area(-1, 1, vector || o.mode === 5 ? 0 : pencil ? 0.065 : 0.11);
     if (o.mode === 5 && width * R >= 4)
       return markerFill(c, o, rim, ink, Math.atan2(-dy, -dx), grain, alpha);
     fill(rim, centerFill(c, o, ink, p, q, width * R), alpha * (water ? 0.61 : pencil ? 0.79 : 1));
