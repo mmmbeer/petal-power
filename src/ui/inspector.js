@@ -1,3 +1,4 @@
+import { canSmooth } from '../geometry/stem-path.js';
 import { renderLayers, revealLayer } from './layer-list.js';
 import { drawGuides } from '../editor/handles.js';
 import { groupBox, guides, selectedFlower, selectionGroup, setSelection } from '../editor/selection.js';
@@ -94,6 +95,7 @@ function refreshEditor(rebuild = true) {
     return;
   }
   const count = studio.selection.length;
+  $('#smoothStem').hidden = count !== 1 || !canSmooth(o);
   const flower = selectedFlower();
   const whole = flower && count === flower.indices.length &&
     flower.indices.every((v, i) => studio.selection[i] === v);
@@ -109,6 +111,11 @@ function refreshEditor(rebuild = true) {
         : o.kind === 'center'
           ? 'Drag the middle to move. Drag the outer point to resize and turn.'
           : 'Drag the ends to change length and direction. Pull the white points sideways to bend. Zoom in for short strokes.';
+  if (count === 1 && o.kind === 'stem')
+    $('#editHelp').textContent = o.smoothStem
+      ? 'Pull a white point sideways to bend the stem. Drag the base to join another stem or pull it away.'
+      : canSmooth(o) ? 'Smooth this stem to remove tight turns and simplify its handles. Undo restores the original.'
+        : 'Separate the ends of this loop to smooth the stem.';
   if (count === 1 && o.kind === 'leaf')
     $('#editHelp').textContent = o.attachment
       ? 'The double ring marks an attached base. Drag it along the stem or pull it away to detach.'

@@ -19,12 +19,30 @@ function centerline(o) {
   return path;
 }
 
-export function nearestJoint(items, p, radius) {
+// A branch may attach to another stem, never to itself or its descendants.
+function excludedParents(items, child) {
+  const excluded = new Set([child]);
+  if (child?.stemId == null) return excluded;
+  const children = new Map();
+  for (const item of items) {
+    if (!item.attachment || item.kind !== 'stem') continue;
+    const { id } = item.attachment;
+    if (!children.has(id)) children.set(id, []);
+    children.get(id).push(item);
+  }
+  for (const part of excluded)
+    for (const branch of children.get(part.stemId) ?? []) excluded.add(branch);
+  return excluded;
+}
+
+export function nearestJoint(items, p, radius, child) {
+  const excluded = child ? excludedParents(items, child) : null;
   let best = null;
   // Prefer the upper layer at a crossing.
   for (let index = items.length - 1; index >= 0; index--) {
     const parent = items[index];
     if (parent.kind !== 'stem' && parent.kind !== 'vine') continue;
+    if (excluded?.has(parent)) continue;
     const { points, times, spine } = centerline(parent);
     for (let i = 1; i < points.length; i++) {
       const [x, y] = points[i - 1], [u, v] = points[i];
@@ -57,11 +75,11 @@ export function leafAngle({ parent, point, t }, raw) {
 export function setJoint(items, index, joint) {
   const result = items.slice();
   if (!joint) {
-    result[index] = independent(items[index]);
+    result[index] = detach(items[index]);
     return result;
   }
   const parentIndex = items.indexOf(joint.parent);
-  if (parentIndex < 0) return result;
+  if (parentIndex < 0 || excludedParents(items, items[index]).has(joint.parent)) return result;
   let id = joint.parent.stemId;
   if (id == null) {
     id = items.reduce((max, o) => Math.max(max, o.stemId ?? 0), 0) + 1;
@@ -69,6 +87,10 @@ export function setJoint(items, index, joint) {
   }
   result[index] = { ...items[index], attachment: { id, t: joint.t } };
   return result;
+}
+
+function detach({ attachment, ...stroke }) {
+  return stroke; // A detached branch still owns its leaves.
 }
 
 export function independent({ attachment, stemId, ...stroke }) {
@@ -80,51 +102,61 @@ export function removeParts(items, indices) {
   const ids = new Set(indices.map(i => items[i].stemId).filter(id => id != null));
   const rest = items.filter((_, i) => !removed.has(i));
   if (!ids.size) return rest;
-  return rest.map(o => ids.has(o.attachment?.id) ? independent(o) : o);
+  return rest.map(o => ids.has(o.attachment?.id) ? detach(o) : o);
 }
 
-// When copying a whole flower, relink the copied leaves to the copied stem.
-// A leaf copied alone is independent of the original stem.
+// Remap both ends of a link. A branch can be a child and a parent.
 export function relinkCopies(items, copies) {
   let id = items.reduce((max, o) => Math.max(max, o.stemId ?? 0), 0);
   const ids = new Map();
   for (const o of copies) if (o.stemId != null) ids.set(o.stemId, ++id);
   return copies.map(o => {
-    if (o.stemId != null) return { ...o, stemId: ids.get(o.stemId) };
-    if (!o.attachment) return o;
-    const parent = ids.get(o.attachment.id);
-    return parent == null ? independent(o) : { ...o, attachment: { ...o.attachment, id: parent } };
+    const copy = independent(o);
+    if (o.stemId != null) copy.stemId = ids.get(o.stemId);
+    const parent = ids.get(o.attachment?.id);
+    if (parent != null) copy.attachment = { ...o.attachment, id: parent };
+    return copy;
   });
 }
 
-// Work from the original leaf coordinates even if the whole flower was
-// selected. Group rotation and movement must never transform a leaf twice.
+function transport(old, next, from, to) {
+  const { t } = old.attachment;
+  const [x, y] = old.points[0], [X, Y] = to.spine(t);
+  const [u, v] = from.tangent(t), [a, b] = to.tangent(t);
+  const c = u * a + v * b, s = u * b - v * a;
+  const points = old.points.map(([p, q]) => [
+    X + c * (p - x) - s * (q - y),
+    Y + s * (p - x) + c * (q - y),
+  ]);
+  return { ...next, points };
+}
+
+// Visit parents before their branches regardless of paint order. Always
+// transport the original points so group edits move each part exactly once.
 export function followStems(before, items) {
-  const changes = new Map();
-  for (const i of before.selection) {
-    const old = before.items[i], next = items[i];
-    if (old.stemId == null) continue;
-    if (old.points === next.points && old.curl === next.curl &&
-        old.bend1 === next.bend1 && old.bend2 === next.bend2) continue;
-    changes.set(old.stemId, { from: centerline(old), to: centerline(next) });
-  }
-  for (const [i, leaf] of before.items.entries()) {
-    if (!leaf.attachment) continue;
-    const { id, t } = leaf.attachment;
-    const change = changes.get(id);
-    if (!change) {
-      if (dist(items[i].points[0], leaf.points[0]) > 1e-6) items[i] = independent(items[i]);
-      continue;
+  const parents = new Map(), done = new Set();
+  before.items.forEach((o, i) => {
+    if (o.stemId != null) parents.set(o.stemId, i);
+  });
+  for (let i = 0; i < items.length; i++) {
+    if (!before.items[i].attachment) continue;
+    const chain = [];
+    let j = i;
+    while (j != null && !done.has(j) && before.items[j].attachment) {
+      done.add(j);
+      chain.push(j);
+      j = parents.get(before.items[j].attachment.id);
     }
-    const { from, to } = change;
-    const [x, y] = leaf.points[0], [X, Y] = to.spine(t);
-    const [u, v] = from.tangent(t), [a, b] = to.tangent(t);
-    const c = u * a + v * b, s = u * b - v * a;
-    const points = leaf.points.map(([p, q]) => [
-      X + c * (p - x) - s * (q - y),
-      Y + s * (p - x) + c * (q - y),
-    ]);
-    items[i] = { ...items[i], points };
+    for (const k of chain.reverse()) {
+      const child = before.items[k], index = parents.get(child.attachment.id);
+      const old = before.items[index], next = items[index];
+      if (old && (old.points !== next.points || old.curl !== next.curl ||
+          old.bend1 !== next.bend1 || old.bend2 !== next.bend2)) {
+        items[k] = transport(child, items[k], centerline(old), centerline(next));
+      } else if (dist(items[k].points[0], child.points[0]) > 1e-6) {
+        items[k] = detach(items[k]);
+      }
+    }
   }
   return items;
 }

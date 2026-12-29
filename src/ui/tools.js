@@ -47,7 +47,7 @@ function setTool(t) {
     select: 'Select a part to edit',
     brush: 'Drag from base to tip to paint a petal',
     leaf: $('#snap').checked ? 'Tap near a stem or vine, or drag out to attach a leaf' : 'Drag from base to tip to paint a leaf',
-    stem: $('#snap').checked ? 'Drag to a flower to join its base' : 'Keep dragging to add bends to the stem',
+    stem: $('#snap').checked ? 'Drag toward a flower or start on a stem to branch' : 'Drag a broad curve from base to tip',
     vine: 'Keep dragging to grow the vine around bends and loops',
     center: 'Tap to place or drag to size the center',
     eraser: 'Click or drag to erase individual strokes',

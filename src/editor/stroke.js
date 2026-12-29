@@ -7,7 +7,7 @@ import { hitIndex } from './picking.js';
 import { schedulePreview } from './preview-frame.js';
 import { drawAll } from './render.js';
 import { leafAngle, setJoint } from '../model/attachments.js';
-import { leafJoint, nearest } from './snapping.js';
+import { baseJoint, nearest } from './snapping.js';
 import { studio } from './state.js';
 import { drawable } from '../geometry/runner.js';
 import { traceTip } from '../geometry/axis.js';
@@ -18,14 +18,14 @@ import { centerLimit } from '../model/transform.js';
 import { $ } from '../ui/dom.js';
 import { showBrushHelp } from '../ui/help.js';
 export function beginStroke(type, raw) {
-  const joint = type === 'leaf' ? leafJoint(raw) : null;
+  const joint = type === 'leaf' || type === 'stem' ? baseJoint(raw) : null;
   studio.active.joint = joint;
   studio.active.o = {
     kind: type,
     ...(['stem', 'vine'].includes(type) && { freehand: true }),
     species: studio.profile,
     id: type === 'leaf' ? 30 : studio.profile,
-    points: [type === 'leaf' ? joint?.point ?? raw : nearest(raw)],
+    points: [joint?.point ?? (type === 'leaf' ? raw : nearest(raw, type, -1, false))],
     seed: Math.floor(Math.random() * 4294967295),
     size: +$('#size').value,
     opacity: +$('#opacity').value,

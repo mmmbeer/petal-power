@@ -1,3 +1,4 @@
+import { bendStem } from '../geometry/stem-path.js';
 import { redRose } from '../catalog/rose.js';
 import { clamp, dist, pi } from '../core/math.js';
 import { axis } from '../geometry/axis.js';
@@ -55,7 +56,10 @@ function reshape(o, handle, delta) {
       angle: Math.atan2(y, x),
     };
   }
-  if (o.freehand) {
+  if (o.smoothStem && handle.startsWith('bend'))
+    return bendStem(o, Number(handle.slice(4)), delta);
+  // Smooth stems resize around the opposite endpoint, like a leaf.
+  if (o.freehand && !o.smoothStem) {
     const index = handle === 'base' ? 0 : handle === 'tip' ? o.points.length - 1 : Number(handle.slice(4));
     const points = o.points.slice();
     if (!points[index]) return o;

@@ -1,3 +1,4 @@
+import { fitStem } from '../geometry/stem-path.js';
 import { redRose } from '../catalog/rose.js';
 import { drawable, fitRunner } from '../geometry/runner.js';
 import { nearest } from './snapping.js';
@@ -47,7 +48,10 @@ function fittedStroke(a, tap) {
     // Snap only the current tip. Passing a flower must not pull the
     // permanent path toward its base while drawing beyond it.
     const samples = o.points.slice();
-    if (o.kind === 'stem' && !tap) samples[samples.length - 1] = nearest(samples.at(-1), 'stem');
+    if (o.kind === 'stem') {
+      if (!tap && samples.length > 1) samples[samples.length - 1] = nearest(samples.at(-1), 'stem', -1, false);
+      return { ...o, smoothStem: true, points: fitStem(samples) };
+    }
     return { ...o, points: fitRunner(samples) };
   }
   if (tap && a.cupBase)

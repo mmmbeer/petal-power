@@ -5,7 +5,7 @@ import { choose } from './choose.js';
 import { drawGuides } from './handles.js';
 import { drawAll, job } from './render.js';
 import { setJoint } from '../model/attachments.js';
-import { leafJoint, nearest } from './snapping.js';
+import { baseJoint, nearest } from './snapping.js';
 import { snapshot, studio } from './state.js';
 import { targetAt } from './targets.js';
 import { pointer } from './view.js';
@@ -57,8 +57,9 @@ export function dragEdit(a, p, e) {
   if (a.before.selection.length === 1 && (a.handle === 'base' || a.handle === 'move')) {
     const start = a.original.points[0];
     const target = start.map((v, i) => v + delta[i]);
-    if (a.original.kind === 'leaf') joint = leafJoint(target, a.before.items);
-    const q = joint === undefined
+    if (a.original.kind === 'leaf' || a.original.kind === 'stem')
+      joint = baseJoint(target, a.before.items, a.original);
+    const q = joint === undefined || (joint === null && a.original.kind === 'stem')
       ? nearest(target, a.original.kind, studio.selected)
       : joint?.point ?? target;
     delta[0] = q[0] - start[0];

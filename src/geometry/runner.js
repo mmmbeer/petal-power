@@ -1,3 +1,4 @@
+import { smoothPath } from './stem-path.js';
 import { clamp, dist, interpolate, pi } from '../core/math.js';
 
 // Keep a control at each turn and break up long straight runs as well.
@@ -72,7 +73,7 @@ function curled(points, curl) {
 
 // Interpolate locally through every control, shortening the tangents near
 // abrupt reversals. One short segment must not swing a longer one past it.
-export function runnerPath(o) {
+function vinePath(o) {
   const controls = curled(o.points, o.curl);
   const directions = controls.slice(1).map(([x, y], i) => {
     const a = controls[i], d = dist(a, controls[i + 1]) || 1;
@@ -82,8 +83,7 @@ export function runnerPath(o) {
     const a = directions[i - 1], b = directions[i];
     return a && b ? interpolate(a, b, .5) : a || b;
   });
-  const path = [controls[0]], lengths = [0];
-  let len = 0;
+  const path = [controls[0]];
   for (let i = 1; i < controls.length; i++) {
     const a = controls[i - 1], b = controls[i], d = dist(a, b);
     const before = slopes[i - 1], after = slopes[i];
@@ -93,12 +93,21 @@ export function runnerPath(o) {
       const p = j === n ? b : a.map((x, k) =>
         x + (b[k] - x) * t * t * (3 - 2 * t) +
         d * t * s * (s * before[k] - t * after[k]));
-      const step = dist(path.at(-1), p);
-      if (!step) continue;
-      len += step;
-      path.push(p);
-      lengths.push(len);
+      if (dist(path.at(-1), p)) path.push(p);
     }
+  }
+  return { controls, path };
+}
+
+// Preserve the original freehand geometry of existing drawings until the
+// artist explicitly smooths a stem. Vines always retain local control.
+export function runnerPath(o) {
+  const { controls, path } = o.kind === 'stem' && o.smoothStem ? smoothPath(o) : vinePath(o);
+  const lengths = [0];
+  let len = 0;
+  for (let i = 1; i < path.length; i++) {
+    len += dist(path[i - 1], path[i]);
+    lengths.push(len);
   }
   // Map normalized distance to the spline so leaf spacing and taper are
   // independent of pointer speed and the number of points in each bend.
