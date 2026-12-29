@@ -8,7 +8,7 @@ function paintSurface(c, o, g, dark, white, draft) {
   const {
     len: L,
     pt,
-    form: { pattern, pleats, phase, rows, twist, cup, opening },
+    form: { pattern, pleats, phase, rows, twist, opening },
     mark,
     color,
   } = g;
@@ -19,7 +19,7 @@ function paintSurface(c, o, g, dark, white, draft) {
   const detail = randomSource((o.variation ? o.seed : 632) ^ 0x91ae);
   // Turn the varying section slope into narrow shadow and highlight planes.
   // Each longitudinal strip samples the same curved surface as the silhouette.
-  if (!pencil && !oil) for (const sign of [-1, 1]) {
+  if (vector) for (const sign of [-1, 1]) {
     const inner = [],
       outer = [],
       rim = [];
@@ -34,7 +34,7 @@ function paintSurface(c, o, g, dark, white, draft) {
       outer.push(pt(t, sign * (1 - lip)));
       rim.push(pt(t, sign));
     }
-    shape(c, inner.concat(outer.slice().reverse()), dark, vector ? 0.38 : 0.18 + cup * 0.22);
+    shape(c, inner.concat(outer.slice().reverse()), dark, 0.38);
     shape(c, outer.concat(rim.reverse()), white, sign * twist > 0 ? 0.42 : 0.25);
   }
   if (o.bloom?.form === 'roll') {
@@ -54,7 +54,7 @@ function paintSurface(c, o, g, dark, white, draft) {
   }
   // Paired strokes model valleys in crimped petals. Keep a soft falloff
   // towards the base and put the crests at the open end.
-  for (let j = 0; !pencil && !oil && j < pleats; j++) {
+  for (let j = 0; vector && j < pleats; j++) {
     const s = ((j + 0.5) / pleats - 0.5) * 1.8,
       offset = 0.11 * Math.sin(phase + j * 2.4);
     const begin = 0.19 + 0.19 * (1 + Math.sin(phase + 2 * j));
@@ -84,6 +84,15 @@ function paintSurface(c, o, g, dark, white, draft) {
             ? 0.068
             : 0.24;
     const width = L * (strong ? 0.008 : rib ? 0.004 : 0.003) * (major ? 1 : 0.56);
+    if (o.mode === 0) {
+      // The last wisps of pigment are strongest at the throat. Leave
+      // some passages of damp color untouched between these accents.
+      if (strong || (major && detail()<.54)) {
+        const pull=path.slice(0,strong ? path.length : 7+Math.floor(detail()*9));
+        lead(c,pull,pigment,width*(1.3+detail()),alpha*(strong ? .86 : .51),detail);
+      }
+      continue;
+    }
     if (oil) {
       if (major && (strong || rib || pattern === 'fan'))
         lead(c, path, pigment, width * 2.3, alpha * .62, detail);

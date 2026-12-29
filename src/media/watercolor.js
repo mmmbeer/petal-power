@@ -17,13 +17,18 @@ function watercolor(p, out, w, h, pad, x0, y0, { granulation = 100, pooling = 10
         j = ((y - pad) * width + x - pad) * 4;
       const fiber = grain(X, Y, 822) - 0.5,
         valley = paperNoise(X / 3.4, Y / 3.4, 701) - 0.5;
-      const tooth = (granulation / 100) * (0.18 * fiber + 0.21 * valley);
+      const trough = Math.max(0,.64*valley+.36*fiber-.08);
+      const tooth = (granulation / 100) * (.21*fiber+.17*valley+1.75*trough*trough);
       // Sparse granulation in paper depressions. Slightly deeper deposits
       // along exposed edges, independent of underlying pigment colors.
       const rim = (pooling / 100) * unit(
         (4 * alpha - p[k - 4 + 3] - p[k + 4 + 3] - p[k - 4 * w + 3] - p[k + 4 * w + 3]) / 510,
       );
-      const load = 1 + tooth + 0.26 * rim;
+      // Fibers at the high points of the paper can stay nearly dry.
+      // Dense pigment bridges the gaps more readily than a dilute wash.
+      const light = (.24*p[k]+.62*p[k+1]+.14*p[k+2])/255;
+      const skip = unit((-fiber-.58*valley-.448)*4)*light*granulation*.01;
+      const load = 1 + tooth + (.61+.81*valley)*rim;
       for (let c = 0; c < 3; c++) {
         // A fiber can wick a little color from contiguous painted pixels.
         const transfer =
@@ -32,9 +37,9 @@ function watercolor(p, out, w, h, pad, x0, y0, { granulation = 100, pooling = 10
           (p[k + c - 4 * w] - p[k + c]) * p[k + 3 - 4 * w] +
           (p[k + c + 4 * w] - p[k + c]) * p[k + 3 + 4 * w];
         const v = (p[k + c] + ((0.042 + 0.025 * valley) * (paperBleed / 100) * transfer) / 255) / 255;
-        out[j + c] = (255 * v) / (v + load * (1 - v)) - rim * 9;
+        out[j + c] = (255 * v) / (v + load * (1 - v)) - rim * 12;
       }
-      out[j + 3] = alpha * Math.min(1, 0.985 + 0.24 * tooth + 0.18 * rim);
+      out[j + 3] = Math.max(1, alpha * unit(.989 + .21*tooth + .18*rim - .34*skip));
     }
   if (paperBleed > 100) wick(p, out, w, h, pad, x0, y0, (paperBleed - 100) / 100);
 }

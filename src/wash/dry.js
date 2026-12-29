@@ -10,7 +10,7 @@ import { settle } from './settle.js';
 // This is a bounded drying approximation, not a shallow-water PDE solver.
 
 let layer, brush;
-const limit = 156;
+const limit = 192;
 function dry(ctx, stamp, o, g, left, top, W, H, scale) {
   if (Math.min(W, H) < 5) return;
   if (!layer) {
@@ -19,7 +19,7 @@ function dry(ctx, stamp, o, g, left, top, W, H, scale) {
       willReadFrequently: true,
     });
   }
-  const ratio = Math.min(0.43, limit / Math.max(W, H)),
+  const ratio = Math.min(0.56, limit / Math.max(W, H)),
     w = Math.ceil(W * ratio),
     h = Math.ceil(H * ratio);
   brush.clearRect(0, 0, w + 1, h + 1);
@@ -36,7 +36,7 @@ function dry(ctx, stamp, o, g, left, top, W, H, scale) {
     }
     for (let c = 0; c < 3; c++) {
       const density =
-        (pigment[3 * i + c] * (1 + fields.front[i] * 0.97)) / Math.max(0.6, fields.mask[i]);
+        (pigment[3 * i + c] * (1 + fields.front[i] * 1.29)) / Math.max(0.6, fields.mask[i]);
       p[4 * i + c] = 260 * Math.exp(-density) - 5;
     }
     p[4 * i + 3] = 255 * fields.mask[i];
@@ -46,8 +46,17 @@ function dry(ctx, stamp, o, g, left, top, W, H, scale) {
   // field supplies more of the color where the brush held more water.
   ctx.save();
   ctx.globalCompositeOperation = 'source-atop';
-  ctx.globalAlpha = (0.42 + 0.44 * level) * (g ? 1 : 0.66);
+  ctx.globalAlpha = (0.55 + 0.42 * level) * (g ? 1 : 0.66);
   ctx.drawImage(layer, 0, 0, w, h, 0, 0, W, H);
+  // Lift only this stamp. Unpainted fibers reveal the underlying glaze
+  // or transparent paper and don't turn into opaque white on export.
+  if (level>0) {
+    for (let i=0;i<w*h;i++) p[4*i+3]=255*fields.liftOff[i];
+    brush.putImageData(im,0,0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(layer,0,0,w,h,0,0,W,H);
+  }
   ctx.restore();
 }
 const Watercolor = {

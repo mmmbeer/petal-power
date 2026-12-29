@@ -21,9 +21,10 @@ export function craftDab(c,o,pts,point,size,ink,r) {
     case 11:
       return paperPiece(c,o,pts,ink,size);
     case 12:
-      shape(c,pts,ink,.88);
-      shape(c,pts.slice(0,6),dark,.3*level(o,'dryness'),size*.36);
-      shape(c,[point(-.74,0),point(.54,-.13)],light,.65,size*.22);
+      // Dense florets keep a dark husk and a smaller exposed pollen grain.
+      shape(c,pts,mix(ink,'#542711',level(o,'dryness')*(.09+.29*r())),.97);
+      shape(c,pts.slice(0,6),dark,.54*level(o,'dryness'),size*.46);
+      sweepMark(c,[point(-.7,-.1),point(-.22,-.44),point(.41,-.31)],size*.32,light,.79,12);
       break;
     case 13:
       o.quillRims?.push(pts);
@@ -79,7 +80,8 @@ export function craftFold(c,o,rim,path,width,ink,alpha,r,center=null) {
       break;
     }
     case 12:
-      shape(c,path(.79),dark,alpha*.53*level(o,'dryness'),w);
+      shape(c,path(.79),dark,alpha*.62*level(o,'dryness'),w*1.36);
+      shape(c,path(.07,.08,.89),'#633814',alpha*.24*level(o,'dryness'),w*.64);
       sweepMark(c,path(-.31),w*.64,light,alpha*.82,12);
       break;
     case 14:
