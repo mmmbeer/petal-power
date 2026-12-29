@@ -1,6 +1,5 @@
 import { profiles } from '../catalog/species.js';
 import { cursor, view } from '../editor/canvases.js';
-import { groupBox } from '../editor/selection.js';
 import { commitSlider } from '../editor/slider-session.js';
 import { studio } from '../editor/state.js';
 import { toolCursor } from './cursor.js';
@@ -29,8 +28,7 @@ function setTool(t) {
   clearGhost();
   if (studio.active) return;
   commitSlider();
-  if (t !== 'select') studio.selected = -1;
-  groupBox.checked = false;
+  studio.hover = null;
   if (t !== studio.tool) {
     if (!$('#library').classList.contains('open')) closePanels();
     $('#settings').scrollTop = 0;

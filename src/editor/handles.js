@@ -1,21 +1,24 @@
 import { TAU, dist } from '../core/math.js';
 import { S } from './canvases.js';
-import { guides, selectionGroup } from './selection.js';
+import { guides } from './selection.js';
 import { studio } from './state.js';
 import { petalGeometry } from '../geometry/shape.js';
+import { flowers } from '../model/selection.js';
 import { direction } from '../model/transform.js';
 
+const shapes = new WeakMap();
 function drawGuides() {
   studio.handles = {};
-  if (studio.tool !== 'select' || !studio.items[studio.selected]) {
+  if (studio.tool !== 'select') {
     guides.replaceChildren();
     return;
   }
   const o = studio.items[studio.selected],
-    start = o.points[0],
+    start = o?.points[0],
     unit = S / (studio.fitSize * studio.zoom || S);
   let html = '';
-  const line = (pts, cls = '') => {
+  let hovering = false;
+  const line = (pts, cls = hovering ? 'hover' : '') => {
     const points = pts.map(([x, y]) => x.toFixed(2) + ',' + y.toFixed(2)).join(' ');
     html +=
       '<polyline class="edge" points="' +
@@ -48,56 +51,63 @@ function drawGuides() {
     );
   }
   let g;
-  for (const item of selectionGroup()) {
+  function outline(item) {
     if (item.kind === 'center') {
       ring(item);
-      continue;
+      return;
     }
-    const geometry = petalGeometry({
-      ...item,
-      mode: 2,
-    });
+    if (!shapes.has(item)) shapes.set(item, petalGeometry({ ...item, mode: 2 }));
+    const geometry = shapes.get(item);
     if (item === o) g = geometry;
     if (geometry.parts) {
       line(geometry.stalk);
       for (const part of geometry.parts) line(part.edge);
     } else line(geometry.edge);
   }
-  if (o.kind === 'center') {
-    const angle = direction(o);
-    studio.handles.move = start;
-    studio.handles.radius = [
-      start[0] + Math.cos(angle) * o.radius,
-      start[1] + Math.sin(angle) * o.radius,
-    ];
-    line([start, studio.handles.radius], 'spine');
-  } else if (g.controls) {
-    line(g.path, 'spine');
-    studio.handles.tip = o.points.at(-1);
-    studio.handles.base = start;
-    const visible = [start, studio.handles.tip];
-    for (let i = 1; i < g.controls.length - 1; i++) {
-      const p = g.controls[i];
-      // Reveal close controls on zoom without covering the endpoints.
-      if (visible.every(q => dist(p, q) > 12 * unit)) {
-        studio.handles['bend' + i] = p;
-        visible.push(p);
+  const hover = studio.hover;
+  const highlighted = new Set(hover?.indices);
+  for (const index of studio.selection)
+    if (!highlighted.has(index)) outline(studio.items[index]);
+  hovering = true;
+  for (const index of highlighted) outline(studio.items[index]);
+  hovering = false;
+  if (studio.selection.length === 1) {
+    if (o.kind === 'center') {
+      const angle = direction(o);
+      studio.handles.move = start;
+      studio.handles.radius = [
+        start[0] + Math.cos(angle) * o.radius,
+        start[1] + Math.sin(angle) * o.radius,
+      ];
+      line([start, studio.handles.radius], 'spine');
+    } else if (g.controls) {
+      line(g.path, 'spine');
+      studio.handles.tip = o.points.at(-1);
+      studio.handles.base = start;
+      const visible = [start, studio.handles.tip];
+      for (let i = 1; i < g.controls.length - 1; i++) {
+        const p = g.controls[i];
+        // Reveal close controls on zoom without covering the endpoints.
+        if (visible.every(q => dist(p, q) > 12 * unit)) {
+          studio.handles['bend' + i] = p;
+          visible.push(p);
+        }
       }
+    } else {
+      studio.handles.base = start;
+      studio.handles.tip = o.points.at(-1);
+      const spine = Array.from(
+        {
+          length: 61,
+        },
+        (_, i) => g.pt(i / 60, 0),
+      );
+      if (dist(start, studio.handles.tip) > 48 * unit) {
+        studio.handles.bend1 = spine[20];
+        studio.handles.bend2 = spine[40];
+      }
+      line([...spine, studio.handles.tip], 'spine');
     }
-  } else {
-    studio.handles.base = start;
-    studio.handles.tip = o.points.at(-1);
-    const spine = Array.from(
-      {
-        length: 61,
-      },
-      (_, i) => g.pt(i / 60, 0),
-    );
-    if (dist(start, studio.handles.tip) > 48 * unit) {
-      studio.handles.bend1 = spine[20];
-      studio.handles.bend2 = spine[40];
-    }
-    line([...spine, studio.handles.tip], 'spine');
   }
   for (const [key, [x, y]] of Object.entries(studio.handles)) {
     const anchor = !key.startsWith('bend');
@@ -113,6 +123,15 @@ function drawGuides() {
       '" r="' +
       (anchor ? 6 : 5) * unit +
       '"/>';
+  }
+  const selected = new Set(studio.selection);
+  for (const flower of flowers(studio.items)) {
+    const [x, y] = flower.point;
+    const active = flower.indices.every(i => selected.has(i));
+    const hot = flower === hover?.dot;
+    const cls = 'flowerDot' + (active ? ' picked' : '') + (hot ? ' hot' : '');
+    html += `<circle class="${cls}" cx="${x}" cy="${y}" r="${(hot ? 8 : 6) * unit}"/>`;
+    html += `<circle class="pollen" cx="${x}" cy="${y}" r="${2.4 * unit}"/>`;
   }
   guides.innerHTML = html;
 }

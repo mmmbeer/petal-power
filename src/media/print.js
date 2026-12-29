@@ -1,4 +1,4 @@
-import { contrast, grain, light, paperNoise, unit } from './fields.js';
+import { contrast, light, paperNoise, unit } from './fields.js';
 
 // Evaluate tone and transitions on the composite, including intersecting
 // stems, stamens and overlapping blades. X and Y stay in paper coordinates.
@@ -52,20 +52,4 @@ const pen = finish((p,k,out,j,x,y,tone,edge,{hatch = 100, nib = 100}) => {
   out[j+3] *= .15 + .85*line;
 });
 
-const graphite = finish((p,k,out,j,x,y,tone,edge,{tooth = 100, softness = 100},w) => {
-  const dust = (grain(x,y,91)*.64 + .36*paperNoise(x/4,y/3,194) - .5)*tooth*.01;
-  const shade = unit((1-tone)*(.48+.0034*softness) + edge*.31);
-  let deposited = 0, total = 0;
-  for (const d of [-8,8,8*w,-8*w]) {
-    const a = p[k+d+3];
-    deposited += (1-(p[k+d]*.25+p[k+d+1]*.62+p[k+d+2]*.13)/255)*a;
-    total += a;
-  }
-  const smear = deposited/(total || 1);
-  const graphite = shade + (smear-shade)*softness*.0017*(1-edge);
-  const value = 251 - 224*unit(graphite + dust*(.54-.32*shade));
-  out[j] = out[j+1] = out[j+2] = value;
-  out[j+3] *= unit(.56 + shade*.62 + .43*dust);
-});
-
-export { markers, pen, graphite };
+export { markers, pen };

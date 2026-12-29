@@ -44,3 +44,19 @@
  .foot .selectionActions{position:absolute;bottom:100%;background:var(--texture),var(--sheet);border-radius:24px 4px;left:50%;transform:translateX(-50%)}
  .foot .selectionActions button{width:auto}
 }
+
+#guides .outline.hover{stroke:#af391b;stroke-width:2;stroke-linejoin:round}
+#guides .flowerDot{fill:#ffcf56;stroke:#583614;stroke-width:1.6;filter:drop-shadow(0 0 2px white) drop-shadow(0 1px 1px #50261173)}
+#guides .flowerDot.picked{fill:#196044;stroke:#fff}
+#guides .flowerDot.hot{fill:#b03c20;stroke:#fff}
+#guides .pollen{fill:#633a12;stroke:none;filter:none}
+#guides .picked + .pollen,#guides .hot + .pollen{fill:white}
+
+#editColors{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:12px 2px 4px}
+#editColors button,#editColors label{position:relative;cursor:pointer;min-height:0;aspect-ratio:1;width:13%;max-width:30px;padding:0;border-radius:52% 46% 54% 42%;background:var(--texture),var(--pigment)}
+#editColors button:hover,#editColors label:hover{transform:scale(1.1)}
+#editColors .selected,#editColors label:focus-within{outline:1.6px solid var(--ink);outline-offset:2px}
+#editColors label{background:conic-gradient(#e59996,#e6b650,#7aaa87,#6092c2,#b58dd4,#e59996)}
+#editColors label:before{content:'+';display:grid;place-items:center;position:absolute;inset:3px;border-radius:50%;background:var(--sheet);line-height:1}
+#editColor{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#castShadow:indeterminate:before{transform:translateX(8px)}

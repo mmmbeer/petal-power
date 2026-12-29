@@ -5,8 +5,9 @@ import { flowerIds } from '../src/catalog/species.js';
 import { dist } from '../src/core/math.js';
 import { vectorFile } from '../src/export/svg.js';
 import { stemGeometry, stemFrame } from '../src/geometry/stem.js';
-import { independent, leafAngle, nearestJoint, removePart, replacePart, setJoint } from '../src/model/attachments.js';
+import { independent, leafAngle, nearestJoint, removeParts, relinkCopies, setJoint } from '../src/model/attachments.js';
 import { decodeDrawing, encodeDrawing } from '../src/model/drawing.js';
+import { flowers, rotation, updateParts } from '../src/model/selection.js';
 import { arrange } from '../src/model/layers.js';
 import { reshape, rotatePart } from '../src/model/transform.js';
 
@@ -70,7 +71,7 @@ test('a saved attachment follows curve edits, rotation and translation after reo
     const edits = [reshape(stalk, 'bend1', [52, 0]), rotatePart(stalk, 75),
       { ...stalk, curl: -76 }, reshape(stalk, 'move', [15, 32])];
     for (const next of edits) {
-      const [moved] = replacePart(items, 1, next);
+      const [moved] = updateParts({ items, selection: [1] }, () => next);
       assert.ok(dist(moved.points[0], stemFrame(next).spine(leaf.attachment.t)) < 1e-6);
       assert.ok(Math.abs(dist(moved.points[0], moved.points[2]) - dist(leaf.points[0], leaf.points[2])) < 1e-6);
       assert.equal(items[0], leaf);
@@ -84,16 +85,35 @@ test('identical seeds, multiple leaves, duplication, detaching and deletion are 
   items = attach(items, [390, 530]);
   items = attach(items, [299, 342]);
   assert.notEqual(items[0].stemId, items[1].stemId);
-  const moved = replacePart(items, 0, reshape(items[0], 'move', [20, 0]));
+  const moved = updateParts({ items, selection: [0] }, o => reshape(o, 'move', [20, 0]));
   assert.equal(moved[3], items[3]);
   assert.equal(moved[2].points[0][0], 320);
   assert.equal(moved[4].points[0][0], 320);
   assert.equal(independent(items[0]).stemId, undefined);
   assert.equal(independent(items[2]).attachment, undefined);
   assert.equal(setJoint(items, 2, null)[2].attachment, undefined);
-  const rest = removePart(items, 0);
+  const rest = removeParts(items, [0]);
   assert.equal(rest[1].attachment, undefined);
   assert.deepEqual(rest[1].points, items[2].points);
   assert.equal(rest[2], items[3]);
   assert.equal(rest[3].attachment, undefined);
+});
+
+test('flower edits move leaves once and copied flowers have independent joints', () => {
+  const head = { kind: 'brush', points: [[300, 200], [340, 110]] };
+  const items = attach([stem, head], [302, 520]);
+  const selection = flowers(items)[0].indices;
+  assert.deepEqual(selection, [0, 1, 2]);
+  const before = { items, selection, selected: 1 };
+  const moved = updateParts(before, o => reshape(o, 'move', [24, 24]));
+  assert.ok(dist(moved[2].points[0], [324, 544]) < 1e-6);
+  const rotated = updateParts(before, rotation(before, 70));
+  assert.ok(dist(rotated[2].points[0], stemFrame(rotated[0]).spine(items[2].attachment.t)) < 1e-6);
+  const copy = relinkCopies(items, moved);
+  assert.notEqual(copy[0].stemId, items[0].stemId);
+  assert.equal(copy[2].attachment.id, copy[0].stemId);
+  assert.equal(relinkCopies(items, [moved[2]])[0].attachment, undefined);
+  assert.deepEqual(flowers([...items, ...copy]).map(g => g.indices), [[0, 1, 2], [3, 4, 5]]);
+  const nudge = updateParts({ items, selection: [2] }, o => reshape(o, 'move', [1, 0]));
+  assert.equal(nudge[2].attachment, undefined);
 });

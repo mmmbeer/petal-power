@@ -36,7 +36,7 @@ test('legacy styles migrate to the last stroke medium and blank sheets stay empt
 
 test('style options round trip, limit invalid input and preserve saved stroke variation', () => {
   const items = [{ variation: 12 }];
-  const options = { 0: { granulation: 0 }, 2: { saturation: 155 }, 5: { overlap: 0 } };
+  const options = { 0: { granulation: 0, paperBleed: 162 }, 2: { saturation: 155 }, 5: { overlap: 0 } };
   const drawing = { items, mode: 2, options, savedDrawing: { items, mode: 0, options } };
   assert.deepEqual(decodeDrawing(encodeDrawing(drawing, 'Rose'), modes), { ...drawing, name: 'Rose' });
   const invalid = { 0: { pooling: -6, gloss: 20 }, 1: { pressure: 250 }, 2: { tint: 'bad' }, 5: { overlap: 83 } };

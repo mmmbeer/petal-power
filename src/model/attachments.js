@@ -75,26 +75,48 @@ export function independent({ attachment, stemId, ...stroke }) {
   return stroke;
 }
 
-export function removePart(items, index) {
-  const { stemId } = items[index];
-  const rest = items.filter((_, i) => i !== index);
-  if (stemId == null) return rest;
-  return rest.map(o => o.attachment?.id === stemId ? independent(o) : o);
+export function removeParts(items, indices) {
+  const removed = new Set(indices);
+  const ids = new Set(indices.map(i => items[i].stemId).filter(id => id != null));
+  const rest = items.filter((_, i) => !removed.has(i));
+  if (!ids.size) return rest;
+  return rest.map(o => ids.has(o.attachment?.id) ? independent(o) : o);
 }
 
-// Transport the leaf in the local tangent frame. Recompute from the
-// gesture's initial snapshot so a long drag never accumulates drift.
-export function replacePart(items, index, next) {
-  const old = items[index];
-  const result = items.slice();
-  result[index] = next;
-  if (old.stemId == null) return result;
-  if (old.points === next.points && old.curl === next.curl &&
-      old.bend1 === next.bend1 && old.bend2 === next.bend2) return result;
-  const from = centerline(old), to = centerline(next);
-  for (const [i, leaf] of items.entries()) {
-    if (leaf.attachment?.id !== old.stemId) continue;
-    const { t } = leaf.attachment;
+// When copying a whole flower, relink the copied leaves to the copied stem.
+// A leaf copied alone is independent of the original stem.
+export function relinkCopies(items, copies) {
+  let id = items.reduce((max, o) => Math.max(max, o.stemId ?? 0), 0);
+  const ids = new Map();
+  for (const o of copies) if (o.stemId != null) ids.set(o.stemId, ++id);
+  return copies.map(o => {
+    if (o.stemId != null) return { ...o, stemId: ids.get(o.stemId) };
+    if (!o.attachment) return o;
+    const parent = ids.get(o.attachment.id);
+    return parent == null ? independent(o) : { ...o, attachment: { ...o.attachment, id: parent } };
+  });
+}
+
+// Work from the original leaf coordinates even if the whole flower was
+// selected. Group rotation and movement must never transform a leaf twice.
+export function followStems(before, items) {
+  const changes = new Map();
+  for (const i of before.selection) {
+    const old = before.items[i], next = items[i];
+    if (old.stemId == null) continue;
+    if (old.points === next.points && old.curl === next.curl &&
+        old.bend1 === next.bend1 && old.bend2 === next.bend2) continue;
+    changes.set(old.stemId, { from: centerline(old), to: centerline(next) });
+  }
+  for (const [i, leaf] of before.items.entries()) {
+    if (!leaf.attachment) continue;
+    const { id, t } = leaf.attachment;
+    const change = changes.get(id);
+    if (!change) {
+      if (dist(items[i].points[0], leaf.points[0]) > 1e-6) items[i] = independent(items[i]);
+      continue;
+    }
+    const { from, to } = change;
     const [x, y] = leaf.points[0], [X, Y] = to.spine(t);
     const [u, v] = from.tangent(t), [a, b] = to.tangent(t);
     const c = u * a + v * b, s = u * b - v * a;
@@ -102,7 +124,7 @@ export function replacePart(items, index, next) {
       X + c * (p - x) - s * (q - y),
       Y + s * (p - x) + c * (q - y),
     ]);
-    result[i] = { ...leaf, points };
+    items[i] = { ...items[i], points };
   }
-  return result;
+  return items;
 }

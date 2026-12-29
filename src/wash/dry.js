@@ -28,7 +28,7 @@ function dry(ctx, stamp, o, g, left, top, W, H, scale) {
     p = im.data,
     level = amount(o);
   const fields = load(p, w, h, o, g, left, top, W / (scale * w), H / (scale * h));
-  const pigment = settle(fields, w, h, 3 + Math.round(level * 5));
+  const pigment = settle(fields, w, h, 3 + Math.round(level * 5), o.paperBleed);
   for (let i = 0; i < w * h; i++) {
     if (!fields.mask[i]) {
       p[4 * i + 3] = 0;

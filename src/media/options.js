@@ -7,7 +7,7 @@ export const defaultValue = key => key === 'overlap' ? 14 : 100;
 export const maxValue = key => key === 'overlap' ? 40 : 200;
 
 export const controls = [
-  { granulation: 'Granulation', pooling: 'Edge pooling' },
+  { granulation: 'Granulation', pooling: 'Edge pooling', paperBleed: 'Paper bleed' },
   { grain: 'Paper grain', pressure: 'Pencil pressure' },
   { saturation: 'Color saturation', tint: 'Fill lightness' },
   { relief: 'Paint thickness', gloss: 'Gloss' },
@@ -54,7 +54,7 @@ export function styledStroke(item, { mode, options }) {
 // Settings that affect the painted layers require replay before the tile pass.
 // Pure paper/lighting filters can still reuse an unfiltered composite.
 const paintKeys = [
-  ['granulation', 'pooling'], [], ['saturation', 'tint'], [], [], ['bleed', 'overlap'],
+  ['granulation', 'pooling', 'paperBleed'], [], ['saturation', 'tint'], [], [], ['bleed', 'overlap'],
   ['hatch', 'nib'], [], ['leading'], ['graffiti', 'mist', 'spatter'],
 ];
 export function samePaint(base, { mode, options }) {

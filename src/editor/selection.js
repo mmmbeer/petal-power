@@ -1,12 +1,15 @@
 import { studio } from './state.js';
-import { flowerParts } from '../model/layers.js';
+import { flowers, selectIndices } from '../model/selection.js';
 import { $ } from '../ui/dom.js';
 
-const guides = $('#guides'),
-  groupBox = $('#group');
-function selectionGroup() {
-  const o = studio.items[studio.selected];
-  return !o ? [] : groupBox.checked ? flowerParts(studio.items, o) : [o];
+export const guides = $('#guides'), groupBox = $('#group');
+export function selectionGroup() {
+  return studio.selection.map(i => studio.items[i]);
 }
-
-export { groupBox, guides, selectionGroup };
+export function selectedFlower() {
+  return flowers(studio.items).find(g => g.indices.includes(studio.selected));
+}
+export function setSelection(indices, primary, toggle = false) {
+  Object.assign(studio, selectIndices(studio.selection, indices, toggle, primary));
+  studio.hover = null;
+}

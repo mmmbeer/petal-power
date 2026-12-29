@@ -36,7 +36,7 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 
 | Style | Controls |
 | --- | --- |
-| Watercolor | Granulation and edge pooling |
+| Watercolor | Granulation, edge pooling and paper bleed |
 | Colored pencil | Paper grain and pencil pressure |
 | Vector | Color saturation and fill lightness, including SVG export |
 | Oil paint | Paint thickness and gloss |
@@ -47,6 +47,8 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Stained glass | Lead weight and glass glow |
 | Spray paint | Graffiti, overspray and droplets |
 
+- **Watercolor** – Set **Paper bleed** to 100% for the original wash. Lower it to keep pigment closer to the brush marks. Raise it toward 200% to let color spread across nearby washes and feather past their edges.
+- **Graphite** – Increase **Lead softness** to blend pencil marks into wider shadows. Lower **Paper grain** for a smoother surface.
 - **Markers** – Set **Stroke overlap** from 0% to 40% of the stroke width. At 0%, neighboring strokes meet. The default 14% leaves a narrow band of deeper color. Raise it for wider bands.
 - **Woodblock ink** – Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines.
 - **Stained glass** – Use thinner **Lead weight** on narrow petals. Raise **Glass glow** to brighten the panes. The light on the lead follows the shadow direction.
@@ -62,8 +64,10 @@ The studio saves each style’s settings with your drawing. Switching styles pre
 - Drag the part to move it. Drag an end to change the length or angle. Pull either white point sideways to bend a petal.
 - On a new stem or vine, drag any point in any direction to adjust that section. Zoom in to reveal points that are close together.
 - Drag a row by its dotted handle. The top row paints last, in front of everything below it.
-- Check **Reorder whole flower** to move petals and their center together in the stack. Deleting still removes only the selected part.
-- Click **Delete** or press Delete or Backspace. Undo restores the part and its layer position.
+- Hover over a stroke to see its outline. Hover over a gold dot to preview the entire flower. Click the dot to select petals and centers sharing that base, along with attached stems, vines and leaves.
+- Ctrl-click a part, layer or dot to add it. Repeat to remove it. On Mac, use Command-click. Click empty paper or press Esc to clear the selection.
+- Drag any selected part to move the group. Choose a swatch or custom color to recolor every selected part. Rotation turns the group together. Curl affects strokes and radius affects centers.
+- Use **D** to duplicate the selection. Drag a selected layer handle to reorder the group. **Delete** or Backspace removes the selection. Undo restores all its parts and layer positions.
 
 ## Save and export
 
