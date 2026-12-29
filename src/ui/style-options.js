@@ -6,10 +6,11 @@ import { drawAll } from '../editor/render.js';
 import { commitSlider } from '../editor/slider-session.js';
 import { controls, defaultValue, maxValue } from '../media/options.js';
 import { queueSamples } from './samples.js';
+import { overpaintPicker } from './overpaint.js';
 import { $ } from './dom.js';
 
 let currentMode;
-const strength = (key) => studio.options[studio.mode]?.[key] ?? defaultValue(key);
+const setting = (key) => studio.options[studio.mode]?.[key] ?? defaultValue(key);
 
 function apply(options) {
   if (studio.active) return syncOptions();
@@ -22,15 +23,20 @@ function apply(options) {
   remember(before);
 }
 
-function makeSlider(key, name) {
-  const label = document.createElement('label');
+function makeControl([key, name]) {
+  const commit = (value) => {
+    if (currentMode !== studio.mode || !input.isConnected) return;
+    if (value !== setting(key)) apply({ ...studio.options[studio.mode], [key]: value });
+  };
   const input = document.createElement('input');
+  input.id = 'style-' + key;
+  input.setAttribute('aria-label', name);
+  if (key === 'overpaint') return overpaintPicker(input, name, commit);
+  const label = document.createElement('label');
   const output = document.createElement('output');
   input.type = 'range';
   input.min = 0;
   input.max = maxValue(key);
-  input.id = 'style-' + key;
-  input.setAttribute('aria-label', name);
   output.htmlFor.add(input.id);
   label.append(name, output, input);
   input.oninput = () => {
@@ -38,10 +44,7 @@ function makeSlider(key, name) {
     input.setAttribute('aria-valuetext', output.value);
     input.style.setProperty('--value', 100 * input.value / input.max + '%');
   };
-  onRangeCommit(input, () => {
-    if (currentMode !== studio.mode || !input.isConnected) return;
-    if (+input.value !== strength(key)) apply({ ...studio.options[studio.mode], [key]: +input.value });
-  }, syncOptions);
+  onRangeCommit(input, () => commit(+input.value), syncOptions);
   return label;
 }
 
@@ -51,14 +54,14 @@ export function syncOptions() {
   if (currentMode !== studio.mode) {
     currentMode = studio.mode;
     $('#styleTitle').textContent = modes[currentMode];
-    $('#styleSliders').replaceChildren(...Object.entries(fields).map(([k, v]) => makeSlider(k, v)));
+    $('#styleSliders').replaceChildren(...Object.entries(fields).map(makeControl));
   }
   for (const key of Object.keys(fields)) {
     const input = $('#style-' + key);
-    input.value = strength(key);
+    input.value = setting(key);
     input.oninput();
   }
-  $('#resetStyle').disabled = Object.keys(fields).every((key) => strength(key) === defaultValue(key));
+  $('#resetStyle').disabled = Object.keys(fields).every((key) => setting(key) === defaultValue(key));
 }
 
 $('#resetStyle').onclick = () => {

@@ -54,10 +54,10 @@ function fittedStroke(a, tap) {
     }
     return { ...o, points: fitRunner(samples) };
   }
-  if (tap && a.cupBase)
+  if (tap && o.kind === 'center' && a.tapBase)
     o = {
       ...o,
-      points: [a.cupBase],
+      points: [a.tapBase],
     };
   o = guideStroke(o, studio.items, a.snap, tap, studio.colors.center);
   if (o && (o.kind === 'center' || o.tulip || o.id === redRose)) {

@@ -4,7 +4,7 @@ import { commitSlider } from '../editor/slider-session.js';
 import { studio } from '../editor/state.js';
 import { toolCursor } from './cursor.js';
 import { $, all, pressed } from './dom.js';
-import { clearGhost, showBrushHelp } from './help.js';
+import { clearGhost, demonstrate, showBrushHelp } from './help.js';
 import { refreshEditor } from './inspector.js';
 import { partNames } from './labels.js';
 import { showPart } from './library.js';
@@ -29,7 +29,8 @@ function setTool(t) {
   if (studio.active) return;
   commitSlider();
   studio.hover = null;
-  if (t !== studio.tool) {
+  const changed = t !== studio.tool;
+  if (changed) {
     if (!$('#library').classList.contains('open')) closePanels();
     $('#settings').scrollTop = 0;
   }
@@ -58,6 +59,8 @@ function setTool(t) {
   palette(setTool);
   refreshEditor();
   showBrushHelp();
+  if (changed && (t === 'stem' || t === 'vine') && !$('#library').classList.contains('open'))
+    demonstrate();
 }
 all('[data-tool]').forEach(
   (b) =>

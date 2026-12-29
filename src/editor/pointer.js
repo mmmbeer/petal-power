@@ -107,7 +107,7 @@ view.onpointerdown = (e) => {
     erase(raw);
     return;
   }
-  beginStroke(type, raw);
+  beginStroke(type, raw, e.pointerType);
 };
 view.onpointermove = move;
 view.onpointerleave = () => {

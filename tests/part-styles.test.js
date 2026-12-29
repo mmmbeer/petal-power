@@ -54,6 +54,7 @@ function marks(mode, kind, species, options = {}) {
     kind,
     mode,
     species,
+    id: species,
     seed: 237,
     size: 130,
     variation: 80,
@@ -77,7 +78,7 @@ function marks(mode, kind, species, options = {}) {
   return result;
 }
 
-for (const [name, kind, species] of [
+const parts = [
   ['stem', 'stem', 0],
   ['vine runner', 'vine', 0],
   ['compound leaf stalk', 'leaf', 1],
@@ -87,7 +88,9 @@ for (const [name, kind, species] of [
   ['rose coil', 'center', 31],
   ['trumpet', 'center', 23],
   ['anthers', 'center', 6],
-]) {
+];
+
+for (const [name, kind, species] of parts) {
   test(name + ' uses distinct brushwork and follows the illustration controls', () => {
     const draw = (mode, options) => marks(mode, kind, species, options);
     const passes = Array.from({ length: 10 }, (_, mode) => JSON.stringify(draw(mode)));
@@ -97,6 +100,19 @@ for (const [name, kind, species] of [
     assert.notDeepEqual(draw(8, { leading: 0 }), draw(8, { leading: 200 }));
     assert.notDeepEqual(draw(9, { graffiti: 0 }), draw(9, { graffiti: 200 }));
     assert.deepEqual(draw(5, { variation: 0 }), draw(5, { variation: 0, seed: 831 }));
+  });
+}
+
+for (const [name, kind, species] of [['petal', 'brush', 0], ...parts]) {
+  test(name + ' changes woodblock borders independently of the carved details', () => {
+    const draw = options => marks(4, kind, species, options);
+    const original = draw();
+    const light = draw({ borderBlackness: 25 });
+    assert.deepEqual(original, draw({ borderBlackness: 94, borderThickness: 100 }));
+    assert.notDeepEqual(light, original);
+    assert.deepEqual(light.map(m => m.slice(1)), original.map(m => m.slice(1)));
+    assert.deepEqual(draw({ borderThickness: 0 }), original.filter((m, i) => m[0] === light[i][0]));
+    assert.notDeepEqual(draw({ borderThickness: 200 }), original);
   });
 }
 

@@ -7,7 +7,7 @@
 1. Choose **New canvas**. If you want to keep the current picture, export it first. You can also undo a new canvas while the tab is open.
 2. Select **Petal**, open **Brush style**, and choose **Plumeria**. Keep **Snap to bases & stems** and **Stroke help** on.
 3. Start near the middle of the paper and drag upward about a quarter of the paper height. Release to finish the first petal. Its length and direction set the scale and orientation of the bloom.
-4. Tap the ring at the base four times to place the remaining petals. Follow the hint below the paper for the center. For freehand petals, turn snapping off and draw each stroke yourself.
+4. Tap the ring at the base four times to place the remaining petals. Tap the same ring once more to add the center. Stroke help demonstrates each tap when you choose the brush. Start drawing to dismiss the example. For freehand petals, turn snapping off and draw each stroke yourself.
 5. Select **Stem** and drag from below the flower toward its base. Choose **Leaf** and drag out from the stem. The selected species determines the leaf shape and center.
 
 For a tulip, draw upward from the bottom of the cup. Tap the guide for the side petals. Choose **Center** and tap the cup or drag from its base toward the rim. The stamens sit behind the side petals.
@@ -21,6 +21,8 @@ In **Select**, drag an existing leaf or its base near the stem. A double ring ma
 **Rose** and **Red Rose** stems have small hooked thorns. Draw from the bottom toward the flower so the tips point back toward the base. **Lotus** has shorter prickles. **Poppy** and **Sunflower** have fine bristles.
 
 ## Draw stems and vines
+
+With **Stroke help** on, choose **Stem** or **Vine** to see a short example. Follow the moving dot from the ring along the dashed path. Start drawing or press **Esc** to dismiss it. The example leaves your painting unchanged.
 
 **Stem** follows the broad curve of your stroke and smooths out tight turns. Longer stems have up to four white bend handles. With snapping on, start a new stem anywhere along another stem or vine to grow a branch. The branch and its leaves follow edits to the parent. A double ring marks the joint.
 
@@ -44,19 +46,19 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Colored pencil | Paper grain and pencil pressure |
 | Vector | Color saturation and fill lightness, including SVG export |
 | Oil paint | Paint thickness and gloss |
-| Woodblock ink | Wood grain and ink load |
+| Woodblock ink | Wood grain, ink load, border blackness and border thickness |
 | Markers | Ink saturation, edge bleed and stroke overlap |
 | Pen | Crosshatching and line weight |
 | Graphite | Paper grain and lead softness |
 | Stained glass | Lead weight and glass glow |
-| Spray paint | Graffiti, overspray and droplets |
+| Spray paint | Graffiti, overspray, droplets and overpaint color |
 
 - **Watercolor** – Set **Paper bleed** to 100% for the original wash. Lower it to keep pigment closer to the brush marks. Raise it toward 200% to let color spread across nearby washes and feather past their edges.
 - **Graphite** – Increase **Lead softness** to blend pencil marks into wider shadows. Lower **Paper grain** for a smoother surface.
 - **Markers** – Set **Stroke overlap** from 0% to 40% of the stroke width. At 0%, neighboring strokes meet. The default 14% leaves a narrow band of deeper color. Raise it for wider bands.
-- **Woodblock ink** – Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines.
+- **Woodblock ink** – Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines. **Border blackness** runs from paper white to pure black. **Border thickness** ranges from 0% (no outline) to 200% (double width). The original print uses 94% blackness and 100% thickness.
 - **Stained glass** – Use thinner **Lead weight** on narrow petals. Raise **Glass glow** to brighten the panes. The light on the lead follows the shadow direction.
-- **Spray paint** – Use **Graffiti** to control the dark outlines, bright accents and paint runs. Set it to zero for a soft airbrush finish. Set **Overspray** to zero for clean edges or **Droplets** to zero to keep the mist without runs or flecks.
+- **Spray paint** – Use **Graffiti** to control the dark outlines, bright accents and paint runs. Set it to zero for a soft airbrush finish. Choose an **Overpaint color** swatch or use the rainbow picker to change the turquoise spray around the edges. The colored edge appears when **Graffiti**, **Overspray** and **Droplets** are all above zero. Set **Overspray** to zero for clean edges or **Droplets** to zero to keep the mist without runs or flecks.
 
 The studio saves each style’s settings with your drawing. Switching styles preserves those settings.
 

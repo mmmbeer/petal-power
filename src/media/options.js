@@ -1,22 +1,27 @@
 import { readShadow } from '../model/shadows.js';
 import { clamp, mix } from '../core/math.js';
 
-// Overlap measures the fraction of a nib width. Other settings scale
-// the original rendering strength.
-export const defaultValue = key => key === 'overlap' ? 14 : 100;
-export const maxValue = key => key === 'overlap' ? 40 : 200;
+// Most controls scale the original strength. Blackness measures the
+// darkness of the key ink and overlap measures a fraction of the nib.
+const defaults = { overlap: 14, borderBlackness: 94, overpaint: '#18e9ed' };
+const limits = { overlap: 40, borderBlackness: 100 };
+export const defaultValue = key => defaults[key] ?? 100;
+export const maxValue = key => limits[key] ?? 200;
 
 export const controls = [
   { granulation: 'Granulation', pooling: 'Edge pooling', paperBleed: 'Paper bleed' },
   { grain: 'Paper grain', pressure: 'Pencil pressure' },
   { saturation: 'Color saturation', tint: 'Fill lightness' },
   { relief: 'Paint thickness', gloss: 'Gloss' },
-  { carving: 'Wood grain', ink: 'Ink load' },
+  {
+    carving: 'Wood grain', ink: 'Ink load',
+    borderBlackness: 'Border blackness', borderThickness: 'Border thickness',
+  },
   { load: 'Ink saturation', bleed: 'Edge bleed', overlap: 'Stroke overlap' },
   { hatch: 'Crosshatching', nib: 'Line weight' },
   { tooth: 'Paper grain', softness: 'Lead softness' },
   { leading: 'Lead weight', glow: 'Glass glow' },
-  { graffiti: 'Graffiti', mist: 'Overspray', spatter: 'Droplets' },
+  { graffiti: 'Graffiti', mist: 'Overspray', spatter: 'Droplets', overpaint: 'Overpaint color' },
 ];
 
 export function readOptions(raw) {
@@ -25,7 +30,10 @@ export function readOptions(raw) {
   controls.forEach((fields, mode) => {
     for (const key of Object.keys(fields)) {
       const value = raw?.[mode]?.[key];
-      if (Number.isFinite(value)) (result[mode] ??= {})[key] = clamp(Math.round(value), 0, maxValue(key));
+      if (key === 'overpaint') {
+        if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value))
+          (result[mode] ??= {})[key] = value.toLowerCase();
+      } else if (Number.isFinite(value)) (result[mode] ??= {})[key] = clamp(Math.round(value), 0, maxValue(key));
     }
   });
   return result;
@@ -54,7 +62,8 @@ export function styledStroke(item, { mode, options }) {
 // Settings that affect the painted layers require replay before the tile pass.
 // Pure paper/lighting filters can still reuse an unfiltered composite.
 const paintKeys = [
-  ['granulation', 'pooling', 'paperBleed'], [], ['saturation', 'tint'], [], [], ['bleed', 'overlap'],
+  ['granulation', 'pooling', 'paperBleed'], [], ['saturation', 'tint'], [],
+  ['borderBlackness', 'borderThickness'], ['bleed', 'overlap'],
   ['hatch', 'nib'], [], ['leading'], ['graffiti', 'mist', 'spatter'],
 ];
 export function samePaint(base, { mode, options }) {
