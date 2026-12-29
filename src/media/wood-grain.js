@@ -1,4 +1,22 @@
+import { defaultValue, minValue, maxValue } from './options.js';
+import { clamp } from '../core/math.js';
 import { grain, paperNoise, unit } from './fields.js';
+
+// Sample the board in reverse so positive angles turn clockwise on screen.
+// Every tile pivots around the same point on the 1800 px drawing.
+export function grainSampler({
+  grainAngle = defaultValue('grainAngle'), grainScale = defaultValue('grainScale'),
+} = {}) {
+  if (grainAngle === 0 && grainScale === 100) return woodGrain;
+  const center = 900;
+  const radians = grainAngle * Math.PI / 180;
+  const zoom = clamp(grainScale, minValue('grainScale'), maxValue('grainScale')) / 100;
+  const c = Math.cos(radians) / zoom, s = Math.sin(radians) / zoom;
+  return (x, y) => {
+    const dx = x - center, dy = y - center;
+    return woodGrain(center + c * dx + s * dy, center - s * dx + c * dy);
+  };
+}
 
 // An oblique slice past a branch reveals a few nested arches. Limit the
 // deflection to a tapered oval. Both the offset and its slope vanish at
@@ -18,7 +36,7 @@ function knotDeflection(x, y) {
 
 // Follow a single board across the whole print. Fine fibres share the
 // annual rings' curvature but break up at shorter intervals along the grain.
-export function woodGrain(x, y) {
+function woodGrain(x, y) {
   const sweep = y + x * 0.085 + 62 * paperNoise(x / 238, y / 177, 47)
     + 9 * paperNoise(x / 88, y / 67, 125);
   const cut = sweep + knotDeflection(x, sweep);
