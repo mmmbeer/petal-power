@@ -1,3 +1,4 @@
+import { defaultValue } from './options.js';
 import { grain, paperNoise, unit } from './fields.js';
 
 // Three box convolutions approximate a normal nozzle profile. Keep integer
@@ -55,9 +56,13 @@ export function spray(
   pad,
   x0,
   y0,
-  { mist = 100, spatter = 100, graffiti = 100 } = {},
+  { mist = 100, spatter = 100, graffiti = 100, overpaint = defaultValue('overpaint') } = {},
 ) {
   const style = graffiti / 100;
+  // Retain the original turquoise's green variation on older drawings.
+  // Custom hues vary in brightness so neutral choices stay neutral.
+  const custom = overpaint === defaultValue('overpaint') ? null
+    : [1, 3, 5].map(i => parseInt(overpaint.slice(i, i + 2), 16));
   const radius = Math.round(mist * 0.065);
   const fields = plume(p, w, h, Math.max(1, radius));
   const flecks = spatter * 0.01;
@@ -104,7 +109,9 @@ export function spray(
         const carried = (fields[c][i] * 255) / (mass || 1);
         const wet = (p[k + c] + blend * (carried - p[k + c])) * variation;
         const tone = wet + (wet - mean) * style * 0.39 + (wet - 128) * style * 0.155;
-        const halo = c === 0 ? 24 : c === 1 ? 194 + breakup * 78 : 237;
+        const halo = custom
+          ? Math.min(255, custom[c] * (0.84 + breakup * 0.32))
+          : c === 0 ? 24 : c === 1 ? 194 + breakup * 78 : 237;
         out[j + c] = alpha
           ? tone + (255 - tone) * pale
           : carried * (1 - dust * 0.3) * (1 - band) + halo * band;

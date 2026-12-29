@@ -1,6 +1,7 @@
-import { clamp, dist, interpolate, randomSource } from '../core/math.js';
+import { clamp, dist, interpolate, mix, randomSource } from '../core/math.js';
 import { shape } from './canvas.js';
-import { keyInk } from './block-ink.js';
+import { defaultValue } from '../media/options.js';
+import { keyInk, unprinted } from './block-ink.js';
 
 // Carve the outside and inside of a raised ridge separately. Walk by arc
 // length so a run of narrow cuts doesn't bunch up at a densely sampled tip.
@@ -54,15 +55,35 @@ export function keyRidge(edge, width, seed) {
   return { outer, inner };
 }
 
-export function printKey(c, edge, width, seed, alpha = 1) {
-  const { outer, inner } = keyRidge(edge, width, seed);
-  // The hairline underneath bridges a sharp reversal in a serrated leaf.
-  shape(c, edge.concat([edge[0]]), keyInk, alpha, Math.max(0.4, width * 0.37));
-  shape(c, outer.concat([outer[0], inner[0]], inner.reverse()), keyInk, alpha);
+// Keep the original near-black ink in existing drawings. The darkest
+// setting prints pure black. Interior gouges retain their own pigment.
+function borderInk({ borderBlackness = defaultValue('borderBlackness') }) {
+  const original = defaultValue('borderBlackness');
+  if (borderBlackness === original) return keyInk;
+  return borderBlackness < original
+    ? mix(unprinted, keyInk, borderBlackness / original)
+    : mix(keyInk, '#000000', (borderBlackness - original) / (100 - original));
 }
 
-export function woodOutline(c, g, seed) {
+// Small stamens and open arcs around pollen need only a single line.
+export function printLine(c, o, path, width, alpha = 1) {
+  const scale = (o.borderThickness ?? 100) / 100;
+  if (scale) shape(c, path, borderInk(o), alpha, width * scale);
+}
+
+export function printKey(c, o, edge, width, seed, alpha = 1) {
+  const scale = (o.borderThickness ?? 100) / 100;
+  if (!scale) return;
+  const ink = borderInk(o);
+  const { outer, inner } = keyRidge(edge, width * scale, seed);
+  // Bridge sharp reversals without extending beyond the stamp padding.
+  const bridge = Math.min(9.2, Math.max(0.4, width * 0.37) * scale);
+  shape(c, edge.concat([edge[0]]), ink, alpha, bridge);
+  shape(c, outer.concat([outer[0], inner[0]], inner.reverse()), ink, alpha);
+}
+
+export function woodOutline(c, o, g, seed) {
   const breadth = g.len * g.w;
   const width = clamp(Math.min(g.len * 0.027 + 1.6, breadth * (g.shaft ? 0.37 : 0.28)), 0.65, 16);
-  printKey(c, g.edge, width, g.detailSeed ?? seed);
+  printKey(c, o, g.edge, width, g.detailSeed ?? seed);
 }

@@ -38,16 +38,17 @@ test('range changes wait for release and a cancelled pointer reverts the label',
 test('a settings change reaches every layer and invalidates affected paint caches', () => {
   const strokes = studioStudies()[1].strokes;
   const before = JSON.stringify(strokes);
-  const filters = ['grain','pressure','relief','gloss','carving','ink','load','tooth','softness','glow'];
+  const filters = ['grain','pressure','relief','gloss','carving','ink','load','tooth','softness','glow','overpaint'];
   controls.forEach((fields, mode) => {
     const base = { mode, options: {} };
     assert.ok(samePaint(base, base));
     for (const key of Object.keys(fields)) {
-      const next = { mode, options: { [mode]: { [key]: 0 } } };
+      const value = key === 'overpaint' ? '#e6ad45' : 0;
+      const next = { mode, options: { [mode]: { [key]: value } } };
       for (const item of strokes) {
         const stroke = styledStroke(item, next);
         assert.equal(stroke.mode, mode);
-        assert.equal(stroke[key], 0);
+        assert.equal(stroke[key], value);
         assert.equal(stroke.points, item.points);
       }
       assert.equal(samePaint(base, next), filters.includes(key), key);

@@ -44,6 +44,17 @@ test('style options round trip, limit invalid input and preserve saved stroke va
     { 0: { pooling: 0 }, 1: { pressure: 200 }, 5: { overlap: 40 } });
 });
 
+test('woodblock borders and spray overpaint persist and reject out-of-range settings', () => {
+  const options = { 4: { borderBlackness: 69, borderThickness: 0 }, 9: { overpaint: '#12abcd' } };
+  const drawing = { items: [], mode: 9, options };
+  assert.deepEqual(decodeDrawing(encodeDrawing(drawing, 'Print'), modes).options, options);
+  for (const overpaint of [35, '#zzz000', 'blue', ['#abc123'], '#aabbccff']) {
+    const invalid = { 4: { borderBlackness: 111, borderThickness: -4 }, 9: { overpaint } };
+    assert.deepEqual(decodeDrawing(JSON.stringify({ items: [], options: invalid }), modes).options,
+      { 4: { borderBlackness: 100, borderThickness: 0 } });
+  }
+});
+
 test('vector adjustments change SVG pigment without altering paths or source strokes', () => {
   const [study] = studioStudies();
   const before = JSON.stringify(study.strokes);

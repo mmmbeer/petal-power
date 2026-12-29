@@ -1,18 +1,23 @@
 import { redRose } from '../catalog/rose.js';
 // Stroke help lives entirely outside the paint, history and export canvases.
-import { centerRatio } from '../catalog/plans.js';
+import { nextTapHint, tapCaption, tapDemo } from '../guides/tap-demo.js';
 import { TAU, clamp } from '../core/math.js';
 import { S, paper, view } from '../editor/canvases.js';
 import { studio } from '../editor/state.js';
 import { easePetal } from '../geometry/petal.js';
 import { bloomGuide, guideStroke, startAngle } from '../guides/bloom.js';
+import { runnerDemo } from '../guides/runner-demo.js';
+import { runnerPlayback } from './runner-help.js';
 import { tulipGuide } from '../guides/tulip.js';
 import { surface } from '../render/canvas.js';
 import { drawStroke } from '../render/stroke.js';
 import { $, all } from './dom.js';
 
 const strokeRing = document.createElement('span'),
+  caption = document.createElement('div'),
   ghost = surface(520, 520);
+caption.id = 'tapCaption';
+caption.setAttribute('role', 'status');
 strokeRing.id = 'strokeRing';
 ghost.id = 'ghostStroke';
 for (const el of [strokeRing, ghost]) {
@@ -20,7 +25,7 @@ for (const el of [strokeRing, ghost]) {
   el.setAttribute('aria-hidden', 'true');
 }
 paper.append(strokeRing);
-view.append(ghost);
+view.append(ghost, caption);
 const helpToggles = all('[data-help]');
 let strokeHelp = true,
   ghostFrame = 0,
@@ -45,6 +50,8 @@ function clearGhost() {
   clearTimeout(ghostTimer);
   ghost.hidden = true;
   ghost.style.opacity = '';
+  caption.textContent = '';
+  caption.style.opacity = '';
 }
 function demonstrate() {
   clearGhost();
@@ -56,15 +63,57 @@ function demonstrate() {
     y = Math.max(b.top, v.top);
   const w = Math.min(b.right, v.right) - x,
     h = Math.min(b.bottom, v.bottom) - y;
-  const size = Math.min(308, 0.87 * w, 0.87 * h);
+  const snap = $('#snap').checked;
+  const tapping = studio.tool === 'brush' && snap;
+  const runner = studio.tool === 'stem' || studio.tool === 'vine';
+  const space = (tapping || runner) && h >= 154 && w >= 175 ? 68 : 0;
+  const size = Math.min(308, 0.87 * w, 0.87 * (h - space));
+  const top = y - v.top + (h - size - space) / 2;
   if (size < 60) return;
   Object.assign(ghost.style, {
     left: x - v.left + (w - size) / 2 + 'px',
-    top: y - v.top + (h - size) / 2 + 'px',
+    top: top + 'px',
     width: size + 'px',
     height: size + 'px',
   });
   ghost.hidden = false;
+  if (space) {
+    Object.assign(caption.style, {
+      left: x - v.left + w / 2 + 'px',
+      top: top + size + 'px',
+      width: Math.min(338, w - 8) + 'px',
+    });
+  }
+  if (runner) {
+    const demo = runnerDemo(studio.tool, studio.profile, studio.colors, snap);
+    if (space) caption.textContent = demo.message;
+    const playback = runnerPlayback(demo);
+    play(playback.duration, 4200, playback.draw);
+    return;
+  }
+  demonstratePart(snap, tapping, space);
+}
+
+// Share cancellation, reduced motion and the fade with every brush.
+function play(duration, hold, paint) {
+  const c = ghost.getContext('2d');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let started;
+  function display(now) {
+    started ??= now;
+    const ms = now - started;
+    c.clearRect(0, 0, 520, 520);
+    paint(c, ms, reduced);
+    const opacity = reduced ? 1 : clamp((duration - ms) / 410);
+    ghost.style.opacity = caption.style.opacity = String(opacity);
+    if (reduced) ghostTimer = setTimeout(clearGhost, hold);
+    else if (ms < duration) ghostFrame = requestAnimationFrame(display);
+    else clearGhost();
+  }
+  ghostFrame = requestAnimationFrame(display);
+}
+
+function demonstratePart(snap, tapping, space) {
   const uprightCenter = studio.tool === 'center' && [8, redRose].includes(studio.profile);
   const angle =
     studio.tool === 'leaf'
@@ -87,6 +136,7 @@ function demonstrate() {
             ? 350
             : 307,
   ];
+  if (tapping && !cup) start[1] = 260;
   const point = (t) => [
     start[0] + Math.cos(angle) * length * t,
     start[1] + Math.sin(angle) * length * t,
@@ -105,19 +155,46 @@ function demonstrate() {
     radius: length,
     points: [start, point(1)],
   };
-  const sample = guideStroke(o, [], true, false);
+  const sample = guideStroke(o, [], snap, false);
+  const demo = tapDemo(sample, snap, studio.colors.center);
+  const duration = demo?.duration ?? 2430;
+  if (demo && space) {
+    const verb = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click';
+    caption.textContent = tapCaption(studio.profile, verb);
+  }
   const pigment = surface(520, 520),
     pc = pigment.getContext('2d');
   drawStroke(pc, sample, 1, true);
   const c = ghost.getContext('2d'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let started;
-  function display(now) {
-    started ??= now;
-    const ms = now - started,
-      t = reduced ? 1 : easePetal((ms - 125) / 980);
+  const first = reduced && demo ? surface(520, 520) : pigment;
+  if (first !== pigment) first.getContext('2d').drawImage(pigment, 0, 0);
+  let shown = 0;
+  play(duration, demo ? 4200 : 2350, (c, ms, reduced) => {
+    const t = reduced ? 1 : easePetal((ms - 125) / 980);
+    if (demo && (reduced || ms >= 1280)) {
+      // Paint a part only once, then reuse the accumulated preview between taps.
+      while (shown < demo.steps.length && (reduced || ms >= demo.steps[shown].time)) {
+        drawStroke(pc, demo.steps[shown++].mark, 1, true);
+      }
+      c.save();
+      c.globalAlpha = reduced ? 0.35 : 0.78;
+      c.drawImage(pigment, 0, 0);
+      c.restore();
+      if (!reduced) {
+        // Let each ripple finish even when several petals arrive quickly.
+        for (let i = shown - 1; i >= 0; i--) {
+          const elapsed = ms - demo.steps[i].time;
+          if (elapsed >= 360) break;
+          tapPulse(c, start, elapsed);
+        }
+        if (shown < demo.steps.length) dotAt(start, 14, '#fffdf5', '#275841');
+      }
+    }
+    if (!demo || reduced || ms < 1280) drag(t);
+  });
+  function drag(t) {
     const end = point(t);
-    c.clearRect(0, 0, 520, 520);
     c.save();
     // Reveal pigment along the demonstrated drag. A pale border keeps the
     // path legible over an existing painting, even for white flower brushes.
@@ -131,7 +208,7 @@ function demonstrate() {
     c.rotate(-angle);
     c.translate(-start[0], -start[1]);
     c.globalAlpha = 0.78;
-    c.drawImage(pigment, 0, 0);
+    c.drawImage(first, 0, 0);
     c.restore();
     c.lineCap = c.lineJoin = 'round';
     for (const [ink, line] of [
@@ -158,24 +235,34 @@ function demonstrate() {
         c.restore();
       }
     }
-    function dotAt(p, r, fill, border) {
-      c.beginPath();
-      c.arc(...p, r, 0, TAU);
-      c.fillStyle = fill;
-      c.fill();
-      c.strokeStyle = border;
-      c.lineWidth = 5;
-      c.stroke();
-    }
     dotAt(start, 14, '#fffdf5', '#275841');
     if (!reduced && t < 0.97) dotAt(end, 10, '#275841', '#fffdf5');
     c.restore();
-    ghost.style.opacity = String(reduced ? 1 : clamp((2430 - ms) / 410));
-    if (reduced) ghostTimer = setTimeout(clearGhost, 2350);
-    else if (ms < 2430) ghostFrame = requestAnimationFrame(display);
-    else clearGhost();
   }
-  ghostFrame = requestAnimationFrame(display);
+  function dotAt(p, r, fill, border) {
+    c.beginPath();
+    c.arc(...p, r, 0, TAU);
+    c.fillStyle = fill;
+    c.fill();
+    c.strokeStyle = border;
+    c.lineWidth = 5;
+    c.stroke();
+  }
+}
+function tapPulse(c, start, elapsed) {
+  const t = clamp(elapsed / 360);
+  if (t === 1) return;
+  c.save();
+  c.globalAlpha = 1 - t;
+  c.beginPath();
+  c.arc(...start, 15 + 35 * t, 0, TAU);
+  c.lineWidth = 10;
+  c.strokeStyle = '#fffdf5';
+  c.stroke();
+  c.lineWidth = 5;
+  c.strokeStyle = '#275841';
+  c.stroke();
+  c.restore();
 }
 function showBrushHelp() {
   strokeRing.hidden = true;
@@ -206,7 +293,7 @@ function showBrushHelp() {
       : studio.profile === 19 || studio.profile === 24
         ? 'up and left'
         : 'up';
-  let message = snap ? 'Draw ' + direction + ', then tap the ring' : 'Drag from base to tip';
+  let message = snap ? 'Draw ' + direction + ', then keep tapping the ring' : 'Drag from base to tip';
   let ring = false;
   if (guide) {
     if (studio.profile === 8) {
@@ -216,15 +303,14 @@ function showBrushHelp() {
         : ring
           ? 'Tap for an optional front petal'
           : 'Draw a new tulip';
-    } else if (guide.next >= 0) {
-      ring = true;
-      message = 'Tap the ring for petal ' + (guide.taken.size + 1) + ' of ' + guide.plan.length;
-    } else if (!guide.center && centerRatio[studio.profile]) {
-      ring = true;
-      message = 'Tap the ring to add the center';
-    } else message = 'Bloom complete · Draw another';
+    } else {
+      const next = nextTapHint(guide, studio.profile);
+      ring = !!next;
+      message = next || 'Bloom complete · Draw another';
+    }
   }
   if (ring) {
+    strokeRing.classList.toggle('firstTap', guide.taken?.size === 1 || guide.available?.length === 2);
     const [x, y] = last.points[0];
     strokeRing.style.left = (100 * x) / S + '%';
     strokeRing.style.top = (100 * y) / S + '%';

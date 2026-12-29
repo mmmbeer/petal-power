@@ -1,5 +1,5 @@
 import { modes } from '../src/editor/state.js';
-import { controls } from '../src/media/options.js';
+import { controls, defaultValue } from '../src/media/options.js';
 import assert from 'node:assert/strict';
 import { Media } from '../src/media/finish.js';
 
@@ -88,10 +88,10 @@ for (const [mode, keys] of [
 ]) {
   const baseline = render(mode, 0, 0, W, H);
   for (const key of keys) {
-    // Overlap changes the geometry before the tile filter runs.
-    if (key === 'overlap') continue;
-    assert.deepEqual(render(mode, 0, 0, W, H, sample, { [key]: 100 }), baseline);
-    const custom = { [key]: 175 };
+    // These settings change the marks before the tile filter runs.
+    if (['overlap', 'borderBlackness', 'borderThickness'].includes(key)) continue;
+    assert.deepEqual(render(mode, 0, 0, W, H, sample, { [key]: defaultValue(key) }), baseline);
+    const custom = { [key]: key === 'overpaint' ? '#ff5500' : 175 };
     const full = render(mode, 0, 0, W, H, sample, custom);
     assert.notDeepEqual(full, baseline, key + ' changes the result');
     const crop = render(mode, 18, 24, 52, 35, sample, custom);
@@ -167,6 +167,21 @@ for (const angle of [0, 180]) {
   for (let y = 0; y < 50; y++)
     assert.deepEqual(right.slice(y * 32, y * 32 + 32), lead.slice(y * 60 + 28, (y + 1) * 60));
 }
+// Overpaint recolors the fluorescent fringe only, retaining coverage.
+const edgeColors = options => render(9, 48, 0, 48, 32, stencil, options);
+const turquoise = edgeColors({}), red = edgeColors({ overpaint: '#ff0000' });
+let changed = 0;
+for (let i = 0; i < red.length; i += 4) {
+  assert.equal(red[i + 3], turquoise[i + 3]);
+  if (red[i] === turquoise[i] && red[i+1] === turquoise[i+1] && red[i+2] === turquoise[i+2]) continue;
+  assert.ok(i / 4 % 48 >= 17);
+  assert.ok(red[i] >= turquoise[i] && red[i+1] <= turquoise[i+1] && red[i+2] <= turquoise[i+2]);
+  changed++;
+}
+assert.ok(changed > 64);
+for (const key of ['graffiti', 'spatter', 'mist'])
+  assert.deepEqual(edgeColors({ [key]: 0, overpaint: '#a414ed' }), edgeColors({ [key]: 0 }));
+
 const softSpray = render(9, 65, 0, 32, 32, stencil, { graffiti: 0 });
 const mural = render(9, 65, 0, 32, 32, stencil, { graffiti: 100 });
 assert.notDeepEqual(mural, softSpray);

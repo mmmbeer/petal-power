@@ -63,7 +63,7 @@ export function technique(c, o, g, draft) {
   }
   if (g.rose && !g.rose.side && usesOwnFill(o.mode)) coil(c,o,g.project,g.len);
   c.restore();
-  if (o.mode === 4) woodOutline(c, g, seed);
+  if (o.mode === 4) woodOutline(c, o, g, seed);
   // Straddle the boundary after lifting the hatch clip so fine lines
   // retain both sides of the nib, including at the petal tip.
   if (o.mode === 6) {

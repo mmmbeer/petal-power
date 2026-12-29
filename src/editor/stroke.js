@@ -3,6 +3,7 @@ import { centerSpec } from '../catalog/species.js';
 import { clamp, dist, pi } from '../core/math.js';
 import { S, dc, draft, pendingInk } from './canvases.js';
 import { fittedStroke, paintDraft, preview } from './draft.js';
+import { flowerTap } from './flower-tap.js';
 import { hitIndex } from './picking.js';
 import { schedulePreview } from './preview-frame.js';
 import { drawAll } from './render.js';
@@ -17,7 +18,7 @@ import { insertAt, insertionIndex } from '../model/layers.js';
 import { centerLimit } from '../model/transform.js';
 import { $ } from '../ui/dom.js';
 import { showBrushHelp } from '../ui/help.js';
-export function beginStroke(type, raw) {
+export function beginStroke(type, raw, pointerType) {
   const joint = type === 'leaf' || type === 'stem' ? baseJoint(raw) : null;
   studio.active.joint = joint;
   studio.active.o = {
@@ -35,10 +36,15 @@ export function beginStroke(type, raw) {
     color: studio.colors[type],
   };
   studio.active.snap = $('#snap').checked;
+  const tap = flowerTap(pointerType, studio.active.o, studio.active.snap, raw,
+    studio.items, S / (studio.fitSize * studio.zoom || S));
+  studio.active.tapBase = tap?.base;
+  studio.active.tapDrift = tap?.drift;
   if (
     type === 'center' &&
     [8, redRose].includes(studio.profile) &&
     studio.active.snap &&
+    !studio.active.tapBase &&
     studio.active.o.points[0] === raw
   ) {
     // A tap anywhere on the painted cup can use its base. A deliberate
@@ -47,13 +53,14 @@ export function beginStroke(type, raw) {
     if (target && (studio.profile === redRose
       ? target.id === redRose && bloomGuide(target, studio.items)
       : (target.tulip || target.cupCenter) && tulipGuide(target, studio.items)))
-      studio.active.cupBase = target.points[0];
+      studio.active.tapBase = target.points[0];
   }
   studio.active.insert = insertionIndex(studio.items, studio.active.o);
   if (type === 'center') preview();
 }
 export function extendStroke(a, p, eventType) {
   let o = a.o;
+  if (!a.dragged && a.tapDrift && dist(p, a.raw) <= a.tapDrift) return;
   if (o.kind === 'center' && o.species !== redRose) {
     if (dist(p, a.raw) > 5) {
       a.dragged = true;
@@ -74,8 +81,13 @@ export function extendStroke(a, p, eventType) {
   schedulePreview(preview);
 }
 export function commitStroke(a) {
-  let o = a.o,
-    start = o.points[0];
+  let o = a.o;
+  // Resolve a wider touch target only after ruling out a hand-drawn stroke.
+  if (!a.dragged && o.kind === 'brush' && a.tapBase) {
+    o.points[0] = a.tapBase;
+    a.insert = insertionIndex(studio.items, o);
+  }
+  const start = o.points[0];
   if (a.dragged && (o.kind !== 'center' || o.species === redRose) && !drawable(o))
     return;
   if (o.kind !== 'center' && !a.dragged) {
