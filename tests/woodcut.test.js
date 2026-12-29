@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { keyRidge } from '../src/render/wood-key.js';
 import { blockInks } from '../src/render/block-ink.js';
 import { woodblock } from '../src/media/woodcut.js';
 import { petalGeometry } from '../src/geometry/shape.js';
@@ -57,4 +58,34 @@ test('carving is repeatable, follows each brush and varies between impressions',
   }
   assert.notDeepEqual(cuts(7, 123), cuts(7, 456));
   assert.deepEqual(cuts(7, 123, 0), cuts(7, 456, 0));
+});
+
+test('woodcut ridges straddle the block with variable weight inside stamp padding', () => {
+  const circle = Array.from({length: 360}, (_, i) => {
+    const t = i * Math.PI / 180;
+    return [150 * Math.cos(t), 150 * Math.sin(t)];
+  });
+  for (const edge of [circle, circle.slice().reverse()]) {
+    const { outer, inner } = keyRidge(edge, 13, 918);
+    const width = outer.map(([x, y], i) => {
+      const r = Math.hypot(x, y), s = Math.hypot(...inner[i]);
+      assert.ok(r > 150 && r < 155 && s < 150);
+      return r - s;
+    });
+    assert.ok(width.reduce((a, b) => a + b) / width.length > 9);
+    assert.ok(Math.max(...width) - Math.min(...width) > 8);
+    assert.deepEqual(keyRidge(edge, 13, 918), { outer, inner });
+  }
+});
+
+test('solid midtones carry pigment variation even under full ink coverage', () => {
+  const w = 164, pixels = new Uint8ClampedArray(w * w * 4);
+  for (let i = 0; i < pixels.length; i += 4) pixels.set([78, 122, 156, 255], i);
+  const out = new Uint8ClampedArray((w - 4) ** 2 * 4);
+  woodblock(pixels, out, w, w, 2, 100, 200, { ink: 150 });
+  const blues = new Set();
+  for (let i = 3; i < out.length; i += 4) {
+    if (out[i] === 255) blues.add(out[i - 1]);
+  }
+  assert.ok(blues.size > 30);
 });

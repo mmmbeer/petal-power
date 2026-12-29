@@ -1,3 +1,4 @@
+import { woodOutline } from './wood-key.js';
 import { hatchSurface, dryEdge, nibScale } from './dry-media.js';
 import { clamp, mix, randomSource } from '../core/math.js';
 import { penRibbon } from './ink-contour.js';
@@ -62,6 +63,7 @@ export function technique(c, o, g, draft) {
   }
   if (g.rose && !g.rose.side && usesOwnFill(o.mode)) coil(c,o,g.project,g.len);
   c.restore();
+  if (o.mode === 4) woodOutline(c, g, seed);
   // Straddle the boundary after lifting the hatch clip so fine lines
   // retain both sides of the nib, including at the petal tip.
   if (o.mode === 6) {

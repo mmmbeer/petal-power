@@ -1,6 +1,6 @@
 import { clamp, mix } from '../core/math.js';
 
-export const keyInk = '#24232a';
+export const keyInk = '#110f12';
 export const unprinted = '#fffcf2';
 
 // Hue stops pair a colour block with the darker ink printed over its folds.
