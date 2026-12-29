@@ -1,3 +1,4 @@
+import { paperColumn } from '../craft/paper-column.js';
 import { glassCenter } from './glass.js';
 import { roseCenter } from '../rose.js';
 import { centerBrushes } from './brushes.js';
@@ -30,6 +31,7 @@ const painters = {
 function renderCenter(c, o, draft = false) {
   const brushes = centerBrushes(c, o, draft);
   if (brushes.type === 'coil') return roseCenter(c, o);
+  if (o.mode === 11 && brushes.type === 'column') return paperColumn(brushes);
   if (o.mode === 8) return glassCenter(brushes);
   painters[brushes.type](brushes);
 }

@@ -1,9 +1,10 @@
+import { stocks } from './paper-stock.js';
 import { readShadow } from '../model/shadows.js';
 import { clamp, mix } from '../core/math.js';
 
 // Most controls scale the original strength. Blackness measures the
 // darkness of the key ink and overlap measures a fraction of the nib.
-const defaults = { showThrough: 35, coverage: 96, grainAngle: 0, overlap: 14, borderBlackness: 94, overpaint: '#18e9ed' };
+const defaults = { paperType: 'cardstock', showThrough: 35, coverage: 96, grainAngle: 0, overlap: 14, borderBlackness: 94, overpaint: '#18e9ed' };
 const limits = { showThrough: 100, coverage: 100, grainAngle: 359, grainScale: 300, overlap: 40, borderBlackness: 100 };
 export const defaultValue = key => defaults[key] ?? 100;
 const minimum = { grainScale: 50, coverage: 5, threadWidth: 25, stitchLength: 25, stripWidth: 25 };
@@ -26,7 +27,7 @@ export const controls = [
   { leading: 'Lead weight', glow: 'Glass glow' },
   { graffiti: 'Graffiti', mist: 'Overspray', spatter: 'Droplets', overpaint: 'Overpaint color' },
   { threadWidth: 'Thread thickness', stitchLength: 'Stitch length', outlineWidth: 'Outline weight', sheen: 'Thread sheen' },
-  { paperThickness: 'Paper thickness', edgeCurl: 'Edge curl', roughness: 'Edge roughness' },
+  { paperType: 'Paper type', paperTexture: 'Paper texture', paperThickness: 'Paper thickness', edgeCurl: 'Edge curl', roughness: 'Edge roughness' },
   { dryness: 'Dryness', translucency: 'Translucency', fading: 'Color fading' },
   { stripWidth: 'Strip width', turns: 'Coil density', paperHeight: 'Paper height', showThrough: 'Lower layer visibility' },
   { wax: 'Wax thickness', cracks: 'Crack density', dye: 'Dye saturation' },
@@ -39,7 +40,10 @@ export function readOptions(raw) {
   controls.forEach((fields, mode) => {
     for (const key of Object.keys(fields)) {
       const value = raw?.[mode]?.[key];
-      if (key === 'overpaint') {
+      if (key === 'paperType') {
+        if (typeof value === 'string' && Object.hasOwn(stocks, value))
+          (result[mode] ??= {})[key] = value;
+      } else if (key === 'overpaint') {
         if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value))
           (result[mode] ??= {})[key] = value.toLowerCase();
       } else if (Number.isFinite(value)) {
@@ -66,6 +70,7 @@ export function styledStroke(item, { mode, options }) {
   return {
     ...item,
     ...settings,
+    ...(mode === 11 ? { paperLight: options.shadow?.angle } : {}),
     mode,
   };
 }
@@ -76,7 +81,7 @@ const paintKeys = [
   ['granulation', 'pooling', 'paperBleed'], [], ['saturation', 'tint'], [],
   ['borderBlackness', 'borderThickness'], ['bleed', 'overlap'],
   ['hatch', 'nib'], [], ['leading'], ['graffiti', 'mist', 'spatter'],
-  ['threadWidth', 'stitchLength', 'outlineWidth', 'sheen'], ['paperThickness', 'edgeCurl', 'roughness'],
+  ['threadWidth', 'stitchLength', 'outlineWidth', 'sheen'], ['paperType', 'paperTexture', 'paperThickness', 'edgeCurl', 'roughness'],
   ['dryness', 'translucency'], ['stripWidth', 'turns', 'paperHeight', 'showThrough'],
   ['wax'], ['coverage', 'bristles'],
 ];

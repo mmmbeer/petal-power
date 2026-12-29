@@ -167,3 +167,28 @@ test('the embroidery edge is optional on petals, leaves, stalks and center folds
     assert.notDeepEqual(draw(0),draw(100),label);
   }
 });
+
+test('paper stock changes the cuts before finishing the surface', () => {
+  for (const [name,kind,species] of [['petal','brush',3],['column','center',3],...parts]) {
+    const draw = paperType => marks(11,kind,species,{paperType});
+    assert.deepEqual(draw(undefined),draw('cardstock'),name);
+    assert.notDeepEqual(draw('cardstock'),draw('construction'),name);
+    assert.notDeepEqual(draw('construction'),draw('crepe'),name);
+  }
+});
+
+test('oil lays down broad mixed loads and pencil builds fine passes before tile finishing', () => {
+  const pencil = marks(1,'brush',3), oil = marks(3,'brush',3);
+  for (const [mode,result] of [[1,pencil],[3,oil]]) {
+    assert.deepEqual(marks(mode,'brush',3),result);
+    assert.notDeepEqual(marks(mode,'brush',3,{seed:578}),result);
+    assert.deepEqual(marks(mode,'brush',3,{variation:0}),
+      marks(mode,'brush',3,{variation:0,seed:578}));
+  }
+  const brushLoads = strokes => strokes.filter(([ink,alpha,,area]) =>
+    ink === 'gradient' && alpha > .7 && area > 300).length;
+  const fineMarks = strokes => strokes.filter(([,alpha,,area]) =>
+    alpha < .75 && area > 1 && area < 200).length;
+  assert.ok(brushLoads(oil) > brushLoads(pencil)+4);
+  assert.ok(fineMarks(pencil) > fineMarks(oil));
+});

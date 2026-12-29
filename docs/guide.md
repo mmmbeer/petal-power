@@ -59,13 +59,15 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Stained glass | Lead weight and glass glow |
 | Spray paint | Graffiti, overspray, droplets and overpaint color |
 | Embroidery | Thread thickness, stitch length, outline weight and thread sheen |
-| Cut paper | Paper thickness, edge curl and edge roughness |
+| Cut paper | Paper type, paper texture, paper thickness, edge curl and edge roughness |
 | Pressed flowers | Dryness, translucency and color fading |
 | Quilling | Strip width, coil density, paper height and lower layer visibility |
 | Batik | Wax thickness, crack density and dye saturation |
 | Gouache | Paint opacity, brush texture and pigment density |
 
 - **Watercolor** – Set **Paper bleed** to 100% for the original wash. Lower it to keep pigment closer to the brush marks. Raise it toward 200% to let color spread across nearby washes and feather past their edges.
+- **Colored pencil** – Lower **Pencil pressure** to expose more paper between strokes. Raise it to blend the color in shadows. **Paper grain** controls how rough the paper looks.
+- **Oil paint** – Increase **Paint thickness** to raise the ridges left by the brush. Lower **Gloss** for a softer reflection. Change the direction under **Layer shadows** to move the light across the paint.
 - **Graphite** – Increase **Lead softness** to blend pencil marks into wider shadows. Lower **Paper grain** for a smoother surface.
 - **Markers** – Set **Stroke overlap** from 0% to 40% of the stroke width. At 0%, neighboring strokes meet. The default 14% leaves a narrow band of deeper color. Raise it for wider bands.
 - **Woodblock ink** – Rotate **Grain direction** clockwise from 0° to 359°. Use 90° for vertical grain. Set **Grain scale** to 50% for fine fibers or up to 300% for wider rings and larger knots. The original grain uses 0° and 100%. Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines. **Border blackness** runs from paper white to pure black. **Border thickness** ranges from 0% (no outline) to 200% (double width). The original print uses 94% blackness and 100% thickness.
@@ -73,7 +75,7 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 - **Spray paint** – Use **Graffiti** to control the dark outlines, bright accents and paint runs. Set it to zero for a soft airbrush finish. Choose an **Overpaint color** swatch or use the rainbow picker to change the turquoise spray around the edges. The colored edge appears when **Graffiti**, **Overspray** and **Droplets** are all above zero. Set **Overspray** to zero for clean edges or **Droplets** to zero to keep the mist without runs or flecks.
 
 - **Embroidery** – Satin stitches cross each petal and turn with its curve. Shorten **Stitch length** to add staggered joins and smaller stitches around the edge. **Outline weight** controls the raised border on petals, leaves, stems and center shapes. Set it to 0% to remove the border or increase it to separate overlapping petals. Reduce **Thread thickness** for narrow rays. Raise **Thread sheen** to bring out the individual strands.
-- **Cut paper** – Raise edge curl for deep folds. Use low edge roughness for clean cuts. Paper thickness controls the depth of the cut edge and the shadow directly beneath it.
+- **Cut paper** – Choose **Cardstock** for clean edges and firm folds, **Construction paper** for visible pulp and softer color or **Crepe paper** for lengthwise ridges. Cardstock is the default. Set **Paper texture** to zero to remove the grain. **Paper thickness** controls the exposed edge and its shadow. **Edge curl** lifts the tips and **Edge roughness** varies the cut.
 - **Pressed flowers** – Raise translucency to reveal overlapping petals. Dryness brings out creases and brittle edges. Color fading softens the original pigment independently.
 - **Quilling** – Increase **Coil density** to add turns to petals and loops to leaves. For small flowers, use thinner strips to keep the gaps open. **Paper height** controls the exposed strip wall and its shadow. **Lower layer visibility** sets how much of the artwork beneath each shape shows through the gaps. Start at 35%. Set it to 0% to hide lower layers or 100% to see them at full strength. The top strips keep their own opacity.
 - **Batik** – Set crack density to zero for an unbroken dye bath. Increase wax thickness for wider pale lines. Lower dye saturation for a muted palette.

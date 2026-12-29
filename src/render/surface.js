@@ -19,7 +19,7 @@ function paintSurface(c, o, g, dark, white, draft) {
   const detail = randomSource((o.variation ? o.seed : 632) ^ 0x91ae);
   // Turn the varying section slope into narrow shadow and highlight planes.
   // Each longitudinal strip samples the same curved surface as the silhouette.
-  for (const sign of [-1, 1]) {
+  if (!pencil && !oil) for (const sign of [-1, 1]) {
     const inner = [],
       outer = [],
       rim = [];
@@ -35,7 +35,7 @@ function paintSurface(c, o, g, dark, white, draft) {
       rim.push(pt(t, sign));
     }
     shape(c, inner.concat(outer.slice().reverse()), dark, vector ? 0.38 : 0.18 + cup * 0.22);
-    shape(c, outer.concat(rim.reverse()), white, (sign * twist > 0 ? 0.42 : 0.25) * (oil ? 0.74 : 1));
+    shape(c, outer.concat(rim.reverse()), white, sign * twist > 0 ? 0.42 : 0.25);
   }
   if (o.bloom?.form === 'roll') {
     // A folded lip across the outer edge of each whorl.
@@ -54,7 +54,7 @@ function paintSurface(c, o, g, dark, white, draft) {
   }
   // Paired strokes model valleys in crimped petals. Keep a soft falloff
   // towards the base and put the crests at the open end.
-  for (let j = 0; j < pleats; j++) {
+  for (let j = 0; !pencil && !oil && j < pleats; j++) {
     const s = ((j + 0.5) / pleats - 0.5) * 1.8,
       offset = 0.11 * Math.sin(phase + j * 2.4);
     const begin = 0.19 + 0.19 * (1 + Math.sin(phase + 2 * j));
@@ -84,13 +84,20 @@ function paintSurface(c, o, g, dark, white, draft) {
             ? 0.068
             : 0.24;
     const width = L * (strong ? 0.008 : rib ? 0.004 : 0.003) * (major ? 1 : 0.56);
-    const tip = points.map(([t, s], i) =>
-      pt(t, s + (1 - i / (points.length - 1)) * (strong ? 0.046 : 0.019)),
-    );
-    if (major) shape(c, path.concat(tip.reverse()), pigment, alpha);
+    if (oil) {
+      if (major && (strong || rib || pattern === 'fan'))
+        lead(c, path, pigment, width * 2.3, alpha * .62, detail);
+      continue;
+    }
+    if (major && !pencil) {
+      const tip = points.map(([t, s], i) =>
+        pt(t, s + (1 - i / (points.length - 1)) * (strong ? 0.046 : 0.019)),
+      );
+      shape(c, path.concat(tip.reverse()), pigment, alpha);
+    }
     if (pencil) lead(c, path, pigment, width * 0.84, alpha, detail);
     else shape(c, path, pigment, alpha * (major ? 0.71 : 0.63), width);
-    if (major && rib && !oil)
+    if (major && rib && !pencil)
       shape(
         c,
         points.map(([t, s]) => pt(t, s - 0.036)),

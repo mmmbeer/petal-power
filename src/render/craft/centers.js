@@ -1,3 +1,4 @@
+import { paperPiece } from './paper.js';
 import { stemStitch } from './stem-stitch.js';
 import { clamp, mix } from '../../core/math.js';
 import { shape } from '../canvas.js';
@@ -5,27 +6,21 @@ import { sweepMark } from '../marks.js';
 import { knot } from './embroidery.js';
 import { quillDisk, quillFold, strip } from './quilling.js';
 import { resist } from './batik.js';
-import { closed, level, offset, spiral } from './paths.js';
+import { closed, level, spiral } from './paths.js';
 
 // Keep species-specific placement, orientation and counts. Small pollen
 // grains use one material gesture instead of a whole petal's detail.
 export function craftDab(c,o,pts,point,size,ink,r) {
   const dark = mix(ink,'#311029',.6), light = mix(ink,'#fff7c2',.66);
-  const arc = pts.slice(0,6);
   switch(o.mode) {
     case 10:
       knot(c,o,point,size,ink);
       break;
-    case 11: {
-      const h = Math.min(2.4,size*.49)*level(o,'paperThickness');
-      shape(c,offset(pts,h*.63,h),dark);
-      shape(c,pts,ink);
-      shape(c,arc,light,level(o,'edgeCurl')*.57);
-      break;
-    }
+    case 11:
+      return paperPiece(c,o,pts,ink,size);
     case 12:
       shape(c,pts,ink,.88);
-      shape(c,arc,dark,.3*level(o,'dryness'),size*.36);
+      shape(c,pts.slice(0,6),dark,.3*level(o,'dryness'),size*.36);
       shape(c,[point(-.74,0),point(.54,-.13)],light,.65,size*.22);
       break;
     case 13:
@@ -53,10 +48,7 @@ export function craftFold(c,o,rim,path,width,ink,alpha,r,center=null) {
     if (center) return quillDisk(c,o,rim,center,width,ink);
     return quillFold(c,o,rim,path,width,ink);
   }
-  if (o.mode===11) {
-    const h = Math.min(3,width*.47)*level(o,'paperThickness');
-    shape(c,offset(rim,h*.67,h),dark,alpha);
-  }
+  if (o.mode===11) return paperPiece(c,o,rim,ink,width,alpha);
   shape(c,rim,ink,alpha);
   switch(o.mode) {
     case 10: {
@@ -77,10 +69,6 @@ export function craftFold(c,o,rim,path,width,ink,alpha,r,center=null) {
       stemStitch(c,o,rim,mix(ink,dark,.49),border,false,alpha);
       break;
     }
-    case 11:
-      shape(c,path(0).concat(path(1,1,0)),dark,alpha*.52*level(o,'edgeCurl'));
-      shape(c,path(-.64),light,alpha*.72,w*.43);
-      break;
     case 12:
       shape(c,path(.79),dark,alpha*.53*level(o,'dryness'),w);
       sweepMark(c,path(-.31),w*.64,light,alpha*.82,12);

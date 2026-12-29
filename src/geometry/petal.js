@@ -32,9 +32,14 @@ function petalBend(points, { dx, dy, len }) {
   }
   return clamp((projection * 105) / 8, -0.49 * len, 0.49 * len);
 }
+export const overlapsThroat = mode => mode === 1 || mode === 3 || mode === 11;
+
 function petalSurface(o, axisData, profile, r, w, A, B, normal, skew, phase, curl, color) {
   let [name, , , , , , frill, cleft, mark] = profile;
   const { width: span = 1, tone = 0, bend: curve = 0, form: role = '' } = o.bloom || {};
+  // Overlap the five guided petals through the throat to close white gaps.
+  // Taper the template into the individual gesture near the shoulders.
+  const tab = overlapsThroat(o.mode) && o.bloom && name === 'Hibiscus';
   const bell = role === 'bell',
     rollPetal = role === 'roll';
   w *= span;
@@ -85,12 +90,13 @@ function petalSurface(o, axisData, profile, r, w, A, B, normal, skew, phase, cur
       mid = sample(t),
       arch = 4 * t * (1 - t),
       rim = easePetal((t - 0.46) / 0.54);
+    const freedom = tab ? easePetal((t-.22)/.64) : 1;
     const sway =
-      len * (curl * Math.sin(t * pi) * Math.cos(t * 2.4) + skew * Math.sin(pi * t)) +
+      freedom * len * (curl * Math.sin(t * pi) * Math.cos(t * 2.4) + skew * Math.sin(pi * t)) +
       bend * arch * (1 - 2 * t);
     // The outer petals share a horizontal footing in the flower frame.
     // Their inside seams sweep across one another and taper at the lip.
-    const width = bell
+    let width = bell
       ? w * len * (1 - (1 - t) ** 12) ** 0.54 * (0.9 + 0.42 * t) * (1 - t ** 8) ** 0.86
       : rollPetal
         ? w * len * (1 - (1 - t) ** 3) ** 0.92 * (1 - t ** 5) ** 0.47
@@ -99,6 +105,10 @@ function petalSurface(o, axisData, profile, r, w, A, B, normal, skew, phase, cur
           : side
             ? w * len * (1 - (1 - t) ** 10) ** 0.5 * (1 - t ** 2.4) ** 0.79
             : w * len * (1 - (1 - t) ** 6) ** 0.5 * (1 - t ** 6) ** 0.49;
+    if (tab) {
+      const tabWidth = len*(o.size/100)*(.052 + .98*t);
+      width = Math.max(width, (1-freedom)*tabWidth + freedom*width);
+    }
     const bow =
       len * (side * (0.052 - 0.115 * t) + curve * (rollPetal ? 0.52 + t : 1)) * Math.sin(pi * t);
     const angle = twist * (1.7 * t - 0.55),

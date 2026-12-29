@@ -92,7 +92,7 @@ for (const [mode, keys] of [
     if (['threadWidth', 'stitchLength', 'outlineWidth', 'paperThickness', 'edgeCurl', 'roughness',
       'translucency', 'turns', 'showThrough', 'stripWidth', 'wax', 'coverage', 'overlap', 'borderBlackness', 'borderThickness'].includes(key)) continue;
     assert.deepEqual(render(mode, 0, 0, W, H, sample, { [key]: defaultValue(key) }), baseline);
-    const custom = { [key]: key === 'overpaint' ? '#ff5500' : 175 };
+    const custom = { [key]: key === 'overpaint' ? '#ff5500' : key === 'paperType' ? 'construction' : 175 };
     const full = render(mode, 0, 0, W, H, sample, custom);
     assert.notDeepEqual(full, baseline, key + ' changes the result');
     const crop = render(mode, 18, 24, 52, 35, sample, custom);

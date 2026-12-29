@@ -1,3 +1,4 @@
+import { outlineKey, outlineMode } from './outline.js';
 import { TAU, dist } from '../core/math.js';
 import { S } from './canvases.js';
 import { guides } from './selection.js';
@@ -56,8 +57,9 @@ function drawGuides() {
       ring(item);
       return;
     }
-    if (!shapes.has(item)) shapes.set(item, petalGeometry({ ...item, mode: 2 }));
-    const geometry = shapes.get(item);
+    const key = outlineKey(item);
+    if (!shapes.has(key)) shapes.set(key, petalGeometry({ ...key, mode: outlineMode() }));
+    const geometry = shapes.get(key);
     if (item === o) g = geometry;
     if (geometry.parts) {
       line(geometry.stalk);

@@ -33,7 +33,9 @@ const context = {
   getImageData(w0, h0, w, h) {
     return this.createImageData(w, h);
   },
-  createPattern: noop,
+  createPattern() {
+    return { setTransform(matrix) { check(...Object.values(matrix)); } };
+  },
   arc: check,
   moveTo: check,
   lineTo: check,
