@@ -174,7 +174,7 @@ function petalSurface(o, axisData, profile, r, w, A, B, normal, skew, phase, cur
       const t = (1 - Math.cos((i / N) * pi)) / 2,
         p = pt(t, sign);
       const rough =
-        (o.mode === 2 || o.mode === 8 ? 0 : o.mode === 3 ? 0.0014 : 0.0035) * len * Math.min(1, 30 * t, 30 * (1 - t));
+        (o.mode === 2 || o.mode === 5 || o.mode === 8 ? 0 : o.mode === 3 ? 0.0014 : 0.0035) * len * Math.min(1, 30 * t, 30 * (1 - t));
       p[0] += (r() - 0.5) * rough;
       p[1] += (r() - 0.5) * rough;
       pts.push(p);

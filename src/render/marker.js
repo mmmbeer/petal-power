@@ -1,4 +1,5 @@
 import { clamp, mix, pi, randomSource } from '../core/math.js';
+import { markerContour, nibPath } from './marker-contour.js';
 import { markerPaths } from './marker-paths.js';
 import { gradient, shape } from './canvas.js';
 import { linePoints } from './marks.js';
@@ -7,11 +8,12 @@ import { petalPigment } from './pigment.js';
 
 function outline(c, edge, ink, width, alpha, r) {
   const count = edge.length < 40 ? 2 : 3 + Math.floor(2 * r());
-  const loop = edge.concat([edge[0]]);
+  const path = nibPath(edge, width);
+  const loop = path.concat([path[0]]);
   let start = 0;
   for (let i = 1; i <= count; i++) {
     const end = i === count ? edge.length : Math.round(edge.length * (i + r() * .32 - .16) / count);
-    shape(c, loop.slice(start, end + 1), ink, alpha * (.86 + r() * .14), width * (.88 + .24 * r()));
+    shape(c, loop.slice(start, end + 1), ink, alpha * (.86 + r() * .14), width * (.94 + .08 * r()));
     start = end;
   }
 }
@@ -63,13 +65,13 @@ function nibMarks(c, { at }, color, deep, alpha, r) {
 
 // The pale ground isolates the new mark from earlier petals. Subsequent
 // translucent chisel passes build up the ink twice only where they overlap.
-export function markerFill(c, o, edge, color, angle, r, alpha = 1, base = color, maxRim = 10) {
+function paintMarker(c, o, raw, color, angle, r, alpha, base, maxRim, shaft = false) {
+  const edge = markerContour(raw, shaft);
   const bleed = (o.bleed ?? 100) / 100;
-  const { passes, step } = markerPaths(edge, angle + .05 + .31 * r(), r, o.overlap);
+  const { passes, step } = markerPaths(raw, angle + .05 + .31 * r(), r, o.overlap);
   const { shadow, deep } = pigments(color);
   const ink = mix(color, shadow, .22);
   const rim = Math.min(maxRim, clamp(step * .6, 1.1, 14)) * (.8 + .2 * bleed);
-  c.save();
   c.lineCap = c.lineJoin = 'round';
   shape(c, edge, mix(color, '#fffef6', .29), alpha);
   c.clip();
@@ -95,6 +97,13 @@ export function markerFill(c, o, edge, color, angle, r, alpha = 1, base = color,
     shape(c, pass.points, fill, strength);
     nibMarks(c, pass, pigment, deep, alpha, grain);
   }
+}
+
+// Centers contain several independently clipped folds. Petals keep the
+// same clip for their veins, freckles and rose coils until technique exits.
+export function markerFill(c, o, edge, color, angle, r, alpha = 1) {
+  c.save();
+  paintMarker(c, o, edge, color, angle, r, alpha, color, 10);
   c.restore();
 }
 
@@ -102,7 +111,7 @@ export function marker(c, o, g, r, throat) {
   const { pt, edge, len, w, mark, color } = g;
   const [x, y] = pt(0, 0), [X, Y] = pt(1, 0);
   const angle = Math.atan2(Y - y, X - x);
-  markerFill(c, o, edge, color, angle, r, 1, throat, g.shaft ? len * w * .48 : 12);
+  paintMarker(c, o, edge, color, angle, r, 1, throat, g.shaft ? len * w * .48 : 12, g.shaft);
   if (g.shaft || g.rose) return;
   const dark = mix(color, '#260e29', .55);
   if (mark === 'leaf') {

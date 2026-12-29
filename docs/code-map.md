@@ -24,7 +24,7 @@ Start at [index.html](../src/index.html) for the controls and [main.js](../src/m
 | Fit the tool vine | [Layout](../src/ui/vine-layout.js), [animation](../src/ui/tool-vine.js) | Measure the button and attach the twig to its selection leaf |
 | Change watercolor | [Load](../src/wash/load.js), [settle](../src/wash/settle.js), [dry](../src/wash/dry.js), [paper effects](../src/media/watercolor.js) | Stroke drying precedes whole-image filtering |
 | Tune Red Rose | [Folds](../src/catalog/rose.js), [geometry](../src/geometry/rose.js), [paint](../src/render/rose.js) | Keep both margins attached to the same base and tip |
-| Tune pen, marker and graphite | [Stroke techniques](../src/render/techniques.js), [marker paths](../src/render/marker-paths.js), [marker ink](../src/render/marker.js), [print](../src/media/print.js) | Keep tile noise in paper coordinates |
+| Tune pen, marker and graphite | [Stroke techniques](../src/render/techniques.js), [marker contours](../src/render/marker-contour.js), [marker paths](../src/render/marker-paths.js), [marker ink](../src/render/marker.js), [print](../src/media/print.js) | Keep tile noise in paper coordinates |
 | Tune woodblock | [Carved shapes](../src/render/woodcut.js), [ink contact](../src/media/woodcut.js) | Carve in stroke coordinates and apply grain in paper coordinates |
 | Adjust glass and spray colour ramps | [Shared palette](../src/render/palette.js) | Preserve the selected hue through shaded folds and bright rims |
 | Tune stained glass | [Pane geometry](../src/render/glass.js), [glass lighting](../src/media/glass.js), [lead profile](../src/media/lead.js) | Changing lead width invalidates the stroke cache |
