@@ -5,14 +5,22 @@
 ## Paint a plumeria
 
 1. Choose **New canvas**. If you want to keep the current picture, export it first. You can also undo a new canvas while the tab is open.
-2. Select **Petal**, open **Brush style**, and choose **Plumeria**. Keep **Snap to petal bases** and **Stroke help** on.
+2. Select **Petal**, open **Brush style**, and choose **Plumeria**. Keep **Snap to bases & stems** and **Stroke help** on.
 3. Start near the middle of the paper and drag upward about a quarter of the paper height. Release to finish the first petal. Its length and direction set the scale and orientation of the bloom.
 4. Tap the ring at the base four times to place the remaining petals. Follow the hint below the paper for the center. For freehand petals, turn snapping off and draw each stroke yourself.
 5. Select **Stem** and drag from below the flower toward its base. Choose **Leaf** and drag out from the stem. The selected species determines the leaf shape and center.
 
-With **Stem** or **Vine**, keep dragging to draw turns, loops and switchbacks as one layer. PetalPower adds points as you go. Lift to finish the stroke.
-
 For a tulip, draw upward from the bottom of the cup. Tap the guide for the side petals. Choose **Center** and tap the cup or drag from its base toward the rim. The stamens sit behind the side petals.
+
+## Attach leaves
+
+With **Snap to bases & stems** on, choose **Leaf** and move near a stem or vine. The dot marks the attachment point. Drag outward to set the leaf length and direction, or tap just to one side to grow a leaf on that side. Press **N** for free placement.
+
+In **Select**, drag an existing leaf or its base near the stem. A double ring marks the attached base. Slide it along the curve or pull it away to detach. The leaf follows the stem when you move, bend or rotate it. Deleting the stem leaves the leaf in place. Nudging a leaf with the arrow keys detaches it.
+
+**Rose** and **Red Rose** stems have small hooked thorns. Draw from the bottom toward the flower so the tips point back toward the base. **Lotus** has shorter prickles. **Poppy** and **Sunflower** have fine bristles.
+
+With **Stem** or **Vine**, keep dragging to draw turns, loops and switchbacks as one layer. PetalPower adds points as you go. Lift to finish the stroke.
 
 ## Paint an upright red rose
 

@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { redRose } from '../src/catalog/rose.js';
+import { flowerIds } from '../src/catalog/species.js';
+import { dist } from '../src/core/math.js';
+import { vectorFile } from '../src/export/svg.js';
+import { stemGeometry, stemFrame } from '../src/geometry/stem.js';
+import { independent, leafAngle, nearestJoint, removePart, replacePart, setJoint } from '../src/model/attachments.js';
+import { decodeDrawing, encodeDrawing } from '../src/model/drawing.js';
+import { arrange } from '../src/model/layers.js';
+import { reshape, rotatePart } from '../src/model/transform.js';
+
+const stem = {
+  freehand: true, kind: 'stem', species: redRose, size: 100, color: '#357860',
+  variation: 100, mode: 2, opacity: 100, seed: 231,
+  points: [[300, 800], [300, 500], [300, 200]],
+};
+
+function attach(items, raw) {
+  const joint = nearestJoint(items, raw, 12);
+  const [x, y] = joint.point;
+  const leaf = { ...stem, freehand: false, id: 30, kind: 'leaf',
+    points: [joint.point, [x + 80, y - 10], [x + 130, y - 65]] };
+  return setJoint([...items, leaf], items.length, joint);
+}
+
+test('species-specific margins share the same axis and export deterministically', () => {
+  const smooth = stemGeometry({ ...stem, species: 8 });
+  const special = [1, redRose, 4, 5, 12];
+  for (const species of flowerIds) {
+    const o = { ...stem, species };
+    const g = stemGeometry(o);
+    assert.deepEqual(g.path, smooth.path);
+    if (!special.includes(species)) {
+      assert.deepEqual(g.stalk, smooth.stalk);
+      continue;
+    }
+    assert.deepEqual(g.stalk, stemGeometry(o).stalk);
+    assert.notDeepEqual(g.stalk, smooth.stalk);
+    assert.deepEqual(g.stalk, g.edge);
+    const extent = Math.max(...g.stalk.map(([x]) => Math.abs(x - 300)));
+    assert.ok(extent > 7.6 && extent < 36);
+    if (species === 1 || species === redRose) assert.ok(extent > 16);
+    assert.doesNotMatch(vectorFile([o]), /NaN|Infinity|undefined/);
+  }
+});
+
+test('snap to the closest point, prefer the top layer, ignore other foliage', () => {
+  const vine = { ...stem, kind: 'vine' };
+  const items = [stem, vine, { ...stem, kind: 'leaf' }];
+  const joint = nearestJoint(items, [305, 563], 10);
+  assert.equal(joint.parent, vine);
+  assert.ok(dist(joint.point, [300, 563]) < 1e-6);
+  assert.equal(nearestJoint(items, [320, 563], 10), null);
+  assert.ok(Math.cos(leafAngle(joint, [305, 563])) > 0);
+  assert.ok(Math.cos(leafAngle(joint, [295, 563])) < 0);
+});
+
+test('a saved attachment follows curve edits, rotation and translation after reorder', () => {
+  for (const freehand of [true, false]) {
+    const parent = { ...stem, freehand, curl: 29, points: [[300,800],[390,500],[310,200]] };
+    const base = stemFrame(parent).spine(.425);
+    const paired = attach([parent], base);
+    assert.ok(dist(paired[1].points[0], base) < .2);
+    assert.equal(parent.stemId, undefined);
+    const saved = encodeDrawing({ items: paired, mode: 2 }, 'Rose');
+    const restored = decodeDrawing(saved, ['a','b','c']).items;
+    const items = arrange(restored, [restored[1]], 'back').list;
+    const [leaf, stalk] = items;
+    const edits = [reshape(stalk, 'bend1', [52, 0]), rotatePart(stalk, 75),
+      { ...stalk, curl: -76 }, reshape(stalk, 'move', [15, 32])];
+    for (const next of edits) {
+      const [moved] = replacePart(items, 1, next);
+      assert.ok(dist(moved.points[0], stemFrame(next).spine(leaf.attachment.t)) < 1e-6);
+      assert.ok(Math.abs(dist(moved.points[0], moved.points[2]) - dist(leaf.points[0], leaf.points[2])) < 1e-6);
+      assert.equal(items[0], leaf);
+    }
+  }
+});
+
+test('identical seeds, multiple leaves, duplication, detaching and deletion are independent', () => {
+  const twin = independent(reshape(stem, 'move', [90, 0]));
+  let items = attach([stem, twin], [305, 587]);
+  items = attach(items, [390, 530]);
+  items = attach(items, [299, 342]);
+  assert.notEqual(items[0].stemId, items[1].stemId);
+  const moved = replacePart(items, 0, reshape(items[0], 'move', [20, 0]));
+  assert.equal(moved[3], items[3]);
+  assert.equal(moved[2].points[0][0], 320);
+  assert.equal(moved[4].points[0][0], 320);
+  assert.equal(independent(items[0]).stemId, undefined);
+  assert.equal(independent(items[2]).attachment, undefined);
+  assert.equal(setJoint(items, 2, null)[2].attachment, undefined);
+  const rest = removePart(items, 0);
+  assert.equal(rest[1].attachment, undefined);
+  assert.deepEqual(rest[1].points, items[2].points);
+  assert.equal(rest[2], items[3]);
+  assert.equal(rest[3].attachment, undefined);
+});

@@ -1,6 +1,7 @@
 // Existing drawings and studio artwork retain their original two-bend fit.
 // New strokes grow leaves along the full editable path.
 
+import { stemOutline } from './stem-detail.js';
 import { leafSpec } from '../catalog/species.js';
 import { TAU, clamp, dist, mix, randomSource } from '../core/math.js';
 import { runnerPath } from './runner.js';
@@ -8,7 +9,7 @@ import { axis } from './axis.js';
 import { bladeGeometry } from './blade.js';
 import { petalBend } from './petal.js';
 
-function stemGeometry(o) {
+export function stemFrame(o) {
   const a = o.freehand ? runnerPath(o) : axis(o.points, o),
     { dx, dy, len, sample } = a;
   const vine = o.kind === 'vine',
@@ -58,7 +59,14 @@ function stemGeometry(o) {
       },
       (_, i) => pt(i / steps, s),
     );
-  const stalk = rim(-1).concat(rim(1).reverse()),
+  return { a, pt, spine, tangent, len, width, steps, rim, v, r };
+}
+
+function stemGeometry(o) {
+  const frame = stemFrame(o);
+  const { a, pt, spine, tangent, len, steps, rim, v, r } = frame;
+  const vine = o.kind === 'vine';
+  const stalk = stemOutline(o, frame),
     parts = [];
   if (vine) {
     // Add one leaf at a time. Once the vine has reached full spacing,

@@ -6,7 +6,8 @@ import { fittedStroke, paintDraft, preview } from './draft.js';
 import { hitIndex } from './picking.js';
 import { schedulePreview } from './preview-frame.js';
 import { drawAll } from './render.js';
-import { nearest } from './snapping.js';
+import { leafAngle, setJoint } from '../model/attachments.js';
+import { leafJoint, nearest } from './snapping.js';
 import { studio } from './state.js';
 import { drawable } from '../geometry/runner.js';
 import { traceTip } from '../geometry/axis.js';
@@ -17,12 +18,14 @@ import { centerLimit } from '../model/transform.js';
 import { $ } from '../ui/dom.js';
 import { showBrushHelp } from '../ui/help.js';
 export function beginStroke(type, raw) {
+  const joint = type === 'leaf' ? leafJoint(raw) : null;
+  studio.active.joint = joint;
   studio.active.o = {
     kind: type,
     ...(['stem', 'vine'].includes(type) && { freehand: true }),
     species: studio.profile,
     id: type === 'leaf' ? 30 : studio.profile,
-    points: [nearest(raw)],
+    points: [type === 'leaf' ? joint?.point ?? raw : nearest(raw)],
     seed: Math.floor(Math.random() * 4294967295),
     size: +$('#size').value,
     opacity: +$('#opacity').value,
@@ -77,7 +80,13 @@ export function commitStroke(a) {
     return;
   if (o.kind !== 'center' && !a.dragged) {
     let theta = o.kind === 'brush' && a.snap ? startAngle(o.id) : -pi / 2;
-    if ((start[1] < 220 && Math.sin(theta) < 0) || (start[1] > S - 220 && Math.sin(theta) > 0))
+    if (a.joint) {
+      theta = leafAngle(a.joint, a.raw);
+      // Reflect just the component that would put the new tip off the paper.
+      const x = start[0] + 220 * Math.cos(theta), y = start[1] + 220 * Math.sin(theta);
+      if (x < 0 || x > S) theta = pi - theta;
+      if (y < 0 || y > S) theta = -theta;
+    } else if ((start[1] < 220 && Math.sin(theta) < 0) || (start[1] > S - 220 && Math.sin(theta) > 0))
       theta += pi;
     o.points = [start, [start[0] + Math.cos(theta) * 220, start[1] + Math.sin(theta) * 220]];
   }
@@ -91,5 +100,6 @@ export function commitStroke(a) {
   pendingInk.drawImage(draft, 0, 0, S, S);
   dc.clearRect(0, 0, S, S);
   studio.items = insertAt(studio.items, a.insert, o);
+  if (a.joint) studio.items = setJoint(studio.items, a.insert, a.joint);
   drawAll();
 }

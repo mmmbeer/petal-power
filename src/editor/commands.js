@@ -6,6 +6,7 @@ import { groupBox } from './selection.js';
 import { commitSlider } from './slider-session.js';
 import { snapshot, studio } from './state.js';
 import { storeDrawing } from './storage.js';
+import { independent, removePart, replacePart } from '../model/attachments.js';
 import { insertAt } from '../model/layers.js';
 import { reshape } from '../model/transform.js';
 import { refreshEditor } from '../ui/inspector.js';
@@ -18,16 +19,17 @@ function editSelected(action, delta, repeat = false) {
   const before = snapshot(),
     item = studio.items[studio.selected];
   if (action === 'delete') {
-    studio.items = studio.items.filter((_, i) => i !== studio.selected);
+    studio.items = removePart(studio.items, studio.selected);
     studio.selected = -1;
   } else {
     const next = reshape(item, 'move', delta);
     const [x, y, X, Y] = bounds(next);
     if (x >= S || X <= 0 || y >= S || Y <= 0) return;
-    if (action === 'duplicate') studio.items = insertAt(studio.items, ++studio.selected, next);
-    else {
-      studio.items = studio.items.slice();
-      studio.items[studio.selected] = next;
+    if (action === 'duplicate') {
+      studio.items = insertAt(studio.items, ++studio.selected, independent(next));
+    } else {
+      // Nudging a leaf is a precise free move, even with snapping on.
+      studio.items = replacePart(studio.items, studio.selected, item.attachment ? independent(next) : next);
     }
   }
   groupBox.checked = false;

@@ -19,7 +19,7 @@ $('#done').onclick = () => {
 $('#sources').onclick = () => $('#references').showModal();
 $('#dismiss').onclick = () => $('#references').close();
 $('#snap').addEventListener('change', () => {
-  if (studio.tool === 'stem') setTool('stem');
+  if (studio.tool === 'stem' || studio.tool === 'leaf') setTool(studio.tool);
   else {
     clearGhost();
     showBrushHelp();
@@ -48,7 +48,7 @@ function setTool(t) {
   $('#hint').textContent = {
     select: 'Select a part to edit',
     brush: 'Drag from base to tip to paint a petal',
-    leaf: 'Drag from stem to tip to paint a leaf',
+    leaf: $('#snap').checked ? 'Tap near a stem or vine, or drag out to attach a leaf' : 'Drag from base to tip to paint a leaf',
     stem: $('#snap').checked ? 'Drag to a flower to join its base' : 'Keep dragging to add bends to the stem',
     vine: 'Keep dragging to grow the vine around bends and loops',
     center: 'Tap to place or drag to size the center',
