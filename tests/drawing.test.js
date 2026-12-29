@@ -66,3 +66,13 @@ test('vector adjustments change SVG pigment without altering paths or source str
   }
   assert.equal(JSON.stringify(study.strokes), before);
 });
+
+test('wood grain rotation and scale persist with the drawing and the saved study', () => {
+  const options = { 4: { grainAngle: 317, grainScale: 245, carving: 60, ink: 110 } };
+  const drawing = { items: [], mode: 4, options, savedDrawing: { items: [], mode: 4, options } };
+  assert.deepEqual(decodeDrawing(encodeDrawing(drawing, 'Grain'), modes), { ...drawing, name: 'Grain' });
+  for (const [grainAngle, grainScale, angle, scale] of [[-1, 0, 0, 50], [380, 500, 359, 300]]) {
+    const raw = JSON.stringify({ items: [], options: { 4: { grainAngle, grainScale } } });
+    assert.deepEqual(decodeDrawing(raw, modes).options, { 4: { grainAngle: angle, grainScale: scale } });
+  }
+});

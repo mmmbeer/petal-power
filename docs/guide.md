@@ -52,7 +52,7 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 | Colored pencil | Paper grain and pencil pressure |
 | Vector | Color saturation and fill lightness, including SVG export |
 | Oil paint | Paint thickness and gloss |
-| Woodblock ink | Wood grain, ink load, border blackness and border thickness |
+| Woodblock ink | Wood grain, ink load, grain direction, grain scale, border blackness and border thickness |
 | Markers | Ink saturation, edge bleed and stroke overlap |
 | Pen | Crosshatching and line weight |
 | Graphite | Paper grain and lead softness |
@@ -62,7 +62,7 @@ Select the gear beside **Illustration style** to adjust the whole drawing. Relea
 - **Watercolor** – Set **Paper bleed** to 100% for the original wash. Lower it to keep pigment closer to the brush marks. Raise it toward 200% to let color spread across nearby washes and feather past their edges.
 - **Graphite** – Increase **Lead softness** to blend pencil marks into wider shadows. Lower **Paper grain** for a smoother surface.
 - **Markers** – Set **Stroke overlap** from 0% to 40% of the stroke width. At 0%, neighboring strokes meet. The default 14% leaves a narrow band of deeper color. Raise it for wider bands.
-- **Woodblock ink** – Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines. **Border blackness** runs from paper white to pure black. **Border thickness** ranges from 0% (no outline) to 200% (double width). The original print uses 94% blackness and 100% thickness.
+- **Woodblock ink** – Rotate **Grain direction** clockwise from 0° to 359°. Use 90° for vertical grain. Set **Grain scale** to 50% for fine fibers or up to 300% for wider rings and larger knots. The original grain uses 0° and 100%. Increase **Wood grain** and lower **Ink load** for a dry print. Raise **Ink load** to fill in the grain without closing the carved lines. **Border blackness** runs from paper white to pure black. **Border thickness** ranges from 0% (no outline) to 200% (double width). The original print uses 94% blackness and 100% thickness.
 - **Stained glass** – Use thinner **Lead weight** on narrow petals. Raise **Glass glow** to brighten the panes. The light on the lead follows the shadow direction.
 - **Spray paint** – Use **Graffiti** to control the dark outlines, bright accents and paint runs. Set it to zero for a soft airbrush finish. Choose an **Overpaint color** swatch or use the rainbow picker to change the turquoise spray around the edges. The colored edge appears when **Graffiti**, **Overspray** and **Droplets** are all above zero. Set **Overspray** to zero for clean edges or **Droplets** to zero to keep the mist without runs or flecks.
 

@@ -3,9 +3,10 @@ import { clamp, mix } from '../core/math.js';
 
 // Most controls scale the original strength. Blackness measures the
 // darkness of the key ink and overlap measures a fraction of the nib.
-const defaults = { overlap: 14, borderBlackness: 94, overpaint: '#18e9ed' };
-const limits = { overlap: 40, borderBlackness: 100 };
+const defaults = { grainAngle: 0, overlap: 14, borderBlackness: 94, overpaint: '#18e9ed' };
+const limits = { grainAngle: 359, grainScale: 300, overlap: 40, borderBlackness: 100 };
 export const defaultValue = key => defaults[key] ?? 100;
+export const minValue = key => key === 'grainScale' ? 50 : 0;
 export const maxValue = key => limits[key] ?? 200;
 
 export const controls = [
@@ -15,6 +16,7 @@ export const controls = [
   { relief: 'Paint thickness', gloss: 'Gloss' },
   {
     carving: 'Wood grain', ink: 'Ink load',
+    grainAngle: 'Grain direction', grainScale: 'Grain scale',
     borderBlackness: 'Border blackness', borderThickness: 'Border thickness',
   },
   { load: 'Ink saturation', bleed: 'Edge bleed', overlap: 'Stroke overlap' },
@@ -33,7 +35,9 @@ export function readOptions(raw) {
       if (key === 'overpaint') {
         if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value))
           (result[mode] ??= {})[key] = value.toLowerCase();
-      } else if (Number.isFinite(value)) (result[mode] ??= {})[key] = clamp(Math.round(value), 0, maxValue(key));
+      } else if (Number.isFinite(value)) {
+        (result[mode] ??= {})[key] = clamp(Math.round(value), minValue(key), maxValue(key));
+      }
     }
   });
   return result;

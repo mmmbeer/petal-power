@@ -1,3 +1,4 @@
+import { grainSampler } from '../src/media/wood-grain.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { keyRidge } from '../src/render/wood-key.js';
@@ -122,4 +123,33 @@ test('repainting through a knot keeps the same rings and pores', () => {
     const k = 4 * (256 * (y + 77) + 83);
     assert.deepEqual(crop.subarray(y * 384, (y + 1) * 384), full.subarray(k, k + 384));
   }
+});
+
+test('grain rotates clockwise and scales around the center of the drawing', () => {
+  const original = grainSampler();
+  const rotated = grainSampler({ grainAngle: 90 });
+  const enlarged = grainSampler({ grainAngle: 90, grainScale: 200 });
+  const fine = grainSampler({ grainScale: 50 });
+  for (const [x, y] of [[0, 0], [183, -47], [-320, 145], [197, 293]]) {
+    const expected = original(900 + x, 900 + y);
+    assert.ok(Math.abs(rotated(900 - y, 900 + x) - expected) < 1e-10);
+    assert.ok(Math.abs(enlarged(900 - 2 * y, 900 + 2 * x) - expected) < 1e-10);
+    assert.equal(fine(900 + x / 2, 900 + y / 2), expected);
+  }
+});
+
+test('rotated grain matches across tiles and leaves the paper alone at zero grain', () => {
+  function patch(n, x, y, options) {
+    const w = n + 4, pixels = new Uint8ClampedArray(w * w * 4).fill(155);
+    const out = new Uint8ClampedArray(n * n * 4);
+    woodblock(pixels, out, w, w, 2, x, y, options);
+    return out;
+  }
+  const options = { grainAngle: 37, grainScale: 62 };
+  const full = patch(160, 221, 493, options), tile = patch(80, 273, 541, options);
+  for (let y = 0; y < 80; y++) {
+    const start = ((48 + y) * 160 + 52) * 4;
+    assert.deepEqual(tile.subarray(y * 320, (y + 1) * 320), full.subarray(start, start + 320));
+  }
+  assert.deepEqual(patch(80, 273, 541, { ...options, carving: 0 }), patch(80, 273, 541, { carving: 0 }));
 });

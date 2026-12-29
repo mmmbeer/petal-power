@@ -1,10 +1,12 @@
-import { woodGrain } from './wood-grain.js';
+import { grainSampler } from './wood-grain.js';
 import { contrast, grain, light, paperNoise, unit } from './fields.js';
 
 // A rubbed impression has two distinct sources of variation. The pigment
 // left on the block varies in density, even where it contacts every fibre.
 // Where pressure falls off the surface of the paper also shows through.
-export function woodblock(p, out, w, h, pad, x0, y0, { carving = 100, ink = 100 } = {}) {
+export function woodblock(p, out, w, h, pad, x0, y0, options = {}) {
+  const { carving = 100, ink = 100 } = options;
+  const woodGrain = grainSampler(options);
   const l = light(p), load = ink / 100, strength = carving / 100;
   for (let y = pad; y < h - pad; y++) {
     let i = y * w + pad, j = 4 * (y - pad) * (w - 2 * pad);
