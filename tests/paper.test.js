@@ -42,7 +42,7 @@ test('construction pulp varies more than card and both preserve coverage and dye
   paperGrain({createPattern:assert.fail},{paperType:'crepe',paperTexture:0});
 });
 
-for (const mode of [1,3,11]) test('guided hibiscus overlaps at the foot only in guided strokes, mode '+mode, () => {
+for (const mode of [1,3,11,14,15]) test('guided hibiscus overlaps at the foot only in guided strokes, mode '+mode, () => {
   const item = { kind:'brush',id:3,species:3,color:'#f14155',seed:413272,
     size:100,variation:100,points:[[0,0],[200,0]],mode };
   const free = petalGeometry(item);

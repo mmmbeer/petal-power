@@ -5,7 +5,7 @@ import { shape } from '../canvas.js';
 import { sweepMark } from '../marks.js';
 import { knot } from './embroidery.js';
 import { quillDisk, quillFold, strip } from './quilling.js';
-import { resist } from './batik.js';
+import { bead, canting, resist } from './canting.js';
 import { closed, level, spiral } from './paths.js';
 
 // Keep species-specific placement, orientation and counts. Small pollen
@@ -29,13 +29,19 @@ export function craftDab(c,o,pts,point,size,ink,r) {
       break;
     case 14:
       shape(c,pts,ink);
-      if (o.wax !== 0) shape(c,closed(pts),resist,.96,size*.32*level(o,'wax'));
+      if (o.wax !== 0) {
+        const nib=Math.min(size*.135,1.45)*level(o,'wax');
+        canting(c,closed(pts),nib,r,resist,1);
+        if (size>4 && level(o,'waxDetail')) bead(c,point(-.17,-.15),nib*1.28,r);
+      }
       break;
     case 15:
       shape(c,pts,dark);
-      sweepMark(c,[point(-1,0),point(.87,-.21)],size*.8,ink,1,15,.59);
-      shape(c,[point(-.68,-.44),point(.37,-.24+r()*.26)],light,
-        .44*level(o,'bristles'),size*.37);
+      // A short, loaded dab with a split at the lifting end.
+      shape(c,[point(-.93,-.27),point(-.54,-.79),point(.34,-.85),point(.92,-.19),
+        point(.59,.28),point(.17,.13),point(.24,.47),point(-.7,.67)],ink);
+      sweepMark(c,[point(-.7,-.31),point(-.34,-.56),point(.41,-.39+r()*.23)],
+        size*.24,light,.78*level(o,'bristles'),15,.44);
   }
 }
 
@@ -75,12 +81,17 @@ export function craftFold(c,o,rim,path,width,ink,alpha,r,center=null) {
       break;
     case 14:
       shape(c,path(.43),dark,alpha*.72,w);
-      if (o.wax!==0) shape(c,closed(rim),resist,alpha,Math.min(3,width*.32)*level(o,'wax'));
+      if (o.wax!==0) {
+        const nib=Math.min(1.6,width*.145)*level(o,'wax');
+        canting(c,closed(rim),nib,r,resist,1);
+        if(width>8 && level(o,'waxDetail')) canting(c,path(-.37,.15,.84),nib*.6,r);
+      }
       break;
     case 15:
       shape(c,path(.42).concat(path(1,1,0)),dark,alpha*.87);
-      for(let j=0;j<n;j++)
-        sweepMark(c,path(-.83+r()*.97,0,.48+r()*.52),w*.68,light,
-          alpha*(.14+.32*level(o,'bristles')),15);
+      shape(c,path(-.81,.05,.89).concat(path(-.16,.89,.05)),mix(ink,light,.47),alpha*.88);
+      for(let j=0;j<Math.ceil(n*.5);j++)
+        sweepMark(c,path(-.81+r()*.68,.09,.42+r()*.51),w*.49,light,
+          alpha*.56*level(o,'bristles'),15);
   }
 }

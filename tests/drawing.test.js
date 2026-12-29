@@ -83,7 +83,7 @@ test('all craft controls travel with the drawing and the saved study', () => {
     11: { paperType: 'construction', paperTexture: 148, paperThickness: 120, edgeCurl: 65, roughness: 12 },
     12: { dryness: 23, translucency: 91, fading: 180 },
     13: { stripWidth: 108, turns: 139, paperHeight: 0, showThrough: 71 },
-    14: { wax: 0, cracks: 128, dye: 179 },
+    14: { wax: 0, waxDetail: 76, cracks: 128, dye: 179 },
     15: { coverage: 68, bristles: 36, pigment: 109 },
   };
   for (let mode=10; mode<16; mode++) {

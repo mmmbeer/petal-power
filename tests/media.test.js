@@ -90,7 +90,7 @@ for (const [mode, keys] of [
   for (const key of keys) {
     // These settings change the marks before the tile filter runs.
     if (['threadWidth', 'stitchLength', 'outlineWidth', 'paperThickness', 'edgeCurl', 'roughness',
-      'translucency', 'turns', 'showThrough', 'stripWidth', 'wax', 'coverage', 'overlap', 'borderBlackness', 'borderThickness'].includes(key)) continue;
+      'translucency', 'turns', 'showThrough', 'stripWidth', 'wax', 'waxDetail', 'coverage', 'overlap', 'borderBlackness', 'borderThickness'].includes(key)) continue;
     assert.deepEqual(render(mode, 0, 0, W, H, sample, { [key]: defaultValue(key) }), baseline);
     const custom = { [key]: key === 'overpaint' ? '#ff5500' : key === 'paperType' ? 'construction' : 175 };
     const full = render(mode, 0, 0, W, H, sample, custom);

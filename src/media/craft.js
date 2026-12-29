@@ -1,22 +1,5 @@
 import { contrast, grain, light, paperNoise, unit } from './fields.js';
-
-// Distance to the bisector of the nearest two jittered dye cells. Bend the
-// boundaries at two scales and interrupt them where the wax stays intact.
-function fissure(x,y,density,wet) {
-  if (!density) return 0;
-  const scale = Math.sqrt(density)/54;
-  const u = (x+8*paperNoise(x/16,y/15,81)+3*paperNoise(x/4,y/4,36))*scale;
-  const v = (y+9*paperNoise(x/17,y/16,79)+3*paperNoise(x/4,y/4,78))*scale;
-  const a = Math.floor(u), b = Math.floor(v);
-  let best = 10, second = 10;
-  for (let j=b-1;j<=b+1;j++) for (let i=a-1;i<=a+1;i++) {
-    const dx = i+.13+.74*grain(i,j,38)-u, dy = j+.13+.74*grain(i,j,311)-v;
-    const d = dx*dx+dy*dy;
-    if (d<best) { second=best; best=d; }
-    else if (d<second) second=d;
-  }
-  return unit(1.4-(Math.sqrt(second)-Math.sqrt(best))/(2.7*scale))*unit(3.6*wet-1.44);
-}
+import { batikFinish } from './batik.js';
 
 function material(mode) {
   return (p,out,w,h,pad,x,y,options={}) => {
@@ -24,7 +7,7 @@ function material(mode) {
     const pulp = options.paperType === 'construction';
     const texture = (options.paperTexture ?? 100) * .01;
     const { sheen=100, paperHeight=100, dryness=100, fading=100,
-      cracks=100, dye=100, pigment=100, bristles=100 } = options;
+      pigment=100, bristles=100 } = options;
     for(let j=pad,k=0;j<h-pad;j++) for(let i=pad;i<w-pad;i++,k+=4) {
       const q = j*w+i, s = q*4;
       if (!p[s+3]) continue;
@@ -65,18 +48,9 @@ function material(mode) {
         case 13:
           delta=grainy*9+(slope*42-rim*6)*paperHeight*.01;
           break;
-        case 14: {
-          const wet=.59*paperNoise(X/61,Y/60,32)+.41*paperNoise(X/16,Y/17,241);
-          const crack=fissure(X,Y,cracks*.01,wet);
-          const weave=Math.sin(X*1.86)*Math.cos(Y*.93)+Math.sin(Y*1.86)*Math.cos(X*.93);
-          sat=dye*.011;
-          gain=1-crack*.36;
-          delta=grainy*17+weave*6+(wet-.5)*83+(paperNoise(X/5,Y/5,29)-.5)*27-rim*14;
-          break;
-        }
         case 15: {
           const tooth=paperNoise(X*.42,Y*.48,25);
-          delta=grainy*13+(tooth-.5)*bristles*.24-rim*17;
+          delta=grainy*9+(tooth-.5)*bristles*.15-rim*4;
           sat=.61+pigment*.0045;
           tint=.0013*Math.max(0,110-pigment);
           gain=1-.0011*Math.max(0,pigment-100);
@@ -91,4 +65,4 @@ function material(mode) {
     }
   };
 }
-export const craftFinishes = [10,11,12,13,14,15].map(material);
+export const craftFinishes = [10,11,12,13,14,15].map(mode=>mode===14 ? batikFinish : material(mode));

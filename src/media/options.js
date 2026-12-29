@@ -30,7 +30,7 @@ export const controls = [
   { paperType: 'Paper type', paperTexture: 'Paper texture', paperThickness: 'Paper thickness', edgeCurl: 'Edge curl', roughness: 'Edge roughness' },
   { dryness: 'Dryness', translucency: 'Translucency', fading: 'Color fading' },
   { stripWidth: 'Strip width', turns: 'Coil density', paperHeight: 'Paper height', showThrough: 'Lower layer visibility' },
-  { wax: 'Wax thickness', cracks: 'Crack density', dye: 'Dye saturation' },
+  { wax: 'Wax thickness', waxDetail: 'Wax pattern density', cracks: 'Crack density', dye: 'Dye saturation' },
   { coverage: 'Paint opacity', bristles: 'Brush texture', pigment: 'Pigment density' },
 ];
 
@@ -83,7 +83,7 @@ const paintKeys = [
   ['hatch', 'nib'], [], ['leading'], ['graffiti', 'mist', 'spatter'],
   ['threadWidth', 'stitchLength', 'outlineWidth', 'sheen'], ['paperType', 'paperTexture', 'paperThickness', 'edgeCurl', 'roughness'],
   ['dryness', 'translucency'], ['stripWidth', 'turns', 'paperHeight', 'showThrough'],
-  ['wax'], ['coverage', 'bristles'],
+  ['wax','waxDetail'], ['coverage', 'bristles'],
 ];
 export function samePaint(base, { mode, options }) {
   return base?.mode === mode && base.options.shadow === options.shadow &&
