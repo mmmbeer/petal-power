@@ -63,7 +63,7 @@
 </a>
 </div>
 <div class="selectionActions" hidden>
-<button data-delete data-i="trash" title="Delete selected part (Delete or Backspace)">Delete</button>
+<button data-delete data-i="trash" title="Delete selection (Delete or Backspace)">Delete</button>
 <button data-deselect data-i="x" title="Deselect (Esc)">Deselect</button>
 </div>
 <div id="hint">Drag from base to tip to paint a petal</div><div class="zoom">
@@ -84,10 +84,20 @@
 <div id="inspector" hidden>
 <h3 id="selectedName"></h3>
 <div class="selectionActions compactActions">
-<button data-delete data-i="trash" title="Delete selected part (Delete or Backspace)">Delete</button>
+<button data-delete data-i="trash" title="Delete selection (Delete or Backspace)">Delete</button>
 <button data-deselect data-i="x" title="Deselect (Esc)">Deselect</button>
 </div>
 <p id="editHelp"></p>
+<label id="groupLabel"><input type="checkbox" id="group">Select whole flower</label>
+<div id="editColors" role="group" aria-label="Selection color">
+<button title="Rose" data-color="#c63456"></button>
+<button title="Coral" data-color="#ed7052"></button>
+<button title="Gold" data-color="#f1cc4b"></button>
+<button title="Leaf green" data-color="#357860"></button>
+<button title="Blue" data-color="#5a91c0"></button>
+<button title="Violet" data-color="#9672cc"></button>
+<label title="Custom selection color"><input id="editColor" type="color" aria-label="Custom selection color"></label>
+</div>
 <div class="section sliders">
 <label id="curlLabel">Curl <output for="curl"></output><input id="curl" type="range" min="-100" max="100"></label>
 <label id="radiusLabel">Radius <output for="radius"></output><input id="radius" type="range" min="6" max="600"></label>
@@ -97,7 +107,6 @@
 <div class="section">
 <label class="foliage">Cast shadow<input id="castShadow" type="checkbox" checked role="switch"></label>
 <h3>Layer order</h3>
-<label id="groupLabel"><input type="checkbox" id="group">Reorder whole flower</label>
 <div id="order">
 <button data-order="back" title="Send to back">To back</button>
 <button data-order="backward" title="Move back one layer">Backward</button>
@@ -185,9 +194,9 @@
 <dt>Export menu</dt><dd>X</dd>
 </dl></section>
 <section><h3>Editing</h3><dl>
-<dt>Delete part</dt><dd>Del / Backspace</dd>
+<dt>Delete selection</dt><dd>Del / Backspace</dd>
 <dt>Deselect or cancel</dt><dd>Esc</dd>
-<dt>Duplicate part</dt><dd>D</dd>
+<dt>Duplicate selection</dt><dd>D</dd>
 <dt>Move 1 px</dt><dd>Arrows</dd>
 <dt>Move 10 px</dt><dd>Shift Arrows</dd>
 <dt>Select layer</dt><dd>PgUp / PgDn</dd>
@@ -204,7 +213,7 @@
 <dt>Shortcuts</dt><dd>?</dd>
 </dl></section>
 </div>
-<p>On Mac, use ⌘ instead of Ctrl. Drag the dotted handle beside a layer to change its position. “Reorder whole flower” only affects layer order.</p>
+<p>On Mac, use ⌘ instead of Ctrl. Drag the dotted handle beside a layer to change its position. Click a center dot to select a flower. Ctrl-click a dot, part or layer to add or remove it.</p>
 </dialog>
 <dialog id="studies" aria-labelledby="studiesTitle">
 <div class="heading"><h2 id="studiesTitle">Studio flowers</h2><button id="dismissStudies" data-i="x" title="Close"></button></div>

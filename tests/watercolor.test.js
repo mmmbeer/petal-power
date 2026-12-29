@@ -8,7 +8,7 @@ assert.equal(wc.amount({ water: 100 }), 1);
 
 // A spot of pigment on a flat, wet strip must travel with the brush and
 // conserve each pigment, including at dry boundaries.
-function spot(direction, wet = 1, gap = false) {
+function spot(direction, wet = 1, gap = false, paperBleed) {
   const w = 17,
     h = 9,
     n = w * h,
@@ -25,7 +25,7 @@ function spot(direction, wet = 1, gap = false) {
   const ink = [1, 0.5, 0.25];
   fields.mobile.set(ink, 3 * k);
   if (gap) for (let i = 9; i < n; i += w) fields.mask[i] = 0;
-  const stain = wc.settle(fields, w, h, 8);
+  const stain = wc.settle(fields, w, h, 8, paperBleed);
   const mass = [0, 0, 0];
   let moment = 0;
   for (let i = 0; i < n; i++) {
@@ -41,6 +41,9 @@ function spot(direction, wet = 1, gap = false) {
   return moment;
 }
 assert.equal(spot(1, 0), 0);
+assert.equal(spot(1, 1, false, 0), 0);
+assert.equal(spot(1, 1, false, 100), spot(1));
+assert.ok(spot(1, 1, false, 50) < spot(1));
 assert.ok(spot(1) > 0.12 && spot(-1) < -0.12);
 spot(1, 1, true);
 

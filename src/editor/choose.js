@@ -1,13 +1,9 @@
-import { groupBox } from './selection.js';
+import { setSelection } from './selection.js';
 import { commitSlider } from './slider-session.js';
-import { studio } from './state.js';
 import { refreshEditor } from '../ui/inspector.js';
 
-function choose(index) {
+export function choose(index, toggle = false, indices = index < 0 ? [] : [index]) {
   commitSlider();
-  studio.selected = index;
-  groupBox.checked = false;
+  setSelection(indices, index, toggle);
   refreshEditor(false);
 }
-
-export { choose };

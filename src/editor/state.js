@@ -19,6 +19,7 @@ function snapshot() {
     mode: studio.mode,
     options: studio.options,
     selected: studio.selected,
+    selection: studio.selection,
     savedDrawing: studio.savedDrawing,
   };
 }
@@ -39,6 +40,8 @@ const studio = {
   colors: naturalColors(0),
   savedDrawing: null,
   selected: -1,
+  selection: [],
+  hover: null,
   handles: {},
   sliderEdit: null,
   layerDrag: null,

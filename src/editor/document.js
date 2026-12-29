@@ -1,6 +1,6 @@
 import { remember, updateActions } from './history.js';
 import { drawAll } from './render.js';
-import { groupBox } from './selection.js';
+import { setSelection } from './selection.js';
 import { commitSlider } from './slider-session.js';
 import { snapshot, studio } from './state.js';
 import { storeDrawing } from './storage.js';
@@ -19,9 +19,10 @@ function change(from, to) {
     mode: studio.mode,
     options: studio.options,
     selected: studio.selected,
+    selection: studio.selection,
     savedDrawing: studio.savedDrawing,
   } = from.pop());
-  groupBox.checked = false;
+  studio.hover = null;
   sync();
   refreshEditor();
   drawAll();
@@ -40,7 +41,7 @@ $('#new').onclick = () => {
     studio.options = mediumOptions;
     sync();
   }
-  studio.selected = -1;
+  setSelection([], -1);
   refreshEditor();
   drawAll();
   remember(before);

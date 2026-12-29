@@ -88,7 +88,7 @@ layers.addEventListener('pointermove', (e) => {
   d.line.className = 'dropLine';
   d.label.append(
     chip(d.item),
-    d.group.length > 1 ? 'Flower · ' + d.group.length + ' parts' : partName(d.item),
+    d.group.length > 1 ? d.group.length + ' parts' : partName(d.item),
   );
   document.body.append(d.label, d.line);
   for (const b of layers.children)
@@ -120,7 +120,7 @@ function endLayerDrag(e) {
   )
     return;
   if (!d.label) {
-    choose(studio.items.indexOf(d.item));
+    choose(studio.items.indexOf(d.item), e.ctrlKey || e.metaKey);
     return;
   }
   if (d.group.every((o, i) => studio.items[d.target + i] === o)) return;
@@ -133,7 +133,7 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
   layers.addEventListener(type, endLayerDrag);
 layers.addEventListener('click', (e) => {
   const row = e.target.closest('button[data-index]');
-  if (row && !studio.active && !studio.layerDrag) choose(+row.dataset.index);
+  if (row && !studio.active && !studio.layerDrag) choose(+row.dataset.index, e.ctrlKey || e.metaKey);
 });
 
 export { endLayerDrag, layers };
