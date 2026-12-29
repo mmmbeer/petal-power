@@ -57,3 +57,38 @@ export function twigRim(node, base, progress) {
     return [x - dy * k, y + dx * k];
   });
 }
+
+// Layout positions are heights, while the freehand brush samples arc length.
+// The toolbar path always climbs, so each twig has a unique attachment.
+export function alignVine(vine, nodes, foliage, sx, sy, length, origin, horizontal, short) {
+  function position(fraction) {
+    const y = vine.origin[1] - fraction * length / sy;
+    let low = 0, high = 1;
+    for (let i = 0; i < 15; i++) {
+      const mid = (low + high) / 2;
+      if (vine.pt(mid)[1] > y) low = mid;
+      else high = mid;
+    }
+    return (low + high) / 2;
+  }
+  for (const node of nodes) node.u = position(node.u);
+  for (const [i, leaf] of foliage.entries()) {
+    const end = i === foliage.length - 1;
+    leaf.u = position(leaf.u);
+    const [x, y] = vine.pt(leaf.u);
+    const [tx, ty] = vine.pt(Math.min(1, leaf.u + (end ? 1 : 0.025)));
+    const dx = (tx - x) * sx, dy = (ty - y) * sy;
+    const tilt = Math.atan2(dx, -dy);
+    if (end) {
+      leaf.turn = Math.atan2(dy, dx) - leaf.angle;
+      leaf.scale = Math.hypot(dx, dy) / leaf.length;
+    } else {
+      // Fan away from each bend, retaining clearance at the outer screen edge.
+      const room = horizontal ? 23 : origin + (x - vine.origin[0]) * sx + (short ? 2 : 6);
+      const fan = clamp(0.94 + 0.14 * Math.sin(3.8 * i) - tilt * 0.66, 0.59, 1.35);
+      leaf.turn = -Math.PI / 2 - fan - leaf.angle;
+      leaf.scale = Math.min(leaf.scale * (0.89 + 0.11 * Math.cos(4.2 * i)),
+        room / (leaf.length * (Math.sin(fan) + 0.12)));
+    }
+  }
+}

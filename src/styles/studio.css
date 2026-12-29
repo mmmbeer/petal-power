@@ -99,7 +99,7 @@ nav{display:flex;justify-content:center;padding-top:clamp(0px,4dvh,50px)}
 .side{position:relative;justify-self:center;width:min(89%,320px);margin-top:clamp(12px,3.3dvh,42px)}
 .side:before{width:36%;left:32%;height:26px;top:-13px;transform:rotate(3deg);background:var(--texture),#a2b189}
 .side:after{content:"";position:absolute;inset:0;background:var(--texture),#f6f3da;transform:rotate(2.3deg);z-index:-1;box-shadow:0 3px 8px #2f3f2633}
-#settings,.sheet,dialog,#menu{background:var(--texture),var(--sheet);box-shadow:0 4px 18px #30381b22,0 1px 4px #30381b1a;border:0;color:inherit;scrollbar-width:thin;scrollbar-color:#abc1a7 transparent}
+#settings,.sheet,dialog{background:var(--texture),var(--sheet);box-shadow:0 4px 18px #30381b22,0 1px 4px #30381b1a;border:0;color:inherit;scrollbar-width:thin;scrollbar-color:#abc1a7 transparent}
 #settings{padding:var(--gap) clamp(15px,1.6vw,28px);overflow:auto;max-height:calc(100dvh - var(--top) - 7dvh)}
 .heading{gap:8px;min-height:38px}
 .heading h2{margin-right:auto}
@@ -137,8 +137,8 @@ input[type=range]::-moz-range-thumb{background:var(--green);width:19px;height:14
 /* The paper folds open from the control that owns it. */
 @keyframes sprout{from{transform:translateY(5px) rotate(5deg) scale(.78);opacity:0}}
 @keyframes unfold{from{opacity:0;transform:rotate(-3deg) scale(.78,.56)}}
-.sheet,#menu{position:fixed;z-index:5;padding:20px 24px 22px;display:none;max-height:calc(100dvh - var(--top) - 20px);overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 48px #16312038,0 2px 6px #283c2433;border-radius:1px 32px 1px 32px;transform-origin:right top}
-.sheet.open,#menu{display:flex;flex-direction:column;animation:unfold .24s ease-out}
+.sheet{position:fixed;z-index:5;padding:20px 24px 22px;display:none;max-height:calc(100dvh - var(--top) - 20px);overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 48px #16312038,0 2px 6px #283c2433;border-radius:1px 32px 1px 32px;transform-origin:right top}
+.sheet.open{display:flex;flex-direction:column;animation:unfold .24s ease-out}
 #styles{width:min(460px,94vw);left:calc((100% + var(--left) - var(--right))/2);translate:-50% 0;top:calc(var(--top) - 5px);transform-origin:center top}
 p{color:var(--muted);font-size:.94rem;line-height:1.5;margin:8px 0 14px}
 #modes,#flowers,#order{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -146,11 +146,8 @@ p{color:var(--muted);font-size:.94rem;line-height:1.5;margin:8px 0 14px}
 #modes button:nth-child(even),#flowers button:nth-child(even){animation-delay:.05s}
 #modes button:nth-child(n+3){animation-delay:.09s}
 #modes img{width:80%}
-.sheet button:hover,#menu button:hover,#layers button:hover,#order button:hover{background-color:#dce7cc88}
+.sheet button:hover,#layers button:hover,#order button:hover{background-color:#dce7cc88}
 .sheet button.selected,#layers .selected{background:var(--leaf);box-shadow:inset 0 0 0 1.5px #5a855f;font-weight:700}
-#menu{top:calc(var(--top) - 10px);right:var(--inset);gap:4px}
-#menu button{justify-content:flex-start;gap:12px;min-height:42px;padding:0 8px}
-#menu h3{font:1.3rem var(--serif);margin-bottom:6px}
 #library{top:calc(var(--top) + 6px);right:var(--right);width:min(486px,100vw - 32px);height:min(740px,100dvh - var(--top) - 23px)}
 .count{margin-right:auto;color:var(--muted)}
 #library h2{margin:0}
@@ -287,7 +284,6 @@ dialog a{color:var(--green);display:block;margin-top:6px}
  .zoom{justify-self:end}
  .foot button{width:38px}
  #flowers{grid-template-columns:repeat(3,minmax(0,1fr))}
- #menu{top:55px}
  #styles{top:108px}
  #colors{gap:10px}
  #toast{width:max-content;max-width:95%}
@@ -327,8 +323,7 @@ dialog a{color:var(--green);display:block;margin-top:6px}
  .foot{width:96%}
  .foot button{width:31px}
  .divider{margin:0 2px}
- #styles,#menu{top:51px}
- #styles{display:none}
+ #styles{top:51px;display:none}
  #styles.open{display:block}
  #styles p{margin:0}
  #modes img{width:55%}

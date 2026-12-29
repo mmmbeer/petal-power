@@ -78,6 +78,8 @@ The studio saves each style’s settings with your drawing. Switching styles pre
 
 Click the drawing name to change the download filename. The studio saves the working drawing in this browser. Undo history lasts for the current session. Open a study from the flower beside the title, then use **Return to my drawing** to recover the picture you were editing.
 
+Choose **Export** or press **X**. Each leaf on the vine downloads one format. Press **Esc** to close the vine.
+
 | Choose | Use it for |
 | --- | --- |
 | PNG with paper | A 1,800 × 1,800 image of the finished painting on textured paper |

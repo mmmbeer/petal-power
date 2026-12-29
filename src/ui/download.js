@@ -9,9 +9,11 @@ import { $ } from './dom.js';
 import { menu } from './menu.js';
 import { closePanels } from './panels.js';
 
-$('#export').onclick = () => {
+$('#export').onclick = (event) => {
   closePanels();
   menu($('#menu').hidden);
+  if (!event.detail && !$('#menu').hidden)
+    $('#menu button:enabled')?.focus({ preventScroll: true });
 };
 document.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('#export,#menu,#viewport')) menu(false);

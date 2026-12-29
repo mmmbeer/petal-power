@@ -1,0 +1,88 @@
+/* A single brush impression supplies the vein and pigment for the studio controls. */
+:is(#export,#done,#returnDrawing,#new,#styleGear,#parts button,#showSettings) {
+ position:relative; isolation:isolate
+}
+:where(#export,#done,#returnDrawing,#new,#styleGear,#parts button,#showSettings,#menu button)::before {
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ inset:-9% -7%;background:var(--painted-leaf) center/100% 100% no-repeat;
+ filter:drop-shadow(0 2px 2px #193b2640) brightness(.88);
+ transform-origin:5% 59%;transition:scale .23s ease-out,opacity .18s,filter .18s
+}
+#export,#done,#returnDrawing,#parts button.selected,#styleGear[aria-expanded=true],
+.pocket #showSettings[aria-expanded=true],#menu button {
+ background:none;box-shadow:none;color:#fffef1;text-shadow:0 1px 3px #0b3023,0 0 4px #143c27
+}
+#export::before,#menu button::before {transform:scaleX(-1);transform-origin:center}
+#export::before {inset:-18% -8%}
+#export:hover,#done:hover,#returnDrawing:hover {background:none;transform:none}
+:is(#export,#done,#returnDrawing):hover::before,#export[aria-expanded=true]::before {
+ filter:drop-shadow(0 3px 2px #193b2640) brightness(.72);scale:1.02
+}
+#new::before,#parts button::before,#styleGear::before,#showSettings::before {scale:0;opacity:0}
+#new::before {inset:-19% -14% -19% -21%}
+#new:is(:hover,:active,:focus-visible),#styleGear[aria-expanded=true] {color:white;text-shadow:0 1px 3px #143c27}
+#new:is(:hover,:active,:focus-visible)::before,#parts button.selected::before,
+#styleGear[aria-expanded=true]::before,#showSettings[aria-expanded=true]::before {scale:1;opacity:1}
+#parts button.selected {font-weight:700}
+#parts button::before {inset:-6% -5%}
+#styleGear::before {inset:-15% -20%;rotate:-21deg;transform-origin:center}
+#medium,#species,#showFlowers,#flowers button,#layers button {position:relative}
+:is(#medium,#species,#showFlowers)[aria-expanded=true] [data-i=down] {position:relative;isolation:isolate;color:white}
+:is(#medium,#species,#showFlowers)[aria-expanded=true] [data-i=down]::before,
+:is(#modes,#flowers,#layers) button.selected::after {
+ content:"";position:absolute;pointer-events:none;width:32px;height:23px;right:4px;top:5px;
+ background:var(--painted-leaf) center/100% 100% no-repeat;
+ rotate:-23deg;filter:drop-shadow(0 1px 1px #fff);transform-origin:left center
+}
+:is(#medium,#species,#showFlowers)[aria-expanded=true] [data-i=down]::before {
+ z-index:-1;inset:-36% -54%;width:auto;height:auto;transform-origin:center
+}
+#flowers button.selected::after {width:25px;height:18px;top:11px}
+#modes button.selected::after {top:14px;right:10px}
+#modes button.selected:nth-child(odd)::after {left:6px}
+#layers button.selected {padding-right:30px}
+#layers button.selected::after {width:23px;height:18px;top:calc(50% - 5px)}
+.foliage input:checked::before {border-radius:95% 5% 95% 5%;transform:translateX(15px) rotate(9deg)}
+
+#menu {position:fixed;z-index:6;isolation:isolate;pointer-events:none}
+#menu::before {
+ content:"";position:absolute;inset:10% -10% 0 -4%;z-index:-2;pointer-events:none;
+ background:var(--texture),#edf0df;border-radius:28% 20% 27% 33%;
+ filter:blur(12px);opacity:1
+}
+#exportVine {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#menu button {
+ position:absolute;isolation:isolate;pointer-events:auto;width:79%;height:26%;min-height:44px;
+ translate:0 -59%;transform-origin:100% 59%;gap:9px;font-weight:700;white-space:nowrap;
+ border-radius:12px 60px 12px 60px
+}
+#menu button::before {inset:-6% -1%;filter:brightness(.82) drop-shadow(0 3px 2px #203f343b)}
+#png {rotate:-2deg}
+#transparent {rotate:2deg}
+#menu #transparent::before {filter:brightness(.93) hue-rotate(-11deg) drop-shadow(0 3px 2px #203f343b)}
+#svg {rotate:-1deg}
+#menu button:disabled {pointer-events:none;opacity:.55}
+#menu button:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
+#menu button:is(:hover,:focus-visible)::before {filter:brightness(.68) drop-shadow(0 4px 3px #203f344a)}
+@media (prefers-reduced-motion:no-preference) {
+ #exportVine {animation:trail .41s linear both}
+ #menu::before {animation:trail .32s ease-out backwards}
+ #menu button {animation:unfurl .25s cubic-bezier(.22,.68,.35,1.14) var(--delay) backwards}
+ #menu:focus-within button,#menu:focus-within #exportVine,#menu:focus-within::before {animation:none}
+ :is(#flowers,#layers,#modes) button.selected::after {animation:unfurl .2s ease-out}
+ @keyframes trail {from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+ @keyframes unfurl {from{transform:rotate(-14deg) scale(.03,.01);opacity:0}}
+}
+@media(max-width:680px),(max-height:550px){
+ #export::before {inset:-14% -9%}
+ .actions {gap:16px}
+ #new::before {inset:-8% -19%}
+ #new svg {width:16px}
+}
+@media(min-width:901px) and (max-width:1150px) and (min-height:551px){
+ .actions {gap:22px}
+ #new::before {inset:-16% -11% -16% -19%}
+}
+@media(max-width:370px){
+ #menu button {font-size:.875rem;gap:5px}
+}

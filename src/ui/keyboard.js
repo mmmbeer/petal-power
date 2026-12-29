@@ -62,6 +62,11 @@ function trapFocus(e, panel) {
   const entries = Array.from(
     (panel || $('#menu')).querySelectorAll('button:enabled,input:enabled'),
   ).filter((el) => el.offsetWidth);
+  if (!panel && !$('#menu').contains(e.target)) {
+    e.preventDefault();
+    (e.shiftKey ? entries.at(-1) : entries[0]).focus();
+    return;
+  }
   if (e.target === (e.shiftKey ? entries[0] : entries.at(-1))) {
     e.preventDefault();
     (e.shiftKey ? entries.at(-1) : entries[0]).focus();
@@ -129,7 +134,6 @@ window.addEventListener('keydown', (e) => {
       break;
     case 'x':
       $('#export').click();
-      $('#menu button:enabled')?.focus();
       break;
     case 'n':
       $('#snap').click();
