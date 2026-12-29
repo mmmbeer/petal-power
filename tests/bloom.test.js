@@ -71,5 +71,5 @@ for (const id of flowerIds) {
   assert.equal(fit(leaf, list, true, true), leaf);
 }
 console.log(
-  '31 complete flower plans passed all sixteen media, single-part insertion, centers, freehand, layer order, erasing, persistence and SVG checks',
+  '31 complete flower plans passed all seventeen media, single-part insertion, centers, freehand, layer order, erasing, persistence and SVG checks',
 );

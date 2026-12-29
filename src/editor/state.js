@@ -48,6 +48,6 @@ const studio = {
 };
 const modes = ['Watercolor', 'Colored pencil', 'Vector', 'Oil paint',
   'Woodblock ink', 'Markers', 'Pen', 'Graphite', 'Stained glass', 'Spray paint',
-  'Embroidery', 'Cut paper', 'Pressed flowers', 'Quilling', 'Batik', 'Gouache'];
+  'Embroidery', 'Cut paper', 'Pressed flowers', 'Quilling', 'Batik', 'Gouache', 'Tile mosaic'];
 
 export { modes, naturalColors, snapshot, studio };

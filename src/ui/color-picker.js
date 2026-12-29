@@ -1,7 +1,7 @@
 import { defaultValue } from '../media/options.js';
 import { pressed } from './dom.js';
 
-const swatches = [
+const sprayColors = [
   ['Turquoise', defaultValue('overpaint')],
   ['Hot pink', '#ff2873'],
   ['Marigold', '#ffbc26'],
@@ -11,7 +11,19 @@ const swatches = [
   ['Black', '#000000'],
 ];
 
-export function overpaintPicker(input, name, commit) {
+const groutColors = [
+  ['Chalk', '#faf8f1'],
+  ['Ivory', '#ded2b7'],
+  ['Sandstone', '#b59b79'],
+  ['Warm gray', defaultValue('groutColor')],
+  ['Slate', '#465461'],
+  ['Charcoal', '#292827'],
+  ['Black', '#000000'],
+];
+
+export function colorPicker(input, name, commit, key) {
+  const swatches = key === 'groutColor' ? groutColors : sprayColors;
+  const medium = key === 'groutColor' ? 'grout' : 'overpaint';
   const group = document.createElement('div');
   group.className = 'overpaint';
   group.setAttribute('role', 'group');
@@ -26,13 +38,13 @@ export function overpaintPicker(input, name, commit) {
     const button = document.createElement('button');
     button.type = 'button';
     button.title = title;
-    button.setAttribute('aria-label', title + ' overpaint');
+    button.setAttribute('aria-label', title + ' ' + medium);
     button.style.setProperty('--pigment', color);
     button.onclick = () => commit(color);
     return button;
   });
   input.type = 'color';
-  input.title = 'Choose a custom overpaint color';
+  input.title = 'Choose a custom ' + medium + ' color';
   input.oninput = () => {
     output.value = input.value.toUpperCase();
     buttons.forEach((button, i) => pressed(button, swatches[i][1] === input.value));

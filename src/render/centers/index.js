@@ -1,3 +1,4 @@
+import { mosaicCenter } from '../mosaic/centers.js';
 import { paperColumn } from '../craft/paper-column.js';
 import { glassCenter } from './glass.js';
 import { roseCenter } from '../rose.js';
@@ -32,6 +33,8 @@ function renderCenter(c, o, draft = false) {
   const brushes = centerBrushes(c, o, draft);
   if (brushes.type === 'coil') return roseCenter(c, o);
   if (o.mode === 11 && brushes.type === 'column') return paperColumn(brushes);
+  if (o.mode === 16 && !['cup','lip','cone'].includes(brushes.type))
+    return mosaicCenter(brushes);
   if (o.mode === 8) return glassCenter(brushes);
   painters[brushes.type](brushes);
 }

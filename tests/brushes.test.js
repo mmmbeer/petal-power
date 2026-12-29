@@ -91,7 +91,7 @@ globalThis.document = { createElement: () => ({ getContext: () => context }) };
   assert.equal((svg.match(/<g opacity=/g) || []).length, list.length + 2);
   assert.equal((svg.match(/<g /g) || []).length, (svg.match(/<\/g>/g) || []).length);
 }
-console.log('Passed 31 profiles × 16 styles, SVG groups and ' + count + ' numerical drawing checks');
+console.log('Passed 31 profiles × 17 styles, SVG groups and ' + count + ' numerical drawing checks');
 {
   for (let id = 0; id < profiles.length; id++) {
     const item = {
@@ -206,7 +206,7 @@ console.log(
   assert.equal(leafShapes.size, flowerIds.length);
   assert.equal(heads.size, flowerIds.length);
 }
-console.log('Passed 31 leaf and center pairs in 16 media with distinct shapes and vector output');
+console.log('Passed 31 leaf and center pairs in 17 media with distinct shapes and vector output');
 // Changing medium or moving from preview to full detail must not rearrange
 // the seeds, anthers or lobes. The center eraser uses these same silhouettes.
 {
@@ -262,7 +262,8 @@ console.log('Passed 31 leaf and center pairs in 16 media with distinct shapes an
       const preview = silhouettes(sample, true),
         final = silhouettes(sample, false);
       assert(preview.length > 1);
-      const bounds = (points) => points.flat().reduce((m, p) => Math.max(m, Math.hypot(...p)), 0);
+      // Repeated brush marks can share a clip. Measure each distinct path once.
+      const bounds = (points) => [...new Set(points)].flat().reduce((m, p) => Math.max(m, Math.hypot(...p)), 0);
       assert(bounds(final) < head.radius * 1.3, profiles[species][0]);
       assert(Math.abs(bounds(preview) - bounds(final)) < head.radius * 0.025, profiles[species][0]);
     }

@@ -57,3 +57,9 @@ The [fabric finish](../src/media/batik.js) alternates horizontal and vertical th
 Compare the broad masses of pink and the smaller accents in [this hibiscus painting](https://www.etsy.com/listing/1452736358/original-pink-hibiscus-gouache-painting). The [Artists & Illustrators flower demonstration](https://www.artistsandillustrators.co.uk/how-to/watercolour/how-to-paint-flowers-in-gouache/) shows how opaque layers establish the form before a drier brush picks out details.
 
 The [gouache renderer](../src/render/craft/gouache.js) mixes a small palette for each blade. The first pass blocks in the color. A second pass crosses the joins with shorter strokes, followed by accents in the throat, on folded rose petals and on the lit side of a leaf. As the [flat brush](../src/render/craft/gouache-brush.js) runs out of paint, gaps open between groups of hairs. The previous layer shows through. The matte paper finish varies slightly with the tooth of the paper.
+
+## Tile mosaic
+
+Compare the curving rows in [Tiny Tile Mosaics’ sunflower](https://www.tinytilemosaics.com/product/october-12-micro-mosaics/) with the staggered pieces in [Mosaic Natural’s chamomile](https://www.mosaicnatural.com/mosaics/arched-chamomile-mosaic-fl051). The direction of the rows is called *andamento*. [The Mosaic Store’s guide to curved cuts](https://www.themosaicstore.com.au/blogs/mosaic-tips-techniques/how-to-create-curves-in-mosaics) shows how tapered pieces keep the grout narrow on bends.
+
+Each petal supplies its own curved rows. The outer rows reach the tip and the inner rows turn back sooner. Shared joints divide adjacent tiles. The renderer trims the corners, chips some edges and lights each glazed face separately. Seed heads use rings of small pieces. Thin stems use a single row. The renderer leaves unpainted space between flowers and inside open shapes clear.

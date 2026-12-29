@@ -7,7 +7,7 @@ import { drawAll } from '../editor/render.js';
 import { commitSlider } from '../editor/slider-session.js';
 import { controls, defaultValue, maxValue, minValue } from '../media/options.js';
 import { queueSamples } from './samples.js';
-import { overpaintPicker } from './overpaint.js';
+import { colorPicker } from './color-picker.js';
 import { $ } from './dom.js';
 
 let currentMode;
@@ -33,7 +33,7 @@ function makeControl([key, name]) {
   input.id = 'style-' + key;
   input.setAttribute('aria-label', name);
   if (key === 'paperType') return paperPicker(input, name, commit);
-  if (key === 'overpaint') return overpaintPicker(input, name, commit);
+  if (key === 'overpaint' || key === 'groutColor') return colorPicker(input, name, commit, key);
   const label = document.createElement('label');
   const output = document.createElement('output');
   input.type = 'range';
@@ -43,7 +43,7 @@ function makeControl([key, name]) {
   label.append(name, output, input);
   input.oninput = () => {
     const angle = key === 'grainAngle';
-    output.value = input.value + (angle ? '°' : '%');
+    output.value = input.value + (angle ? '°' : key === 'tileSize' ? ' px' : '%');
     if (angle) output.style.setProperty('--angle', input.value + 'deg');
     input.setAttribute('aria-valuetext', output.value);
     const fraction = (input.value - input.min) / (input.max - input.min);

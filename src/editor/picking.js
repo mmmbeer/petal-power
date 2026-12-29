@@ -11,7 +11,7 @@ function centerPaths(o) {
   // Use the actual painted shapes, so an eraser can reach between stamens.
   const leading = studio.mode === 8 ? studio.options[8]?.leading : undefined;
   const graffiti = studio.mode === 9 ? studio.options[9]?.graffiti : undefined;
-  const paper = studio.mode === 11 ? studio.options : undefined;
+  const paper = studio.mode === 11 || studio.mode === 16 ? studio.options : undefined;
   const cached = hitPaths.get(o);
   if (cached?.mode !== studio.mode || cached?.paper !== paper || cached?.leading !== leading || cached?.graffiti !== graffiti) {
     const fills = [],
@@ -45,7 +45,7 @@ function centerPaths(o) {
       {
         ...o,
         mode: studio.mode,
-        ...paper?.[11],
+        ...paper?.[studio.mode],
         paperLight: paper?.shadow?.angle,
         leading,
         graffiti,
