@@ -1,3 +1,4 @@
+import { printKey } from '../wood-key.js';
 import { blockInks, keyInk as block, unprinted as paper } from '../block-ink.js';
 import { clamp, mix } from '../../core/math.js';
 import { gradient, shape } from '../canvas.js';
@@ -32,7 +33,9 @@ export function finishFold(c, o, rim, path, width, shade, glint, alpha, r) {
     shape(c, rim.concat([rim[0]]), tone, alpha * load, weight);
   if (o.mode === 4) {
     band(0.13 + r() * 0.42, 1, 0.01, 0.97, blockInks(shade).body);
-    edge(block, clamp((0.13 + r() * 0.09) * width, 0.32, 4.8));
+    const line = clamp(width * 0.29, 0.46, 9.4);
+    if (width >= 5) printKey(c, rim, line, Math.floor(r() * 4294967296), alpha);
+    else edge(block, line);
     if (width > 2)
       sweepMark(c, path(-0.44 - r() * 0.23, 0.72 + r() * 0.21, 0.14 + r() * 0.24, 0.1),
         Math.min(width * (0.09 + r() * 0.12), 3.3), paper, alpha, 4);
@@ -83,7 +86,7 @@ export function finishDab(c, o, pts, point, width, shadow, bright, r, packed) {
   const slash = [point(-0.72, 0.1), point(-0.29, -0.75), point(0.6, -0.46), point(-0.1, -0.16)];
   switch (o.mode) {
     case 4:
-      shape(c, outline, block, 1, clamp(width * 0.22, 0.42, 2.7));
+      shape(c, outline, block, 1, clamp(width * 0.31, 0.52, 3.5));
       if (r() < (packed ? 0.34 : 0.68)) shape(c, slash, paper);
       break;
     case 5:

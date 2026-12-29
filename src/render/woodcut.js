@@ -1,4 +1,4 @@
-import { clamp, mix, pi, randomSource } from '../core/math.js';
+import { clamp, mix, pi } from '../core/math.js';
 import { shape } from './canvas.js';
 import { blockInks, keyInk, unprinted } from './block-ink.js';
 import { petalPigment } from './pigment.js';
@@ -29,11 +29,37 @@ function gouge(c, pt, r, ink, start, end, from, to, radius, arc = 0) {
   if (!ink) c.globalCompositeOperation = 'source-over';
 }
 
+// Wipe pigment from the tip in curved passes. Shorten the preview
+// without changing the carved marks or the pressure at either end.
+function rubInk(c, g, inks, sign, draft) {
+  const { pt } = g;
+  const roll = sign * Math.sin(g.form?.phase ?? 0.8);
+  const passes = draft || g.len < 90 ? 4 : 12;
+  function sweep(end, stop, f, tone, opacity) {
+    const boundary = [];
+    const at = u => clamp(stop + u * (0.13 * roll + u * 0.18)
+      + 0.019 * Math.sin(10 * u + 8 * f));
+    for (let j = 0; j <= 24; j++) {
+      const u = j / 12 - 1;
+      boundary.push(pt(at(u), u));
+    }
+    const right = linePoints(pt, at(1), end, 1, 0, 0, 15);
+    const left = linePoints(pt, end, at(-1), -1, 0, 0, 15);
+    shape(c, boundary.concat(right, left), tone, opacity);
+  }
+  for (let i = 0; i < passes; i++) {
+    const f = (i + 0.5) / passes;
+    sweep(0, 0.04 + 0.67 * f, f, inks.shade, 1 - 0.31 ** (1 / passes));
+    sweep(1, 0.3 + 0.53 * f, f, inks.light, 1 - 0.47 ** (1 / passes));
+  }
+}
+
 // Split a colour block along a shifting fold. The return path hugs the
 // actual margin, including the split and scalloped ends of broad petals.
-function printPlanes(c, g, r, inks, sign, weight) {
+function printPlanes(c, g, r, inks, sign, weight, draft) {
   const { pt, edge, left, right, shaft } = g;
   shape(c, edge, inks.body);
+  if (!shaft) rubInk(c, g, inks, sign, draft);
   const base = 0.02 + 0.38 * r(), lip = 0.23 + 0.63 * r();
   const bow = (r() - 0.6) * 0.58;
   const division = [];
@@ -46,10 +72,10 @@ function printPlanes(c, g, r, inks, sign, weight) {
   const rim = (sign > 0 ? right : left) || linePoints(pt, 0, 1, sign, 0, 0, 64);
   c.save();
   c.translate((r() - 0.5) * weight, (r() - 0.5) * weight);
-  shape(c, division.concat(rim.slice().reverse()), inks.shade);
+  shape(c, division.concat(rim.slice().reverse()), inks.shade, shaft ? 0.68 : 0.47);
   if (!shaft) {
     const start = r() * 0.38, depth = 0.085 + r() * 0.18;
-    gouge(c, pt, r, inks.light, 0.99, start, -sign * (0.32 + r() * 0.51),
+    gouge(c, pt, r, mix(inks.body, inks.light, 0.55), 0.99, start, -sign * (0.32 + r() * 0.51),
       -sign * 0.29, depth, -sign * 0.16);
   }
   c.restore();
@@ -149,29 +175,12 @@ function foliage(c, g, r, sign, breadth) {
   gouge(c, pt, r, null, 0.07, 0.67 + r() * 0.29, -0.1, -0.043, 0.042);
 }
 
-// Vary the inside of the key line independently of the outer silhouette.
-// Short runs of thicker ink follow the knife around the perimeter.
-function keyLine(c, edge, weight, r) {
-  const rim = edge.concat([edge[0]]);
-  shape(c, rim, keyInk, 1, weight * 0.87);
-  let i = 0;
-  while (i < edge.length) {
-    const end = Math.min(edge.length, i + 8 + Math.floor(29 * r()));
-    const run = rim.slice(i, end + 1);
-    if (r() < 0.5) run.reverse();
-    sweepMark(c, run, weight * (0.71 + r() * 1.35), keyInk, 1, 4, 0.34);
-    i = end;
-  }
-}
-
 export function woodcut(c, o, g, r, draft, throat) {
   const breadth = g.len * g.w;
   const weight = clamp(Math.min(g.len * 0.012, breadth * 0.13), 0.54, 6.2);
-  const rim = randomSource((g.detailSeed ?? (o.variation ? o.seed : 632)) ^ 0x554a);
   const sign = g.rose?.side || (r() < 0.62 ? 1 : -1);
   const color = g.rose || o.bloom || g.mark === 'leaf' ? g.color : mix(g.color, o.color, 0.57);
-  printPlanes(c, g, r, blockInks(color), sign, weight);
+  printPlanes(c, g, r, blockInks(color), sign, weight, draft);
   if (g.mark === 'leaf') foliage(c, g, r, sign, breadth);
   else petalCuts(c, o, g, r, sign, throat, breadth, draft);
-  keyLine(c, g.edge, weight, rim);
 }
