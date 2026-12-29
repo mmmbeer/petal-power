@@ -16,7 +16,10 @@ function settle(fields, w, h, steps, paperBleed = 100) {
     const a = water[i],
       b = water[j],
       wet = Math.min(1, (a + b) * 0.5);
-    const transfer = (a - b) * 0.17 + velocity * wet * 0.058;
+    // A wetter patch pushes mobile color toward a drying front. Once
+    // deposited there it no longer travels back with the receding water.
+    const pull = clamp(front[j]-front[i],-1,1);
+    const transfer = (a-b)*.19 + wet*(velocity*.058+pull*.13);
     const flux = Math.max(-b * 0.18, Math.min(a * 0.18, transfer));
     change[i] -= flux;
     change[j] += flux;

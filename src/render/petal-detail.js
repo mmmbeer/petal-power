@@ -9,14 +9,16 @@ function pullWash(c, o, g, base, dark, draft) {
   const { pt, color } = g,
     water = Watercolor.amount(o);
   const r = randomSource((o.variation ? o.seed : 632) ^ 0x41c8);
-  const n = draft ? 5 : 9;
+  const n = 4+Math.floor(3*r());
+  const lightSide = r()<.5 ? -1 : 1;
+  const hair = randomSource((o.variation ? o.seed : 632) ^ 0x534);
   const steps = g.steps ? Math.max(25, Math.ceil(g.steps / 2)) : 25;
   for (let j = 0; j < n; j++) {
-    const lane = ((j + 0.35 + 0.3 * r()) / n) * 2 - 1,
-      half = (1.2 + 0.9 * r() + water) / n;
+    const lane = ((j + 0.09 + 0.84 * r()) / n) * 2 - 1,
+      half = (1.1 + 1.64 * r() + water) / n;
     const start = 0.003 + r() * 0.094,
-      end = 0.93 + r() * 0.15;
-    const bow = (r() - 0.5) * 0.23,
+      end = 0.7 + r() * 0.41;
+    const bow = (r() - 0.5) * 0.54,
       phase = r() * TAU;
     function path(offset, stop = end) {
       const points = [];
@@ -30,20 +32,24 @@ function pullWash(c, o, g, base, dark, draft) {
       }
       return points;
     }
-    const tint = j === 1 || j === 4 ? mix(color, '#fffdf3', 0.75) : mix(color, dark, r() * 0.84);
+    const lifting = lane*lightSide > .04 && r()<.76;
+    const tint = lifting ? mix(color, '#fffdf3', .69+.3*r()) : mix(color, dark, r()*.72);
+    const tip = lifting ? mix(tint, color, .21) : mix(color, '#ffe296', .22*r());
     const at = g.form.reach || 0.16;
     const paint = gradient(c, pt(start, lane), pt(end, lane), [
       [0, base],
       [at, tint],
-      [1, color],
+      [1, tip],
     ]);
-    shape(c, path(-1).concat(path(1, end - 0.056 * r()).reverse()), paint, 0.23 + 0.18 * r());
+    shape(c, path(-1).concat(path(1, end - 0.056 * r()).reverse()), paint, 0.26 + 0.28 * r());
     if (!draft) {
-      const sign = j % 2 ? -1 : 1;
-      shape(c, path(sign * 0.97, end - 0.055), dark, 0.055 + 0.12 * water, Math.min(2.2, g.len * 0.005));
-      for (let k = 0; k < 5; k++) {
-        const tip = path(r() * 2 - 1, end - r() * 0.25).slice(7 + Math.floor(r() * 6));
-        lead(c, tip, k % 3 ? dark : '#fffdf5', 0.64 + r() * 1.58, (1 - water) ** 2 * 0.59 + 0.035, r);
+      const sign = hair()<.5 ? -1 : 1;
+      const endPoint = end-.04-.09*hair();
+      if (!lifting && hair()<.62)
+        shape(c, path(sign*.97,endPoint), dark, .1+.12*water, Math.min(2.2,g.len*.006));
+      for (let k=0;k<4;k++) {
+        const endPull=path(sign*(.86+.19*hair()),endPoint+.09*hair()).slice(6+Math.floor(hair()*9));
+        lead(c,endPull,lifting ? '#fffdf5' : dark,.58+hair()*1.38,(1-water)**2*.42+.035,hair);
       }
     }
   }

@@ -28,12 +28,10 @@ function renderPetal(c, o, g, draft = false) {
     pencil = o.mode === 1,
     vector = o.mode === 2,
     oil = o.mode === 3;
-  const pooling = (o.pooling ?? 100) / 100;
-  let white = '#fffdf4',
+  const white = '#fffdf4',
     dark = mix(color, '#721b51', 0.39),
-    shade = mix(color, dark, 0.68),
-    light = mix(color, white, 0.7);
-  let base = o.tulip ? mix(color, '#811038', 0.56) : throats[mark] || shade;
+    shade = mix(color, dark, 0.68);
+  const base = o.tulip ? mix(color, '#811038', 0.56) : throats[mark] || shade;
   if (vector) {
     contour(c, edge, color);
     c.save();
@@ -54,10 +52,10 @@ function renderPetal(c, o, g, draft = false) {
     plane(0.3, 0.975, -0.65, -0.12, 0.06, mix(color, white, 0.51));
     plane(0.065, 0.92, 0.56, 0.33, -0.11, mix(color, dark, 0.76));
   } else {
-    let wash = gradient(c, origin, tip, [
+    const wash = gradient(c, origin, tip, [
       [0, base],
-      [0.2, mix(base, light, 0.5)],
-      [0.5, mix(light, color, 0.25)],
+      [0.21, mix(base, color, 0.68)],
+      [0.56, mix(color, white, 0.12)],
       [0.86, mix(color, white, 0.18)],
       [1, color],
     ]);
@@ -83,19 +81,6 @@ function renderPetal(c, o, g, draft = false) {
     );
     c.save();
     c.clip();
-    // Uneven pooling along the margins and a pale curled lip.
-    if (!oil && !pencil) for (let sign of [-1, 1]) {
-      let e = sign === -1 ? left : right;
-      for (let i = 0; i < 9; i++) {
-        let t = i / 9;
-        shape(
-          c,
-          e.concat(linePoints(pt, 0.999, 0.001, sign * (0.32 + 0.64 * t), 0, 0.1 * Math.sin(t * 3))),
-          sign < 0 ? dark : white,
-          (water ? 0.03 * pooling : 0.029) * (1 + t),
-        );
-      }
-    }
   }
   paintThroat(c, o, g, base, white);
   if (water) pullWash(c, o, g, base, dark, draft);

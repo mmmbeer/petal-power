@@ -1,21 +1,6 @@
 import { clamp, dist, randomSource } from '../core/math.js';
+import { paperNoise as noise } from '../media/fields.js';
 
-function noise(x, y, seed) {
-  const i = Math.floor(x),
-    j = Math.floor(y);
-  let u = x - i,
-    v = y - j;
-  u = u * u * (3 - 2 * u);
-  v = v * v * (3 - 2 * v);
-  function h(a, b) {
-    let k = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + seed) | 0;
-    k = Math.imul(k ^ (k >>> 13), 1274126177);
-    return ((k ^ (k >>> 16)) >>> 0) / 4294967296;
-  }
-  return (
-    (1 - v) * (h(i, j) * (1 - u) + h(i + 1, j) * u) + v * (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u)
-  );
-}
 // Tabulate the curved spine and its local tangent. Inverse projection
 // uses the cross-sections of the actual blade, including S-shaped bends.
 function frame(g) {
@@ -61,15 +46,16 @@ function load(p, w, h, o, g, left, top, sx, sy) {
   const mask = new Float32Array(n),
     flowX = new Float32Array(n),
     flowY = new Float32Array(n);
-  const front = new Float32Array(n),
+  const liftOff = new Float32Array(n),
+    front = new Float32Array(n),
     water = new Float32Array(n),
     mobile = new Float32Array(n * 3);
   const phase = r() * 6.283185,
-    bead = 0.42 + 0.41 * r(),
-    lane = r() * 1.05 - 0.53;
-  const radius = (0.087 + 0.112 * level) * (0.69 + 0.55 * r()),
-    spread = (0.26 + 0.33 * level) * (0.65 + 0.67 * r());
-  const charge = 0.32 + 0.68 * r(),
+    bead = 0.36 + 0.56 * r(),
+    lane = r() * 1.46 - 0.73;
+  const radius = (0.102 + 0.176 * level) * (0.69 + 0.55 * r()),
+    spread = (0.31 + 0.49 * level) * (0.65 + 0.67 * r());
+  const charge = 0.48 + 0.52 * r(),
     tilt = (r() - 0.5) * 0.94;
   const [cx, cy] = o.points[0],
     angle = o.angle ?? -Math.PI / 2;
@@ -117,16 +103,20 @@ function load(p, w, h, o, g, left, top, sx, sy) {
       const tip = noise(u * 26, v * 10, seed ^ 405) - 0.5;
       const bristles = noise(u * 2.7, (v + 0.055 * warp) * 13, seed ^ 132) - 0.5;
       const band = noise(u * 2.9, v * 3.4, seed ^ 93) - 0.5;
-      const lift = (u - bead) / radius,
-        across = (v - lane) / spread + tilt * lift;
-      const distance = lift * lift + across * across + warp * 0.92 + bristles * 0.17 + tip * 0.4;
-      const pool = charge * clamp(2.3 - distance * 2.2);
-      // A late charge of clear water on damp paint. The edge of the
-      // advancing bead catches pigment as it encounters drier fibers.
-      const wetEdge =
-        charge * clamp(1 - Math.abs(distance - 1.19) * 2.8) * clamp(0.69 + band * 1.4 + warp * 0.67);
-      const drying = clamp(1 - Math.abs(band + 0.49 * warp + 0.23 * tip - 0.135) * 9);
-      front[i] = pooling * level * (0.62 * wetEdge + 0.29 * drying);
+      // Uneven moisture along a pull. Break the edge of a late charge of
+      // water into lobes, with smaller intrusions between the brush hairs.
+      const lift = (u - bead + .077*warp) / radius;
+      const across = (v - lane + .21*band) / spread + tilt * lift;
+      const d = lift*lift + across*across + warp*1.19 + tip*.49 + bristles*.18;
+      const pool = charge * clamp(1.49-d);
+      const wetEdge = charge * clamp(1-Math.abs(d-1.24)*2.58) * clamp(.77+band+.65*warp);
+      // A second, oblique drying line marks the limit of a partial glaze.
+      const stop = u-.53-.23*Math.cos(phase+v*2.3)-.13*warp-.072*tip;
+      const glaze = clamp(.5-stop*14);
+      const drying = clamp(1-Math.abs(stop)*31)*clamp(.5+band+.86*warp);
+      const reserve = clamp((.53*pool-.61*band-.22*warp+.06)*level*2.16)*clamp(u*4);
+      liftOff[i] = reserve * (center ? .12 : .225);
+      front[i] = pooling * level * (1.06*wetEdge+.59*drying);
       const contact = clamp(alpha * 1.48);
       mask[i] = contact;
       flowX[i] = dx;
@@ -135,17 +125,11 @@ function load(p, w, h, o, g, left, top, sx, sy) {
       const load =
         contact *
         clamp(
-          1.39 -
-            0.43 * level -
-            0.26 * u +
-            0.42 * band +
-            0.21 * warp +
-            0.18 * tip * grain +
-            0.44 * bristles * (1 - level) * grain -
-            0.41 * pool * level +
-            0.1 * Math.sin(phase + v * 4 + u * 2),
-          0.23,
-          1.68,
+          1.31 - .4*level - .26*u + .21*glaze + .68*band + .39*warp +
+            .13*tip*grain + .39*bristles*(1-level)*grain - .74*pool*level +
+            .19*Math.sin(phase + v*3.2 + u*2),
+          .07,
+          1.94,
         );
       // Work in optical density, so transport of different pigments mixes
       // their absorptions. Leave the original alpha mask at full resolution.
@@ -157,6 +141,7 @@ function load(p, w, h, o, g, left, top, sx, sy) {
     flowY,
     water,
     mobile,
+    liftOff,
     front,
   };
 }

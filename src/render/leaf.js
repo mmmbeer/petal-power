@@ -67,9 +67,9 @@ function leafPaint(c, o, g, draft) {
           alpha,
         );
       };
-      strip(0.035, 0.985, 0.18, 0.04, 0.57, bright ? lit : dark, vector ? 0.32 : 0.22);
-      strip(0.17, 0.92, 0.6, 0.15, 0.29, bright ? dark : lit, 0.27);
-      if (shine && bright) {
+      if (!water) strip(0.035, 0.985, 0.18, 0.04, 0.57, bright ? lit : dark, vector ? 0.32 : 0.22);
+      if (!water) strip(0.17, 0.92, 0.6, 0.15, 0.29, bright ? dark : lit, 0.27);
+      if (shine && bright && !water) {
         strip(0.26, 0.86, 0.21, 0.07, 0.25, pale, 0.48);
         strip(0.49, 0.83, 0.24, 0.03, 0.08, '#fffefa', 0.56);
       }
@@ -145,6 +145,11 @@ function leafPaint(c, o, g, draft) {
   }
   if (pencil) hatchSurface(c, g, g.detailSeed, o.mode, draft);
   function vein(pts, width, strength, main = false) {
+    if (water && !main) {
+      if (pts.length>4 && grain()<.51)
+        sweepMark(c,pts,L*width*1.53,dark,strength*.58,0);
+      return;
+    }
     if (oil && !main) {
       if (pts.length > 4) sweepMark(c, pts.slice(0,Math.ceil(pts.length*.78)),
         L*width*2.4,lit,strength*.41,3);
@@ -245,8 +250,8 @@ function leafPaint(c, o, g, draft) {
               },
               (_, k) => branch(1 - k / 14, sign * fold * Math.sin((k * pi) / 14)),
             );
-          fill(pts.concat(band(1)), dark, 0.14 + r() * 0.23);
-          fill(pts.concat(band(-1)), lit, 0.11 + r() * 0.23);
+          if (!water) fill(pts.concat(band(1)), dark, 0.14 + r() * 0.23);
+          if (!water) fill(pts.concat(band(-1)), lit, 0.11 + r() * 0.23);
           vein(pts, fan ? 0.007 : ribbed ? 0.0036 : 0.0049, 0.61 + r() * 0.25);
           if (!minor && !ribbed)
             for (let k = 0; k < (fan ? 4 : 2); k++) {

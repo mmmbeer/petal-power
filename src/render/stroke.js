@@ -61,8 +61,9 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   ctx.save();
   ctx.globalAlpha = o.opacity / 100;
   if (o.mode === 0) ctx.globalAlpha *= 1 - Watercolor.amount(o) * (center ? 0.045 : 0.065);
-  // Transmit earlier layers through the whole mark, including its veins.
-  if (o.mode === 12) ctx.globalAlpha *= 1 - (o.translucency ?? 100) * (center ? .0011 : .0026);
+  // The membrane carries local translucency. Dense stems and centers
+  // transmit less light than the broad petal faces.
+  if (o.mode === 12) ctx.globalAlpha *= 1 - (o.translucency ?? 100) * (center ? .0007 : o.kind==='brush' ? .00135 : .00093);
   if (o.mode === 15) ctx.globalAlpha *= (o.coverage ?? defaultValue('coverage')) / 100;
   // Reduce the contrast of earlier layers in the gaps only. The paper
   // itself is still drawn at the selected stroke opacity. Use each blade

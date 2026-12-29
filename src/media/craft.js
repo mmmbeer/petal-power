@@ -38,10 +38,10 @@ function material(mode) {
           const stain=paperNoise(X/47,Y/46,481)*.6+paperNoise(X/11,Y/12,994)*.4;
           const fleck=paperNoise(X/3,Y/2.7,76);
           const age=unit((.54-stain)*2.4+.16)*dryness*.01;
-          gain=1-.053*age;
-          tint=age*.092+.00021*fading;
-          sat=1-fading*.0013-age*.055;
-          delta=(stain-.49)*42+(fleck-.5)*21+grainy*16-rim*28+
+          gain=1-.069*age;
+          tint=age*.064+.00018*fading;
+          sat=1.05-fading*.00118-age*.044;
+          delta=(stain-.49)*26+(fleck-.5)*14+grainy*11-rim*26+
             Math.min(0,fleck-.24)*110*age;
           break;
         }

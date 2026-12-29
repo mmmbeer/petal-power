@@ -2,6 +2,10 @@
 
 Use the [illustration settings](guide.md#choose-a-finish) to compare the same drawing across media. The [renderers](../src/render/) use the stroke paths, colors and seeds in the drawing. No photos, precomputed textures or third-party drawing engines ship with these techniques. The links below document the research, code and physical examples used for comparison.
 
+## Watercolor
+
+Compare the broad transitions and small dark accents in [Sara Corren’s hibiscus study](https://www.saracorren.com/blog/hibiscus-watercolour-studies). The [brush](../src/render/petal-detail.js) lays down overlapping washes of different lengths. A second pass of water lifts some of the color. [Moving pigment](../src/wash/settle.js) gathers where a wet area meets a drying edge. The [paper finish](../src/media/watercolor.js) leaves lighter fibers in dilute passages and darker grains in depressions. See [Winsor & Newton’s examples of granulation](https://www.winsornewton.com/blogs/guides/granulation-techniques-watercolour).
+
 ## Oil paint
 
 Look at the curved strokes and short ridges along the petals in [Blooming Bouquet](https://montcarta.com/products/blooming-bouquet-textured-floral-oil-painting). In PetalPower, [broad strokes](../src/render/petal-pigments.js) lay down mixed color from the tip inward. Shorter strokes cross the joins. The [brush](../src/render/marks.js) spreads at contact and separates into tufts as it lifts. The [oil finish](../src/media/oil.js) estimates paint height from the ridges across those strokes. The shadow direction determines which side catches the light.
@@ -32,7 +36,7 @@ The [stock profiles](../src/media/paper-stock.js) control thickness, fuzz and st
 
 [Runions and colleagues](https://algorithmicbotany.org/papers/venation.sig2005.html) and a [space colonization implementation](https://github.com/shikharuniyal/procedural-leaf-venation) describe vein growth. PetalPower branches along the species' stored vein layout to keep bends and edits predictable. [Pressed Floral](https://pressedfloral.com/blogs/floral-preservation-guide/will-my-flowers-change-color-heres-the-truth) documents changes in color during preservation.
 
-The [pressed specimens](https://daisyshop.co.uk/dried-flowers/pressed-flowers) retain distinct colors with darker overlaps and thin translucent margins. Reducing the brown mottling brought the cosmos closer to these samples. [Creases and vein forks](../src/render/craft/pressed.js) follow the blade. The entire mark transmits the colors beneath it, so moving one petal changes the overlap.
+Look at the darker rims, fine veins and translucent petal faces in [Little Pressed Flower’s cosmos](https://www.littlepressedflower.co.uk/blog/10bestflowers) and [Mandy Disher’s pressed flowers](https://www.mandydisher.com/Images/Pressed-flower-art). PetalPower varies [tissue thickness and creases](../src/render/craft/pressed.js) along each blade. Earlier layers show through the petal face more clearly than through the veins and margins. Leaves retain a network of smaller veins between the main branches. Stems and flower centers stay denser.
 
 ## Quilling
 
