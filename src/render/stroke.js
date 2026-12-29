@@ -1,11 +1,11 @@
 import { pointBounds } from '../core/math.js';
-import { vectorPen } from '../media/options.js';
+import { defaultValue, vectorPen } from '../media/options.js';
 import { sprayMargin, dripMargin } from './graffiti.js';
 import { recordShadow } from './shadows.js';
 import { drawable } from '../geometry/runner.js';
 import { centerBox } from '../geometry/center.js';
 import { petalGeometry } from '../geometry/shape.js';
-import { surface } from './canvas.js';
+import { shape, surface } from './canvas.js';
 import { renderCenter } from './centers/index.js';
 import { renderPetal } from './petal.js';
 import { Watercolor } from '../wash/dry.js';
@@ -36,7 +36,7 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   }
   const box = center ? centerBox(o) : g.edge;
   const mural = o.mode === 9 && !center && o.graffiti !== 0;
-  const pad = mural ? sprayMargin : 6;
+  const pad = mural ? sprayMargin : o.mode === 11 || o.mode === 13 ? 24 : 6;
   const [l, t, right, bottom] = pointBounds(box, pad);
   const width = right - l, height = bottom - t + (mural ? dripMargin - pad : 0);
   scale = Math.min(scale, (draft ? 900 : 2048) / Math.max(width, height));
@@ -59,6 +59,19 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   ctx.save();
   ctx.globalAlpha = o.opacity / 100;
   if (o.mode === 0) ctx.globalAlpha *= 1 - Watercolor.amount(o) * (center ? 0.045 : 0.065);
+  // Transmit earlier layers through the whole mark, including its veins.
+  if (o.mode === 12) ctx.globalAlpha *= 1 - (o.translucency ?? 100) * (center ? .0011 : .0026);
+  if (o.mode === 15) ctx.globalAlpha *= (o.coverage ?? defaultValue('coverage')) / 100;
+  // Reserve the openings in a quilled petal on the transparent working
+  // canvas. Lower coils stop at its rim, even when a rose folds over itself.
+  if (o.mode === 13 && !center && !g.parts) {
+    for (const target of lighting ? [ctx, lighting.map] : [ctx]) {
+      target.save();
+      target.globalCompositeOperation = 'destination-out';
+      shape(target,g.edge,'#000000',o.opacity / 100);
+      target.restore();
+    }
+  }
   // Study playback taps the same wet mark before the next stroke reuses it.
   if (capture) capture(o, g, c.getImageData(0, 0, W, H), l, t, scale, ctx.globalAlpha);
   ctx.drawImage(stamp, 0, 0, W, H, l, t, W / scale, H / scale);

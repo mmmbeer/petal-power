@@ -1,3 +1,4 @@
+import { craftDab, craftFold } from '../craft/centers.js';
 import { smoothContour } from '../ink-contour.js';
 import { markerFill } from '../marker.js';
 import { centerFill, finishDab, finishFold } from './materials.js';
@@ -66,6 +67,7 @@ function centerBrushes(c, o, draft = false) {
     const area = (a, b, rough = 0) => path(a, 0, 1, rough).concat(path(b, 1, 0, rough));
     const raw = area(-1, 1, vector || pen || o.mode === 5 ? 0 : pencil ? 0.065 : 0.11);
     const rim = pen ? smoothContour(raw, thread || small) : raw;
+    if (o.mode >= 10) return craftFold(c,o,rim,path,width*R,ink,alpha,grain);
     if (o.mode === 5 && width * R >= 4)
       return markerFill(c, o, rim, ink, Math.atan2(-dy, -dx), grain, alpha);
     fill(rim, centerFill(c, o, ink, p, q, width * R), alpha * (water ? 0.61 : pencil ? 0.79 : 1));
@@ -132,6 +134,7 @@ function centerBrushes(c, o, draft = false) {
         d = 1 + 0.16 * Math.sin(3 * t + b) + 0.07 * Math.cos(5 * t - b);
       pts.push(point(d * Math.cos(t), d * Math.sin(t)));
     }
+    if (o.mode >= 10) return craftDab(c,o,pts,point,size*R,ink,grain);
     if (o.mode === 5 && size * R >= 8 && !packed)
       return markerFill(c, o, pts, ink, a, grain);
     fill(pts, centerFill(c, o, ink, pts[7], pts[2], size * R), water ? 0.72 : pencil ? 0.84 : 1);
@@ -195,7 +198,7 @@ function centerBrushes(c, o, draft = false) {
       const ring = pen ? smoothContour(outline(1, 0)) : outline(1, 0),
         width = radius * R;
       if (o.mode === 5) return markerFill(c, o, ring, ink, rot, grain);
-      fill(ring, centerFill(c, o, ink, ring[51], ring[11], width));
+
       // Work across the curved face in parallel arcs that stop inside the rim.
       const path = (side, start = 0, end = 1) =>
         Array.from({ length: start === end ? 1 : 25 }, (_, i) => {
@@ -203,6 +206,8 @@ function centerBrushes(c, o, draft = false) {
           const v = side * Math.sqrt(Math.max(0, 1 - u * u));
           return shift(shift(center, -0.64, u * radius * 0.83), 0.93, v * radius * 0.83);
         });
+      if (o.mode >= 10) return craftFold(c,o,ring,path,width,ink,1,grain,center);
+      fill(ring, centerFill(c, o, ink, ring[51], ring[11], width));
       if (!pencil && !oil) {
         finishFold(c, o, ring, path, width, low, high, 1, grain);
         return;

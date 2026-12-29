@@ -26,6 +26,7 @@ function openPanel(id) {
   closePanels();
   panel.classList.add('open');
   for (const b of all('[aria-controls="' + id + '"]')) b.setAttribute('aria-expanded', 'true');
+  if (id === 'styles') $('#modes .selected')?.scrollIntoView({ block: 'nearest' });
   if (id === 'library') {
     panel.classList.toggle('fromBranch', !!opener?.matches('[data-tool]'));
     $('#find').value = '';

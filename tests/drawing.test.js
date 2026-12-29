@@ -76,3 +76,21 @@ test('wood grain rotation and scale persist with the drawing and the saved study
     assert.deepEqual(decodeDrawing(raw, modes).options, { 4: { grainAngle: angle, grainScale: scale } });
   }
 });
+
+test('all 18 craft controls travel with the drawing and the saved study', () => {
+  const options = {
+    10: { threadWidth: 64, stitchLength: 172, sheen: 52 },
+    11: { paperThickness: 120, edgeCurl: 65, roughness: 12 },
+    12: { dryness: 23, translucency: 91, fading: 180 },
+    13: { stripWidth: 108, turns: 139, paperHeight: 0 },
+    14: { wax: 0, cracks: 128, dye: 179 },
+    15: { coverage: 68, bristles: 36, pigment: 109 },
+  };
+  for (let mode=10; mode<16; mode++) {
+    const savedDrawing = { items:[], mode, options };
+    const copy = decodeDrawing(encodeDrawing({...savedDrawing,savedDrawing},'Study'),modes);
+    assert.equal(copy.mode,mode);
+    assert.deepEqual(copy.options,options);
+    assert.deepEqual(copy.savedDrawing,savedDrawing);
+  }
+});

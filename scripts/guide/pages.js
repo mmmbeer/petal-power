@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { flowerIds, profiles } from '../../src/catalog/species.js';
 import { bloomPlans, centerRatio } from '../../src/catalog/plans.js';
 import { slug } from '../../src/catalog/slug.js';
-import { naturalColors } from '../../src/editor/state.js';
+import { modes, naturalColors } from '../../src/editor/state.js';
 import { references } from './references.js';
 import { notes } from './notes.js';
 import { assets, discovery, escape, field, fieldAlt, home, metadata, origin } from './search.js';
@@ -49,7 +49,7 @@ function directory() {
   return layout(about, `<section class="intro">
     <div><h1>About PetalPower</h1>
     <p>PetalPower is a free flower drawing studio. Draw one petal, then tap its base to build a bloom. Each stroke stays editable, from the curve of a stem to the color of a single petal.</p>
-    <p>Try ten illustration styles on the same drawing. Your browser saves your work on this device. Export a PNG or SVG to take it with you.</p>
+    <p>Try ${modes.length} illustration styles on the same drawing. Your browser saves your work on this device. Export a PNG or SVG to take it with you.</p>
     <a class="paint" href="/">Start painting <span aria-hidden="true">↗</span></a></div>
     <figure><img src="${field}" alt="${fieldAlt}" width="1200" height="630">
     <figcaption>Wildflower field · Watercolor in PetalPower</figcaption></figure>

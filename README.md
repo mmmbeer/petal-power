@@ -2,7 +2,7 @@
 
 [Open PetalPower](https://petals.fairway3games.com) · [Illustrated flower guide](https://petals.fairway3games.com/about/#flowers) · [Painting guide](docs/guide.md) · [Code map](docs/code-map.md)
 
-Paint flowers one stroke at a time. Choose from 31 flower brushes, draw a petal from base to tip, then tap the guide ring to add the next petal. Each stroke stays editable. Switch the whole drawing between watercolor, colored pencil, vector, oil paint, woodblock ink, markers, pen, graphite, stained glass, and spray paint.
+Paint flowers one stroke at a time. Choose from 31 flower brushes, draw a petal from base to tip, then tap the guide ring to add the next petal. Each stroke stays editable. Switch the whole drawing between watercolor, colored pencil, vector, oil paint, woodblock ink, markers, pen, graphite, stained glass, spray paint, embroidery, cut paper, pressed flowers, quilling, batik and gouache.
 
 [![A watercolor field painted with PetalPower brushes](src/assets/flowers/field.jpg)](https://petals.fairway3games.com/about/)
 
@@ -17,7 +17,7 @@ Compare the [open Rose](https://petals.fairway3games.com/flowers/rose/) with the
 - **Build a bloom.** Stroke help shows the first drag and the taps that follow. With snapping on, touch near the same flower’s base to keep adding petals. The studio allows for small finger movements. Red Rose starts with a rolled bud. Tulip builds a cup with an optional center.
 - **Draw foliage.** Stems smooth tight turns and vines follow loops. Attach leaves and branches along either path. Bend a parent stem to move its branches. Rose stems have hooks. Select an older stem and choose **Smooth stem** to simplify it.
 - **Edit a group.** Press **6** and hover to preview outlines. Click a gold dot for the whole flower, then Ctrl-click or Command-click to change the selection. Move, rotate, recolor, duplicate, reorder or delete the group. Drag layer handles to change painting order.
-- **Adjust the sheet.** Open the gear beside **Illustration style**. Release a slider to repaint. Adjust watercolor bleed, graphite softness, marker overlap, pen line weight, woodblock grain direction, scale and borders, glass lead weight or spray overpaint color. Set the shadow angle and strength for the sheet and choose which layers cast shadows.
+- **Adjust the sheet.** Open the gear beside **Illustration style**. Release a slider to repaint. Adjust watercolor bleed, graphite softness, marker overlap, pen line weight, woodblock grain direction, scale and borders, glass lead weight or spray overpaint color. Try [six more techniques](docs/materials.md) with their own thread, paper, dye and paint controls. Set the shadow angle and strength for the sheet and choose which layers cast shadows.
 - **Follow the painted controls.** The toolbar vine grows at startup. Leaves mark active tools and open the three export options. A daisy shows when longer redraws are in progress.
 
 [![Wildflower corner in PetalPower with the Plumeria brush and watercolor controls](docs/images/studio.jpg)](docs/images/studio.jpg)

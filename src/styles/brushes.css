@@ -5,13 +5,15 @@
 #species [data-i=down]{margin-right:0}
 #previewPart{flex-shrink:1;min-width:38px}
 #previewPart img{height:100%;min-width:0}
+/* Animate the pigment only. A tap should keep the same target during opening. */
+#styles.open{animation:none}
 #modes{position:relative;gap:12px 38px;padding-top:10px}
 #modes:before{content:"";position:absolute;inset:0 39%;background:url(../assets/twigs.svg) center/100% 100%}
-#modes button{position:relative;background:var(--texture),#eeeeda;border-radius:5px 62px 5px 62px;transform-origin:right bottom;animation-name:bloom;animation-duration:.32s}
+#modes button{position:relative;background:var(--texture),#eeeeda;border-radius:5px 62px 5px 62px;transform-origin:right bottom;animation:none}
 #modes button:nth-child(even){border-radius:62px 5px;transform-origin:left bottom}
 #modes button:hover{background-color:#dee7ce}
 #modes button.selected{background-color:#c9dfbe}
-#modes img{width:59%}
+#modes img{width:59%;animation:bloom .32s backwards;transform-origin:inherit;animation-delay:inherit}
 @keyframes bloom{from{opacity:0;transform:scale(.42) rotate(7deg)}}
 @media(min-width:901px) and (min-height:551px){
  .corner{width:min(29vw,33dvh);bottom:-3.5dvh}

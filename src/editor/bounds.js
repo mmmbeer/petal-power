@@ -25,6 +25,11 @@ function bounds(o) {
 // Decorations affect repaint bounds, not the handles on the original gesture.
 function paintBounds(o) {
   const box=bounds(o);
+  // Extruded strips and thick sheets can project 21px past the contour.
+  if (studio.mode === 11 || studio.mode === 13) {
+    const [x,y,X,Y] = box;
+    return [x-12,y-12,X+12,Y+12];
+  }
   if (studio.mode !== 9 || studio.options[9]?.graffiti===0 || o.kind==='center') return box;
   const [x,y,X,Y]=box;
   return [x-sprayMargin,y-sprayMargin,X+sprayMargin,Y+dripMargin];

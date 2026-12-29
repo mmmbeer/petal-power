@@ -1,3 +1,4 @@
+import { craftFold } from './craft/centers.js';
 import { centerFill, finishFold } from './centers/materials.js';
 import { smoothContour } from './ink-contour.js';
 import { came, leadScale, sheet } from './glass.js';
@@ -40,6 +41,7 @@ export function coil(c, o, point, length) {
     Array.from({ length: start === end ? 1 : 101 }, (_, i) =>
       turn(start + (end - start) * i / 100, .022 * (1 + side)));
   const r = randomSource((o.variation ? o.seed : 632) ^ 0x524);
+  if (o.mode >= 10) return craftFold(c,o,rim,path,width,o.color,1,r);
   if (o.mode === 5) {
     shape(c, rim, shadow, .94);
     shape(c, spiral(0).concat(spiral(.016).reverse()), o.color, .8);
