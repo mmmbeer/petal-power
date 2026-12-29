@@ -14,7 +14,6 @@ function initFlowers() {
       studio.profile = id;
       studio.colors = naturalColors(id);
       setTool(studio.part);
-      renderFlowers();
       closePanels(true);
       demonstrate();
     };

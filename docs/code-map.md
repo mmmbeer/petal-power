@@ -12,6 +12,10 @@ Start at [index.html](../src/index.html) for the controls and [main.js](../src/m
 4. [shape.js](../src/geometry/shape.js) routes the fitted [axis](../src/geometry/axis.js) through [blade](../src/geometry/blade.js), [petal](../src/geometry/petal.js), or [stem](../src/geometry/stem.js) geometry. New stems use a [smooth fit](../src/geometry/stem-path.js) with one to four lateral bends. Vines and older freehand stems keep their local controls. Both use [distance-based sampling](../src/geometry/runner.js) for rendering and attachments. Centers use [their own bounds](../src/geometry/center.js) and [form dispatch](../src/render/centers/index.js).
 5. [tile-pool.js](../src/editor/tile-pool.js) sends padded regions to the [finish worker](../src/workers/finish.js) or processes them locally. [finish.js](../src/media/finish.js) selects the medium. The editor discards stale results when another job replaces the drawing.
 
+## Interactive rendering
+
+[Performance audit](performance.md) records the benchmark and remaining limits. [Frame scheduling](../src/editor/preview-frame.js) coalesces input. [Edit previews](../src/editor/edit-preview.js) use a separate canvas until [render.js](../src/editor/render.js) presents the finished image. [Stamp storage](../src/editor/stamps.js) retains unfiltered pigment, before shadow masking. [Style swatches](../src/render/swatch.js) run in a [worker](../src/workers/swatches.js) with a [picker fallback](../src/ui/media.js).
+
 ## Find the change
 
 | Task | Start here | What to preserve |

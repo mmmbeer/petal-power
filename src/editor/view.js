@@ -1,3 +1,4 @@
+import { pauseProgress } from '../ui/progress.js';
 import { clamp } from '../core/math.js';
 import { S, art, paper, view } from './canvases.js';
 import { drawGuides } from './handles.js';
@@ -6,7 +7,9 @@ import { $ } from '../ui/dom.js';
 import { clearGhost } from '../ui/help.js';
 
 function layout() {
-  clearGhost();
+  if (studio.active) studio.active.rect = null;
+  const panOnly = studio.active?.type === 'hand' && !studio.hover;
+  if (!panOnly) clearGhost();
   studio.hover = null;
   let w = view.clientWidth,
     h = view.clientHeight;
@@ -20,6 +23,7 @@ function layout() {
     left: (w - size) / 2 + studio.pan[0] + 'px',
     top: (h - size) / 2 + studio.pan[1] + 'px',
   });
+  if (panOnly) return;
   $('#percent').textContent = Math.round(studio.zoom * 100) + '%';
   $('#minus').disabled = studio.zoom <= 0.3;
   $('#plus').disabled = studio.zoom >= 5;
@@ -27,6 +31,7 @@ function layout() {
 }
 function setZoom(value, p = [0, 0]) {
   if (studio.active) return;
+  pauseProgress();
   value = clamp(value, 0.3, 5);
   studio.pan = value === 1 ? [0, 0] : p.map((v, i) => v - ((v - studio.pan[i]) * value) / studio.zoom);
   studio.zoom = value;
@@ -45,8 +50,7 @@ view.onwheel = (e) => {
 };
 new ResizeObserver(layout).observe(view);
 const pointer = (e) => [e.clientX, e.clientY];
-function local(e) {
-  let b = art.getBoundingClientRect();
+function local(e, b = art.getBoundingClientRect()) {
   return [((e.clientX - b.left) * S) / b.width, ((e.clientY - b.top) * S) / b.height];
 }
 

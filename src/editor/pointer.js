@@ -1,13 +1,14 @@
+import { refreshProgress } from '../ui/progress.js';
 import { beginStroke, extendStroke, commitStroke } from './stroke.js';
 import { clamp, dist } from '../core/math.js';
-import { S, cursor, dc, paper, view } from './canvases.js';
+import { S, art, cursor, dc, paper, view } from './canvases.js';
 import { erase } from './erase.js';
 import { drawGuides } from './handles.js';
 import { remember } from './history.js';
 import { targetAt } from './targets.js';
 import { choose } from './choose.js';
-import { cancelPreview } from './preview-frame.js';
-import { displayed, drawAll } from './render.js';
+import { cancelPreview, flushPreview, schedulePreview } from './preview-frame.js';
+import { finishEdit } from './render.js';
 import { commitSlider } from './slider-session.js';
 import { nearest } from './snapping.js';
 import { snapshot, studio } from './state.js';
@@ -19,6 +20,7 @@ import { clearGhost } from '../ui/help.js';
 import { refreshEditor } from '../ui/inspector.js';
 import { menu } from '../ui/menu.js';
 import { closePanels } from '../ui/panels.js';
+let hoverFrame = 0, hoverEvent;
 function updateHover(e) {
   let p = local(e),
     q = nearest(p);
@@ -41,17 +43,28 @@ function updateHover(e) {
     });
 }
 function move(e) {
-  if (!studio.active) return updateHover(e);
-  if (studio.active.id !== e.pointerId) return;
-  let p = local(e).map((v) => clamp(v, -S * 0.5, S * 1.5)),
-    a = studio.active;
-  if (a.type === 'select') {
-    dragEdit(a, p, e);
+  if (!studio.active) {
+    if (studio.sliderEdit) return;
+    hoverEvent = e;
+    if (!hoverFrame) hoverFrame = requestAnimationFrame(() => {
+      hoverFrame = 0;
+      if (!studio.active && !studio.sliderEdit && hoverEvent) updateHover(hoverEvent);
+      hoverEvent = null;
+    });
     return;
   }
-  if (a.type === 'hand') {
+  if (studio.active.id !== e.pointerId) return;
+  if (studio.active.type === 'hand') {
+    const a = studio.active;
     studio.pan = pointer(e).map((x, i) => a.pan[i] + x - a.start[i]);
-    layout();
+    schedulePreview(layout);
+    return;
+  }
+  const rect = studio.active.rect ??= art.getBoundingClientRect();
+  let p = local(e, rect).map((v) => clamp(v, -S * 0.5, S * 1.5)),
+    a = studio.active;
+  if (a.type === 'select') {
+    schedulePreview(() => dragEdit(a, p, e));
     return;
   }
   if (a.type === 'eraser') {
@@ -63,13 +76,14 @@ function move(e) {
   }
   if (a.o?.freehand && e.type === 'pointermove') {
     for (const sample of e.getCoalescedEvents?.() ?? []) {
-      const point = local(sample).map(v => clamp(v, -S * .5, S * 1.5));
+      const point = local(sample, rect).map(v => clamp(v, -S * .5, S * 1.5));
       extendStroke(a, point, e.type);
     }
   }
   extendStroke(a, p, e.type);
 }
 view.onpointerdown = (e) => {
+  hoverEvent = null;
   clearGhost();
   if (studio.active || studio.layerDrag || e.button === 2) return;
   if (!$('#menu').hidden) {
@@ -95,12 +109,14 @@ view.onpointerdown = (e) => {
     raw,
     last: raw,
   };
+  refreshProgress();
   if (type === 'hand') {
     view.style.cursor = 'grabbing';
     return;
   }
   if (type === 'select') {
     beginEdit(studio.active, e);
+    if (!studio.active) refreshProgress();
     return;
   }
   if (type === 'eraser') {
@@ -111,6 +127,7 @@ view.onpointerdown = (e) => {
 };
 view.onpointermove = move;
 view.onpointerleave = () => {
+  hoverEvent = null;
   cursor.style.display = 'none';
   if (studio.hover) {
     studio.hover = null;
@@ -120,15 +137,17 @@ view.onpointerleave = () => {
 function finish(e, cancel = false) {
   if (!studio.active || (e && studio.active.id !== e.pointerId)) return;
   let a = studio.active;
-  if (!cancel && (a.o || a.type === 'select')) move(e);
-  cancelPreview();
+  if (!cancel) move(e);
+  if (cancel || a.o) cancelPreview();
+  else flushPreview();
   studio.active = null;
+  refreshProgress();
   view.style.cursor = toolCursor();
-  dc.clearRect(0, 0, S, S);
+  if (a.o) dc.clearRect(0, 0, S, S);
   if (cancel) {
     if (a.before.items !== studio.items) {
       studio.items = a.before.items;
-      drawAll();
+      finishEdit(a.before);
       refreshEditor(false);
     }
     return;
@@ -138,8 +157,7 @@ function finish(e, cancel = false) {
     else refreshEditor(false);
     if (e.pointerType !== 'touch') updateHover(e);
   }
-  if (a.type === 'eraser' && a.before.items !== studio.items && displayed?.items !== studio.items)
-    drawAll();
+  if (['select', 'eraser'].includes(a.type) && a.before.items !== studio.items) finishEdit(a.before);
   if (a.o) commitStroke(a);
   if (a.before.items !== studio.items) remember(a.before);
 }

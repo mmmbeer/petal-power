@@ -13,9 +13,9 @@ import { endLayerDrag, layers } from './layer-drag.js';
 import { menu } from './menu.js';
 import { notice } from './notice.js';
 import { closePanels, compact, togglePanel } from './panels.js';
-import { sync } from './settings.js';
 import { setTool } from './tools.js';
 window.addEventListener('keyup', (e) => {
+  if (studio.sliderEdit?.nudge && directions[e.key]) commitSlider();
   if (e.code === 'Space') {
     studio.space = false;
     view.style.cursor = toolCursor();
@@ -40,7 +40,7 @@ function stepBracket(forward, shift) {
   } else if (studio.colors[studio.tool]) {
     const size = $('#size');
     size.value = +size.value + (forward ? 5 : -5);
-    sync();
+    size.oninput();
     if (compact.matches) notice('Brush size ' + size.value + '%');
   }
 }
@@ -181,7 +181,6 @@ function handleNavigation(e, k, panel) {
     editSelected(
       'move',
       directions[e.key].map((n) => n * (e.shiftKey ? 10 : 1)),
-      e.repeat,
     );
     return true;
   }

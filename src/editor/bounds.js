@@ -1,11 +1,10 @@
-import { outlineKey, outlineMode } from './outline.js';
+import { outlineKey, outlineShape } from './outline.js';
 import { sprayMargin, dripMargin } from '../render/graffiti.js';
 import { shadowReach } from '../model/shadows.js';
 import { dist, pointBounds } from '../core/math.js';
 import { S } from './canvases.js';
 import { studio } from './state.js';
 import { centerBox } from '../geometry/center.js';
-import { petalGeometry } from '../geometry/shape.js';
 
 const boxes = new WeakMap();
 function bounds(item) {
@@ -14,10 +13,7 @@ function bounds(item) {
     const edge =
       o.kind === 'center'
         ? centerBox(o)
-        : petalGeometry({
-            ...o,
-            mode: outlineMode(),
-          }).edge;
+        : outlineShape(item).edge;
     // Include ink texture, outlines and the antialiasing fringe.
     const pad = 12 + Math.ceil(0.016 * dist(o.points[0], o.points.at(-1)));
     boxes.set(o, pointBounds(edge, pad));

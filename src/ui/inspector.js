@@ -8,7 +8,25 @@ import { centerLimit, degrees } from '../model/transform.js';
 import { $, all, pressed } from './dom.js';
 import { chip, partName } from './labels.js';
 
-function syncControls(except) {
+export function syncRange(el, mixed = false) {
+  const value = (100 * (el.value - el.min)) / (el.max - el.min) + '%';
+  if (el.style.getPropertyValue('--value') !== value) el.style.setProperty('--value', value);
+  const text = mixed ? 'Mixed' : el.value + (el.id === 'rotation' ? '°' : el.id === 'radius' ? ' px' : '%');
+  if (el.previousElementSibling.textContent !== text) el.previousElementSibling.textContent = text;
+}
+export function syncGeometry() {
+  const item = studio.items[studio.selected];
+  if (!item) return;
+  const angle = $('#rotation');
+  angle.value = degrees(item);
+  syncRange(angle);
+  if (item.kind === 'center') {
+    const radius = $('#radius');
+    radius.value = Math.round(item.radius);
+    syncRange(radius);
+  }
+}
+function syncControls() {
   const o = studio.items[studio.selected];
   if (!o) return;
   const group = selectionGroup();
@@ -42,12 +60,8 @@ function syncControls(except) {
   for (const [id, value] of Object.entries(values)) {
     if (value == null) continue;
     const el = $('#' + id);
-    if (el !== except) el.value = Math.round(value);
-    el.style.setProperty('--value', (100 * (el.value - el.min)) / (el.max - el.min) + '%');
-    el.previousElementSibling.textContent =
-      id === 'stemWidth' && stalks.some(item => stemWidth(item) !== value)
-        ? 'Mixed'
-        : el.value + (id === 'rotation' ? '°' : id === 'radius' ? ' px' : '%');
+    el.value = Math.round(value);
+    syncRange(el, id === 'stemWidth' && stalks.some(item => stemWidth(item) !== value));
   }
 }
 function syncOrder() {

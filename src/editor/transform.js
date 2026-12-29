@@ -3,7 +3,8 @@ import { outside } from './bounds.js';
 import { view } from './canvases.js';
 import { choose } from './choose.js';
 import { drawGuides } from './handles.js';
-import { drawAll, job } from './render.js';
+import { showEditPreview } from './edit-preview.js';
+import { displayed } from './render.js';
 import { setJoint } from '../model/attachments.js';
 import { baseJoint, nearest } from './snapping.js';
 import { snapshot, studio } from './state.js';
@@ -11,7 +12,7 @@ import { targetAt } from './targets.js';
 import { pointer } from './view.js';
 import { updateParts } from '../model/selection.js';
 import { reshape } from '../model/transform.js';
-import { syncControls } from '../ui/inspector.js';
+import { syncGeometry } from '../ui/inspector.js';
 
 export function beginEdit(a, e) {
   const target = targetAt(a.raw, e);
@@ -40,13 +41,12 @@ export function beginEdit(a, e) {
   view.style.cursor = 'grabbing';
 }
 
-export function replaceSelected(edit, before, joint) {
+export function replaceSelected(edit, before, joint, rigid = false) {
   const items = updateParts(before, edit);
   if (before.selection.some(i => items[i].points !== before.items[i].points && outside(items[i]))) return;
   studio.items = joint === undefined ? items : setJoint(items, before.selected, joint);
-  // The renderer follows the newest snapshot when its current pass finishes.
+  if (studio.active || studio.sliderEdit?.preview) showEditPreview(before, displayed, rigid);
   drawGuides();
-  if (!job) drawAll();
 }
 
 export function dragEdit(a, p, e) {
@@ -65,6 +65,8 @@ export function dragEdit(a, p, e) {
     delta[0] = q[0] - start[0];
     delta[1] = q[1] - start[1];
   }
-  replaceSelected(o => reshape(o, a.handle, delta), a.before, joint);
-  syncControls();
+  if (a.delta?.every((v, i) => v === delta[i])) return;
+  a.delta = delta;
+  replaceSelected(o => reshape(o, a.handle, delta), a.before, joint, a.handle === 'move');
+  if (a.handle !== 'move') syncGeometry();
 }

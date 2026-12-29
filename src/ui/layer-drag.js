@@ -1,3 +1,4 @@
+import { refreshProgress } from './progress.js';
 import { clamp } from '../core/math.js';
 import { choose } from '../editor/choose.js';
 import { reorder } from '../editor/order.js';
@@ -33,6 +34,7 @@ layers.addEventListener('pointerdown', (e) => {
     list: studio.items,
     selected: studio.selected,
   };
+  refreshProgress();
 });
 function drawDrop(final = false) {
   const d = studio.layerDrag;
@@ -53,17 +55,16 @@ function drawDrop(final = false) {
     else if (step < 0 && box.top < panel.top) settings.scrollTop += Math.max(step, box.top - panel.top);
     else layers.scrollTop += step;
   }
-  let slot = 0,
-    line;
-  for (const row of d.rows) {
-    const rect = row.getBoundingClientRect();
-    if (d.y < rect.top + rect.height / 2) {
-      line = rect.top;
-      break;
-    }
-    slot++;
-    line = rect.bottom;
+  let slot = 0, end = d.rows.length;
+  while (slot < end) {
+    const mid = (slot + end) >> 1;
+    const rect = d.rows[mid].getBoundingClientRect();
+    if (d.y < rect.top + rect.height / 2) end = mid;
+    else slot = mid + 1;
   }
+  const line = slot === d.rows.length
+    ? d.rows.at(-1).getBoundingClientRect().bottom
+    : d.rows[slot].getBoundingClientRect().top;
   d.target = d.rows.length - slot;
   Object.assign(d.line.style, {
     top: clamp(line, top, bottom) + 'px',
@@ -75,13 +76,17 @@ function drawDrop(final = false) {
     left: box.left + 'px',
     maxWidth: box.width + 'px',
   });
-  if (!final) d.frame = requestAnimationFrame(() => drawDrop());
+  d.frame = !final && step ? requestAnimationFrame(() => drawDrop()) : 0;
 }
 layers.addEventListener('pointermove', (e) => {
   const d = studio.layerDrag;
   if (!d || d.id !== e.pointerId) return;
   d.y = e.clientY;
-  if (d.label || Math.abs(d.y - d.origin) < 4) return;
+  if (d.label) {
+    if (!d.frame) d.frame = requestAnimationFrame(() => drawDrop());
+    return;
+  }
+  if (Math.abs(d.y - d.origin) < 4) return;
   d.label = document.createElement('div');
   d.line = document.createElement('div');
   d.label.className = 'dragLabel';
@@ -111,6 +116,7 @@ function endLayerDrag(e) {
     for (const b of layers.children) b.classList.remove('dragging');
   }
   studio.layerDrag = null;
+  refreshProgress();
   if (layers.hasPointerCapture(d.id)) layers.releasePointerCapture(d.id);
   if (
     e?.type !== 'pointerup' ||
