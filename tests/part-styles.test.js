@@ -136,7 +136,7 @@ test('craft settings redraw the actual paths and honor the variation switch', ()
     ['paperThickness', 'edgeCurl', 'roughness'],
     ['dryness'],
     ['turns', 'stripWidth', 'paperHeight'],
-    ['wax'],
+    ['wax','waxDetail'],
     ['bristles'],
   ];
   for (const [i, keys] of controls.entries()) {
