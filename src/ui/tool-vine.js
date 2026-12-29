@@ -1,7 +1,8 @@
-import { fitNode, fitLeaves, twigRim } from './vine-layout.js';
+import { fitNode, fitLeaves, twigRim, alignVine } from './vine-layout.js';
 import { selectionLeaf, toolNodes, cacheLeaves } from './vine-art.js';
 import { clamp, dist, interpolate, pi } from '../core/math.js';
 import { easePetal } from '../geometry/petal.js';
+import { stemFrame } from '../geometry/stem.js';
 import { petalGeometry } from '../geometry/shape.js';
 import { surface } from '../render/canvas.js';
 import { leafPaint } from '../render/leaf.js';
@@ -20,9 +21,10 @@ function mountVine() {
     petalGeometry,
     leafPaint,
     paintStem,
+    shareLeaf: (image) => document.documentElement.style.setProperty('--painted-leaf', 'url(' + image.toDataURL() + ')'),
   });
 }
-function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, leafPaint, paintStem }) {
+function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, leafPaint, paintStem, shareLeaf }) {
   const branch = $('.branch'),
     canvas = $('#toolVine'),
     ctx = canvas.getContext('2d');
@@ -35,9 +37,17 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     },
     vine = petalGeometry(stroke);
   const leaf = selectionLeaf(stroke, surface, drawStroke);
+  shareLeaf?.(leaf);
   const broad = selectionLeaf(stroke, surface, drawStroke, true);
   const nodes = toolNodes(all, surface);
   const leaves = cacheLeaves(vine, stroke, surface, leafPaint);
+  // Short climbing tendrils share the brush taper and only open in the
+  // wider gaps on the outside of the vertical toolbar.
+  const tendril = stemFrame({
+    ...stroke, size: 30,
+    points: [[0, 0], [-9, -14], [-23, -21], [-36, -18], [-41, -9],
+      [-38, -1], [-30, 1], [-24, -4], [-25, -10], [-30, -12], [-33, -9]],
+  });
   const left = vine.rim(-1),
     right = vine.rim(1);
   let foliage, horizontal,
@@ -62,9 +72,9 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
       ratio = Math.min(2, window.devicePixelRatio || 1);
     // On phones the same stroke turns clockwise across the brush row.
     length = horizontal ? w - 4 : h * (short.matches ? 1 : 1.045);
-    scaleY = length / vine.len;
-    scaleX = Math.min(scaleY, horizontal ? 0.19 : short.matches ? 0.145 : 0.285);
-    originX = horizontal ? 2 : w * (short.matches ? 0.104 : 0.16);
+    scaleY = length / (vine.origin[1] - vine.pt(1)[1]);
+    scaleX = Math.min(scaleY, horizontal ? 0.072 : short.matches ? w * 0.0005 : w * 0.00102);
+    originX = horizontal ? 2 : w * (short.matches ? 0.097 : 0.155);
     originY = horizontal ? -9 : length;
     const top = horizontal ? -34 : -pad;
     const width = horizontal ? w + 2 * pad : Math.ceil(w * 0.49) + 2 * pad,
@@ -97,6 +107,7 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
       c.drawImage(n.upright ? broad : leaf, 0, 0);
     }
     foliage = fitLeaves(leaves, nodes, horizontal, short.matches, w, length);
+    alignVine(vine, nodes, foliage, scaleX, scaleY, length, originX, horizontal, short.matches);
     schedule();
   }
 
@@ -148,6 +159,18 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     const base = [(x + bend(n.u) - vine.origin[0]) * scaleX, (y - vine.origin[1]) * scaleY];
     const rim = twigRim(n, base, f);
     paintRibbon(rim(-1), rim(1));
+  }
+  function curl(u, size, age) {
+    const growth = easePetal((age - u) / 0.26);
+    if (!growth) return;
+    const [x, y] = vine.pt(u);
+    const scale = size * Math.min(1, length / 560, originX / 34);
+    const rim = (side) => Array.from({ length: 41 }, (_, i) => tendril.pt(i / 40 * growth, side));
+    ctx.save();
+    ctx.translate((x + bend(u) - vine.origin[0]) * scaleX, (y - vine.origin[1]) * scaleY);
+    ctx.scale(scale, scale);
+    paintRibbon(rim(-1), rim(1));
+    ctx.restore();
   }
   function unfurl(n, dt) {
     const target = n.selected ? 1 : n.hover || n.focus ? 0.5 : 0;
@@ -205,6 +228,10 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
     ctx.save();
     ctx.translate(...vine.origin);
     ctx.scale(1 / scaleX, 1 / scaleY);
+    if (!horizontal && !short.matches) {
+      curl(0.30, 1, age);
+      curl(0.705, 0.72, age);
+    }
     for (const n of nodes) twig(n, easePetal((age - n.u) / 0.15));
     ctx.restore();
     ctx.globalAlpha = 1;
@@ -219,7 +246,8 @@ function animateVine({ $, all, surface, drawStroke, brushVine, petalGeometry, le
       ctx.translate(x + flex, y);
       ctx.scale(leaf.scale / scaleX, leaf.scale / scaleY);
       ctx.rotate(
-        -leaf.side * (1 - spread) * 0.84 + (bend(u + 0.045) - flex) * 0.006 + leaf.side * flex * 0.009,
+        leaf.turn - leaf.side * (1 - spread) * 0.84 +
+        (bend(u + 0.045) - flex) * scaleX * 0.025 + leaf.side * flex * scaleX * 0.04,
       );
       ctx.scale(spread * (1 + 0.08 * Math.sin(pi * t)), spread);
       ctx.drawImage(leaf.image, leaf.x, leaf.y);

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="styles/brushes.css">
 <link rel="stylesheet" href="styles/layers.css">
 <link rel="stylesheet" href="styles/progress.css">
+<link rel="stylesheet" href="styles/foliage.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -177,8 +178,8 @@
 <div class="reading"><button id="studiesLink" data-i="flower">Studio flowers</button><button id="sources" data-i="book" aria-haspopup="dialog">Brush references</button></div>
 </div>
 </aside>
-<div id="menu" class="popover" hidden>
-<h3>Export artwork</h3>
+<div id="menu" role="group" aria-label="Export artwork" hidden>
+<canvas id="exportVine" aria-hidden="true"></canvas>
 <button id="png" data-i="image">PNG with paper</button>
 <button id="transparent" data-i="grid">Transparent PNG</button>
 <button id="svg" data-i="vector">SVG in vector style</button>

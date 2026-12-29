@@ -5,6 +5,7 @@ export function selectionLeaf(stroke, surface, drawStroke, broad = false) {
   const mark = {
     ...stroke,
     kind: 'leaf',
+    freehand: false,
     species: 13,
     id: 30,
     points: broad ? [[5, 301], [233, 255], [475, 209]] : [
@@ -62,6 +63,7 @@ export function cacheLeaves(vine, stroke, surface, leafPaint) {
       length: Math.hypot(g.tip[0] - x, g.tip[1] - y),
       x: l - x,
       y: t - y,
+      angle: Math.atan2(g.tip[1] - y, g.tip[0] - x),
       side: Math.sign(g.tip[0] - x),
     };
   });

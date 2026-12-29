@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fitNode, fitLeaves, twigRim } from '../src/ui/vine-layout.js';
+import { fitNode, fitLeaves, twigRim, alignVine } from '../src/ui/vine-layout.js';
+import { brushVine } from '../src/studies/drawings.js';
+import { petalGeometry } from '../src/geometry/shape.js';
 
 for (const [width, height, horizontal, count] of [
   [304, 86, true, 5], [460, 62, true, 8], [640, 62, true, 8],
@@ -37,3 +39,27 @@ for (const [width, height, horizontal, count] of [
     }
   });
 }
+
+
+test('freehand brush vine climbs through alternating bends and keeps each joint aligned', () => {
+  const stroke = brushVine();
+  assert(stroke.freehand);
+  const vine = petalGeometry(stroke);
+  const turns = vine.controls.slice(1, -1).filter(([x], i) =>
+    (x - vine.controls[i][0]) * (vine.controls[i + 2][0] - x) < 0);
+  assert(turns.length >= 5);
+  assert(vine.path.every((p, i) => !i || p[1] < vine.path[i - 1][1]));
+  for (const [length, sx, horizontal] of [[420, .18, false], [700, .25, false], [304, .072, true]]) {
+    const sy = length / (vine.origin[1] - vine.tip[1]);
+    const heights = [.05, .19, .31, .45, .55, .73, .88];
+    const nodes = heights.map(u => ({ u }));
+    const foliage = [...heights, .96].map(u => ({ u, angle: -2.2, length: 130, scale: .23 }));
+    alignVine(vine, nodes, foliage, sx, sy, length, 33, horizontal, false);
+    nodes.forEach(({ u }, i) => {
+      assert.equal(u, foliage[i].u);
+      const h = (vine.origin[1] - vine.pt(u)[1]) * sy;
+      assert(Math.abs(h - length * heights[i]) < .05);
+    });
+    assert(foliage.every(l => Number.isFinite(l.turn) && l.scale > 0));
+  }
+});
