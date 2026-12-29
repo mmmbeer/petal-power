@@ -1,3 +1,4 @@
+import { quillDisk } from './craft/quilling.js';
 import { craftFold } from './craft/centers.js';
 import { centerFill, finishFold } from './centers/materials.js';
 import { smoothContour } from './ink-contour.js';
@@ -33,6 +34,18 @@ export function coil(c, o, point, length) {
     }
     shape(c,spiral(0),came,1,width*.65);
     return;
+  }
+  if (o.mode === 13) {
+    const oval = Array.from({length:80}, (_, i) => {
+      const a = pi*i/40;
+      return point(.18*Math.cos(a),.926+.065*Math.sin(a));
+    });
+    // The top of the rolled bud hides the vertical strips underneath.
+    c.save();
+    c.globalCompositeOperation = 'destination-out';
+    shape(c,oval,'#000000');
+    c.restore();
+    return quillDisk(c,o,oval,point(0,.926),length*.078,o.color);
   }
   const width = length * .022;
   const roll = spiral(0).concat(spiral(.044).reverse());

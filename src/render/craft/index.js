@@ -1,5 +1,6 @@
 import { embroidery } from './embroidery.js';
-import { cutPaper, quill } from './paper.js';
+import { cutPaper } from './paper.js';
+import { quill } from './quilling.js';
 import { pressed } from './pressed.js';
 import { batik } from './batik.js';
 import { gouache } from './gouache.js';

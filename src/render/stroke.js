@@ -36,7 +36,7 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   }
   const box = center ? centerBox(o) : g.edge;
   const mural = o.mode === 9 && !center && o.graffiti !== 0;
-  const pad = mural ? sprayMargin : o.mode === 11 || o.mode === 13 ? 24 : 6;
+  const pad = mural ? sprayMargin : o.mode === 10 || o.mode === 11 || o.mode === 13 ? 24 : 6;
   const [l, t, right, bottom] = pointBounds(box, pad);
   const width = right - l, height = bottom - t + (mural ? dripMargin - pad : 0);
   scale = Math.min(scale, (draft ? 900 : 2048) / Math.max(width, height));
@@ -52,7 +52,9 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   c.translate(-l, -t);
   c.lineCap = c.lineJoin = 'round';
   const pen = o.mode === 2 ? vectorPen(c, o) : c;
-  if (center) renderCenter(pen, o, draft);
+  // Centers have several independent outlines created during painting.
+  const rims = center && o.mode === 13 ? [] : null;
+  if (center) renderCenter(pen, rims ? { ...o, quillRims: rims } : o, draft);
   else renderPetal(pen, o, g, draft);
   c.restore();
   if (o.mode === 0 && !draft) Watercolor.dry(c, stamp, o, g, l, t, W, H, scale);
@@ -62,13 +64,20 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   // Transmit earlier layers through the whole mark, including its veins.
   if (o.mode === 12) ctx.globalAlpha *= 1 - (o.translucency ?? 100) * (center ? .0011 : .0026);
   if (o.mode === 15) ctx.globalAlpha *= (o.coverage ?? defaultValue('coverage')) / 100;
-  // Reserve the openings in a quilled petal on the transparent working
-  // canvas. Lower coils stop at its rim, even when a rose folds over itself.
-  if (o.mode === 13 && !center && !g.parts) {
-    for (const target of lighting ? [ctx, lighting.map] : [ctx]) {
+  // Reduce the contrast of earlier layers in the gaps only. The paper
+  // itself is still drawn at the selected stroke opacity. Use each blade
+  // separately so the spaces between leaflets stay completely open.
+  if (o.mode === 13) {
+    const fade = (1 - (o.showThrough ?? defaultValue('showThrough')) / 100) * o.opacity / 100;
+    if (fade > 0) for (const target of lighting ? [ctx, lighting.map] : [ctx]) {
       target.save();
       target.globalCompositeOperation = 'destination-out';
-      shape(target,g.edge,'#000000',o.opacity / 100);
+      if (rims) {
+        for (const rim of rims) shape(target, rim, '#000000', fade);
+      } else {
+        shape(target, g.stalk || g.edge, '#000000', fade);
+        if (g.parts) for (const blade of g.parts) shape(target, blade.edge, '#000000', fade);
+      }
       target.restore();
     }
   }

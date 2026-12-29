@@ -9,6 +9,11 @@ import { axis } from './axis.js';
 import { bladeGeometry } from './blade.js';
 import { petalBend } from './petal.js';
 
+// Brush size also sets the length of a vine's leaves. Override only the stalk.
+export function stemWidth(o) {
+  if (o.kind === 'stem' || o.kind === 'vine') return o.stemWidth ?? o.size ?? 100;
+}
+
 export function stemFrame(o) {
   const a = o.freehand ? runnerPath(o) : axis(o.points, o),
     { dx, dy, len, sample } = a;
@@ -17,7 +22,7 @@ export function stemFrame(o) {
     r = randomSource(v ? o.seed : 632);
   const bend = o.freehand ? 0 : petalBend(o.points, a),
     phase = r() * TAU;
-  const width = (Math.min(17, Math.max(2.5, len * 0.012)) * o.size) / 100;
+  const width = (Math.min(17, Math.max(2.5, len * 0.012)) * stemWidth(o)) / 100;
   function spine(t) {
     const p = sample(t);
     if (o.freehand) return p;

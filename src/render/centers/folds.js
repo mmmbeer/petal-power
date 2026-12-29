@@ -1,3 +1,5 @@
+import { stemStitch } from '../craft/stem-stitch.js';
+import { level } from '../craft/paths.js';
 import { TAU, mix, pi } from '../../core/math.js';
 
 function paintLip({ O, col, accent, r, dark, light, rot, at, stroke, dab }) {
@@ -68,6 +70,7 @@ function paintBeardEye({
   dab(O, rot, 0.127, dark);
 }
 function paintTrumpet({
+  c, o, R, draft,
   water,
   vector,
   mound,
@@ -95,7 +98,8 @@ function paintTrumpet({
         return shift(at(a, scale * rim(a)), rot, offset);
       },
     );
-  fill(ring(1, 0), light);
+  const lip = ring(1, 0);
+  fill(lip, light);
   fill(ring(0.94, 0), col);
   for (let j = 0; j < 36; j++) {
     const a = rot + (j * TAU) / 36;
@@ -114,6 +118,10 @@ function paintTrumpet({
   } else {
     mound(at(rot, 0.06), 0.68, accent, 9, 0.076, 0.34, rot);
     mound(at(rot, 0.14), 0.4, dark, 7, 0.047, 0.34, rot);
+  }
+  if (o.mode === 10) {
+    const weight = Math.min(R*.075,8) * (.5+.5*level(o,'threadWidth'));
+    stemStitch(c,o,lip,mix(col,dark,.3),weight,draft);
   }
   filaments(count, 0, 0.39, light, light, 0.085);
 }

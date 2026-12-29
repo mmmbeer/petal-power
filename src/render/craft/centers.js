@@ -1,8 +1,9 @@
+import { stemStitch } from './stem-stitch.js';
 import { clamp, mix } from '../../core/math.js';
 import { shape } from '../canvas.js';
 import { sweepMark } from '../marks.js';
 import { knot } from './embroidery.js';
-import { strip } from './paper.js';
+import { quillDisk, quillFold, strip } from './quilling.js';
 import { resist } from './batik.js';
 import { closed, level, offset, spiral } from './paths.js';
 
@@ -28,6 +29,7 @@ export function craftDab(c,o,pts,point,size,ink,r) {
       shape(c,[point(-.74,0),point(.54,-.13)],light,.65,size*.22);
       break;
     case 13:
+      o.quillRims?.push(pts);
       strip(c,o,spiral(point,1+.76*level(o,'turns')),size*.51,ink);
       break;
     case 14:
@@ -48,13 +50,8 @@ export function craftFold(c,o,rim,path,width,ink,alpha,r,center=null) {
   const n = clamp(Math.ceil(width*.61),2,17);
   const w = Math.max(.29,width/n);
   if (o.mode === 13) {
-    const size = clamp(width*.64,.56,4);
-    if (center) {
-      const point = (a,b) => [center[0]+width*a,center[1]+width*b];
-      strip(c,o,spiral(point,1+level(o,'turns')*clamp(width/8,1,10)),size,ink);
-    } else strip(c,o,path(0),size,ink);
-    if (width>3) strip(c,o,closed(rim),size*.76,dark);
-    return;
+    if (center) return quillDisk(c,o,rim,center,width,ink);
+    return quillFold(c,o,rim,path,width,ink);
   }
   if (o.mode===11) {
     const h = Math.min(3,width*.47)*level(o,'paperThickness');
@@ -76,6 +73,8 @@ export function craftFold(c,o,rim,path,width,ink,alpha,r,center=null) {
           shape(c,rail.slice(1,-1),light,alpha*level(o,'sheen')*.76,gauge*.56);
         }
       }
+      const border = Math.min(width*.29, (.5+.5*level(o,'threadWidth'))*Math.sqrt(width)*.81);
+      stemStitch(c,o,rim,mix(ink,dark,.49),border,false,alpha);
       break;
     }
     case 11:

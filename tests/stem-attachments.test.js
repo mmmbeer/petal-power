@@ -4,12 +4,12 @@ import { redRose } from '../src/catalog/rose.js';
 import { flowerIds } from '../src/catalog/species.js';
 import { dist } from '../src/core/math.js';
 import { vectorFile } from '../src/export/svg.js';
-import { stemGeometry, stemFrame } from '../src/geometry/stem.js';
+import { stemGeometry, stemFrame, stemWidth } from '../src/geometry/stem.js';
 import { independent, leafAngle, nearestJoint, removeParts, relinkCopies, setJoint } from '../src/model/attachments.js';
 import { decodeDrawing, encodeDrawing } from '../src/model/drawing.js';
 import { flowers, rotation, updateParts } from '../src/model/selection.js';
 import { arrange } from '../src/model/layers.js';
-import { reshape, rotatePart } from '../src/model/transform.js';
+import { reshape, rotatePart, withStemWidth } from '../src/model/transform.js';
 
 const stem = {
   freehand: true, kind: 'stem', species: redRose, size: 100, color: '#357860',
@@ -116,4 +116,32 @@ test('flower edits move leaves once and copied flowers have independent joints',
   assert.deepEqual(flowers([...items, ...copy]).map(g => g.indices), [[0, 1, 2], [3, 4, 5]]);
   const nudge = updateParts({ items, selection: [2] }, o => reshape(o, 'move', [1, 0]));
   assert.equal(nudge[2].attachment, undefined);
+});
+
+test('width scales both edges without moving the curve or resizing vine leaves', () => {
+  for (const kind of ['stem', 'vine']) for (const freehand of [false, true]) {
+    const source = { ...stem, kind, freehand, size: 75, bend1: 8, bend2: -12, curl: 0 };
+    assert.equal(stemWidth(source), 75);
+    const thin = stemGeometry(withStemWidth(source, 20));
+    const wide = stemGeometry(withStemWidth(source, 200));
+    for (const t of [.05, .43, .8]) {
+      assert.deepEqual(thin.pt(t), wide.pt(t));
+      const span = g => dist(g.pt(t, -1), g.pt(t, 1));
+      assert.ok(Math.abs(span(wide) / span(thin) - 10) < 1e-8);
+    }
+    assert.deepEqual(thin.parts.map(p => p.edge), wide.parts.map(p => p.edge));
+    assert.notEqual(vectorFile([source]), vectorFile([withStemWidth(source, 200)]));
+  }
+});
+
+test('group width preserves attachments, unrelated strokes and the undo snapshot', () => {
+  const items = attach([stem], [300, 500]);
+  items.push({ ...stem, kind: 'vine', size: 65 }, stem);
+  const changed = updateParts({ items, selection: [0, 1, 2] }, o => withStemWidth(o, 155));
+  assert.equal(changed[1], items[1]);
+  assert.ok(changed[1].attachment);
+  assert.equal(changed[3], stem);
+  assert.deepEqual(items.map(stemWidth), [100, undefined, 65, 100]);
+  const saved = encodeDrawing({ items: changed }, 'Garden');
+  assert.deepEqual(decodeDrawing(saved, []).items.map(stemWidth), [155, undefined, 155, 100]);
 });

@@ -1,73 +1,93 @@
+import { satinFill } from './satin.js';
+import { stemStitch } from './stem-stitch.js';
 import { clamp, mix, pi } from '../../core/math.js';
-import { dot, shape } from '../canvas.js';
-import { ground, level, offset, palette, spiral, trace, track, veins } from './paths.js';
+import { gradient, shape } from '../canvas.js';
+import { ground, level, offset, palette, trace, veins } from './paths.js';
 
 function thread(c, path, width, ink, shine, draft) {
-  if (!draft) shape(c, path, mix(ink, '#201328', .65), .88, width*1.08);
-  shape(c, path, ink, 1, width*.97);
+  if (!draft) shape(c, path, mix(ink, '#201328', .65), .88, width*1.13);
+  shape(c, path, ink, 1, width*.96);
   if (draft || !shine) return;
-  shape(c, offset(path, -width*.15, -width*.12), '#ffffe6', shine*.27, width*.25);
-  shape(c, path.slice(2,6), '#fff9d5', shine*.32, width*.38);
+  shape(c, offset(path, -width*.15, -width*.12), '#ffffe6', shine*.28, width*.23);
+  shape(c, path.slice(1,-1), '#fff9d5', shine*.14, width*.15);
 }
 
+// A French knot has a tucked entry and a raised wrap across the front.
+// Work in the floret's local axes to preserve the tilt of the pollen head.
 export function knot(c, o, point, size, color) {
-  const width = size*(.39+.22*level(o,'threadWidth'));
-  dot(c, ...point(.1,.15), size, mix(color,'#311328',.72));
-  thread(c, spiral(point, 1.46, .8), width, color, level(o,'sheen'), false);
+  const gauge = size*(.46+.18*level(o,'threadWidth'));
+  const shade = mix(color,'#311328',.68), shine = level(o,'sheen');
+  const high = mix(color,'#ffffce',.45*shine);
+  const base = trace(16,u=>point(.91*Math.cos(2*pi*u),.86*Math.sin(2*pi*u)+.06));
+  shape(c,base,shade);
+  // At less than one paper unit per ply only the silhouette is resolvable.
+  if (gauge < 1.4) {
+    shape(c,trace(7,t=>point(.56*Math.cos(5.8*t),.57*Math.sin(5.8*t))),color,1,gauge);
+    if (shine) shape(c,[point(-.4,-.4),point(.08,-.53)],high,1,gauge*.5);
+    return;
+  }
+  function wrap(path, width) {
+    const floss = gradient(c,path[1],path[9],[
+      [0,mix(shade,color,.58)],[.39,color],[.65,high],[1,mix(shade,color,.49)],
+    ]);
+    shape(c,path,shade,.98,width*1.1);
+    shape(c,path,floss,1,width);
+    if (!shine) return;
+    for (const sign of [-1,1]) {
+      const fiber = path.map(([x,y],i)=>{
+        const a = path[Math.max(i-1,0)], b = path[Math.min(i+1,10)];
+        const d = sign*.17*width / (Math.hypot(b[0]-a[0],b[1]-a[1]) || 1);
+        return [x+(a[1]-b[1])*d, y+(b[0]-a[0])*d];
+      });
+      shape(c,fiber.slice(2,9),'#fff9d5',shine*.38,width*.098);
+    }
+  }
+  wrap(trace(10,t=>point(-.67+1.19*t,.22-.75*Math.sin(t*pi))),gauge*.91);
+  wrap(trace(10,t=>point(-.63+1.06*t,.03+.46*Math.sin(t*pi)-.29*t)),gauge);
+  wrap(trace(10,t=>point(.17+.28*t+.17*Math.sin(t*pi),.48-.92*t)),gauge*1.03);
+}
+
+function foliage(c, g, colors, gauge, span, shine, r, draft) {
+  const {base,dark,pale,width} = colors;
+  const rows = clamp(Math.ceil(g.len/(gauge*.76)),6,draft ? 90 : 1450);
+  const angle = Math.min(.28,span*Math.min(.22,width/g.len*1.16));
+  const cross = Math.min(.12,gauge*1.32/width);
+  const sides = g.shaft ? [1] : [1,-1];
+  // Fishbone is worked tip first, alternating sides and crossing the midrib.
+  // Satin wraps on narrow shafts use the local normal through every bend.
+  for (let j=0; j<rows; j++) {
+    for (const sign of sides) {
+      const t = 1-(j+.5-sign*.22)/rows;
+      const rise = angle*(g.shaft ? 1 : Math.sin(pi*t));
+      const path = trace(8, u => g.pt(clamp(t+rise*(u-.48)),
+        g.shaft ? 2.1*u-1.05 : sign*(u*(1.07+cross)-cross)));
+      const ink = mix(base,sign===1 && !g.shaft ? dark : pale,.12+r()*.46);
+      // The row spacing increases at one end of a turning leaf. Carry
+      // enough floss to cover that end without losing the central overlap.
+      const spread = g.shaft ? 1 : 1 + .37*angle*pi*Math.abs(Math.cos(pi*t));
+      thread(c,path,g.len/rows*1.15*spread,ink,shine,draft);
+    }
+  }
 }
 
 export function embroidery(c, o, g, r, draft) {
-  const { leaf, base, dark, pale, root, width, reach } = palette(g,o);
+  const colors = palette(g,o);
+  const {leaf,base,dark,pale,root,width} = colors;
   const shine = level(o,'sheen');
-  const gauge = clamp(Math.sqrt(width)*.49, 2.4, 6.1)*(.43+.57*level(o,'threadWidth'));
-  const span = (.43+.57*level(o,'stitchLength'));
-  ground(c, g, [[0,root],[.45,base],[.9,pale],[1,base]]);
-  if (g.shaft || leaf) {
-    // Alternate the entry points on the central seam. Wrap a narrow runner
-    // from rail to rail, keeping the stitches perpendicular through bends.
-    const rows = clamp(Math.ceil(g.len/(gauge*.76)), 6, draft ? 90 : 1450);
-    for (let j=0;j<rows;j++) {
-      for (const sign of g.shaft ? [1] : [1,-1]) {
-        const t = (j + .5 + sign*.18)/rows;
-        const rise = span*Math.min(.23,width/g.len*1.26)*(g.shaft ? 1 : Math.sin(pi*t));
-        const path = trace(8, u => g.pt(clamp(t + rise*(u-.48)),
-          g.shaft ? 2.1*u-1.05 : sign*(u*1.12-.045)));
-        const ink = mix(base, sign===1 && !g.shaft ? dark : pale,.14+r()*.45);
-        thread(c,path,g.len/rows*1.12,ink,shine,draft);
-      }
-    }
-    if (!g.shaft) shape(c,track(g,0),dark,.85,gauge*.68);
-    return;
-  }
-  // Lay long and short rows into one another. Re-space each row at its
-  // widest cross section to keep the thread gauge stable as the petal fans.
-  const rows = clamp(Math.ceil(g.len/(span*clamp(g.len*.26,35,116))), 2, 14);
-  for(let j=0;j<rows;j++) {
-    const a = j/rows, b = (j+1)/rows;
-    const n = clamp(Math.ceil(2*width/(gauge*.85)), 8, draft ? 36 : 190);
-    for(let i=0;i<n;i++) {
-      const u = 2*(i+.15+r()*.54)/n-1;
-      const wave = .18*Math.sin(9*u+j)+.1*Math.cos(15*u);
-      const t0 = a-(.24+.53*r()+wave)/rows, t1 = b + r()*.13/rows;
-      const k = clamp((t0+t1)*.5+.23*r()-.08);
-      const fade = clamp((k-reach*.45)/reach+u*u*.34);
-      const tint = mix(root,base,fade);
-      const ink = mix(tint, i%7===0 ? dark : pale,
-        .04+r()*.22+clamp((k-.52)*1.48)*(.4+r()*.46));
-      const path = trace(9, s => {
-        const t = clamp(t0+(t1-t0)*s);
-        // Let the outer row meet the entire distal edge instead of
-        // gathering every thread into one point at the tip.
-        const h = clamp((t-.48)/.52);
-        const end = t-.52*h*Math.abs(u)**1.8;
-        const side = u/Math.sqrt(Math.max(1e-9,1-h*h*(1-u*u)));
-        return g.pt(end,side + .009*Math.sin(s*pi));
-      });
-      thread(c,path,gauge*(.87+.24*r()),ink,shine,draft);
+  const gauge = clamp(Math.sqrt(width)*.53,2.4,7.4)*(.43+.57*level(o,'threadWidth'));
+  const span = .43+.57*level(o,'stitchLength');
+  c.save();
+  ground(c,g,[[0,root],[.45,base],[.9,pale],[1,base]]);
+  if (g.shaft || leaf) foliage(c,g,colors,gauge,span,shine,r,draft);
+  else {
+    satinFill(c,g,colors,gauge,span,shine,r,draft);
+    for (const [t,u,d] of veins(g,o).spots) {
+      const [x,y] = g.pt(t,u), radius = gauge*d;
+      knot(c,o,(a,b)=>[x+a*radius,y+b*radius],radius,dark);
     }
   }
-  for (const [t,u,d] of veins(g,o).spots) {
-    const [x,y] = g.pt(t,u), radius = gauge*d;
-    knot(c,o,(a,b)=>[x+a*radius,y+b*radius],radius,dark);
-  }
+  c.restore();
+  // Work the surface line last, straddling the edge of the clipped fill.
+  const weight = Math.min(gauge*(leaf ? 1.25 : 1.54),width*(g.shaft ? .44 : .24),g.len*.07);
+  stemStitch(c,o,g.edge,mix(base,dark,.50),weight,draft);
 }

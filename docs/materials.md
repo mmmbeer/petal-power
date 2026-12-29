@@ -6,7 +6,11 @@ Use the [illustration settings](guide.md#choose-a-finish) to compare the same dr
 
 [Embroidery modeling and rendering](https://graphicsinterface.org/proceedings/gi2012/gi2012-17/), [Ink/Stitch satin columns](https://inkstitch.org/docs/stitches/satin-column/) and [PEmbroider](https://github.com/CreativeInquiry/PEmbroider) informed the direction and spacing of the threads.
 
-In this [hand-stitched flower](https://burdastyle.ru/master-klassy/vyshivka/kak-vyshit-cvetok-gladyu-master-klass-dlya-nachinayushchih_27141/), light threads meet the entire petal margin. The first render gathered too many ends at the tip. The [revised stitches](../src/render/craft/embroidery.js) fan out to the rim, stagger the starts of adjacent rows and tuck into a seam on each leaf. Raised knots follow the original seed positions. Close up, individual filaments are represented by highlights along the thread.
+Compare the raised rims of [Mary Corbet’s Mission Rose](https://www.needlenthread.com/2013/06/mission-rose-satin-stitching.html) with the shading in this [long-and-short flower study](https://burdastyle.ru/master-klassy/vyshivka/kak-vyshit-cvetok-gladyu-master-klass-dlya-nachinayushchih_27141/). Long-and-short stitches fan toward the tip. PetalPower keeps a crosswise fill. The [satin rows](../src/render/craft/satin.js) gradually change angle like [turned satin stitch](https://rsnstitchbank.org/stitch/turned-satin-stitch). They stop at each margin and resume across gaps in split tips. A moving highlight on each ply follows the direction of the thread.
+
+A [split stitch foundation](https://rsnstitchbank.org/stitch/split-stitch) usually sits under satin. For a visible border, the [edge renderer](../src/render/craft/stem-stitch.js) works a separate [stem stitch](https://rsnstitchbank.org/stitch/stem-stitch) over the finished shape. Stitches overlap by half a length on straight sections and shorten on tight turns. Set **Outline weight** to zero to leave the fill exposed.
+
+The [embroidery brush](../src/render/craft/embroidery.js) alternates diagonal [fishbone stitches](https://rsnstitchbank.org/stitch/fishbone-stitch) from the leaf tip toward the base. The sides cross at the midrib. Stem and vine wraps follow the local bend. The [French knots](https://rsnstitchbank.org/stitch/french-knot) at pollen and seed positions use a raised front wrap and a recessed center.
 
 ## Cut paper
 
@@ -24,7 +28,11 @@ The [pressed specimens](https://daisyshop.co.uk/dried-flowers/pressed-flowers) r
 
 Compare [Entagma's paper spiral construction](https://www.sidefx.com/tutorials/quilling-paper-spiral-mosaic/) and [paper-quilling-art](https://github.com/pissang/paper-quilling-art) with Azlina Abdul's [teardrop](https://azlina-lin.blogspot.com/2019/04/teardrop-swirl-quilling-flower-tutorial.html) and [marquise](https://azlina-lin.blogspot.com/2016/08/marquise-shaped-malaysian-flower.html) examples.
 
-The [rolled strip](../src/render/craft/paper.js) has an off-center eye and a raised paper edge. Pinching both ends forms a leaf. Earlier coils crossed through the front folds of the upright rose. Reserving the silhouette of each new petal keeps the holes open on transparent exports. The renderer fits coils to each individual stroke. It does not solve collisions in three dimensions.
+The [quilling renderer](../src/render/craft/quilling.js) follows the [eccentric coil and teardrop](https://www.paperquilling.ca/shop/index.php?main_page=quilling_basics) and the two pinches of a [marquise leaf](https://www.aic.sg/wp-content/uploads/2023/11/Art-Ageing-Wellbeing-Toolkit.pdf#page=68). Compare the space at each pinch with the [photographed petals](https://www.instructables.com/Small-and-Delicate-Quilled-Flowers/). The outer turn lies close to the casing. The inside turns can spread farther apart.
+
+The renderer measures each turn as a fraction of the available span between the two sampled edges. This applies the taper once. The inner windings smooth out small teeth and pleats. The last turn ends at the base. Broad leaves pair rows of [comb loops](https://www.crafts-beautiful.com/blog/9-of-the-easiest-quilling-tutorials-for-beginners) inside a set of binding strips. Flower disks follow the actual rim. Stalks use parallel strips.
+
+[Layer compositing](../src/render/stroke.js) reduces the visibility of lower layers inside each outline before painting the new strips. It applies the same attenuation to the shadow map. Empty areas stay transparent in a PNG. The default transmits 35% per overlapping shape at full stroke opacity. This percentage is a drawing convention. The renderer does not simulate collisions in three dimensions.
 
 ## Batik
 
