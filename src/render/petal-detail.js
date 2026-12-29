@@ -10,6 +10,7 @@ function pullWash(c, o, g, base, dark, draft) {
     water = Watercolor.amount(o);
   const r = randomSource((o.variation ? o.seed : 632) ^ 0x41c8);
   const n = draft ? 5 : 9;
+  const steps = g.steps ? Math.max(25, Math.ceil(g.steps / 2)) : 25;
   for (let j = 0; j < n; j++) {
     const lane = ((j + 0.35 + 0.3 * r()) / n) * 2 - 1,
       half = (1.2 + 0.9 * r() + water) / n;
@@ -19,8 +20,8 @@ function pullWash(c, o, g, base, dark, draft) {
       phase = r() * TAU;
     function path(offset, stop = end) {
       const points = [];
-      for (let k = 0; k <= 25; k++) {
-        const t = k / 25,
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps,
           s = start + t * (stop - start);
         const drift = bow * Math.sin(t * pi) + 0.035 * Math.sin(5 * t + phase);
         const width =

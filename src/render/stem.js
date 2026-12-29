@@ -1,4 +1,5 @@
 import { TAU, clamp, dist, mix, randomSource } from '../core/math.js';
+import { smoothContour } from './ink-contour.js';
 import { contour, linePoints, loadedBrush } from './marks.js';
 import { gradient, shape } from './canvas.js';
 import { leafPaint } from './leaf.js';
@@ -9,7 +10,8 @@ import { petalMarks, pullWash, washEdge } from './petal-detail.js';
 // A stem, the runner of a vine and the stalk of a compound leaf all have
 // a tapered ribbon. Paint it separately so clips never span its leaflets.
 function paintStalk(c, o, frame, draft) {
-  const { len, stalk: edge } = frame;
+  const { len, stalk } = frame;
+  const edge = o.mode === 6 ? smoothContour(stalk, true) : stalk;
   const pt = (t, u) => frame.pt(clamp(t), u);
   const color = o.color,
     seed = o.variation ? o.seed : 632;
@@ -23,6 +25,7 @@ function paintStalk(c, o, frame, draft) {
     w: width / len,
     mark: 'leaf',
     shaft: true,
+    steps: frame.steps,
     detailSeed: seed,
     r,
     form: { reach: 0, pleats: 0, phase: r() * TAU },
@@ -30,7 +33,7 @@ function paintStalk(c, o, frame, draft) {
   if (usesOwnFill(o.mode)) return technique(c, o, g, draft);
   const shadow = mix(color, '#092734', 0.54);
   const light = mix(color, '#eef2a1', 0.62);
-  const rim = (side) => linePoints(pt, 0, 1, side, 0, 0, 80);
+  const rim = (side) => linePoints(pt, 0, 1, side, 0, 0, frame.steps ?? 80);
   if (o.mode === 2) {
     contour(c, edge, shadow);
     contour(c, rim(-1).concat(rim(0.56).reverse()), color);
@@ -41,7 +44,7 @@ function paintStalk(c, o, frame, draft) {
     shape(c, edge, mix(color, '#fffdf4', 0.48));
     return technique(c, o, g, draft);
   }
-  const base = gradient(c, pt(0, 0), pt(1, 0), [
+  const base = dist(pt(0), pt(1)) < 1 ? color : gradient(c, pt(0), pt(1), [
     [0, shadow],
     [0.38, color],
     [0.88, mix(color, light, 0.38)],

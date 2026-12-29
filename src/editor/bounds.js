@@ -1,6 +1,6 @@
 import { sprayMargin, dripMargin } from '../render/graffiti.js';
 import { shadowReach } from '../model/shadows.js';
-import { dist } from '../core/math.js';
+import { dist, pointBounds } from '../core/math.js';
 import { S } from './canvases.js';
 import { studio } from './state.js';
 import { centerBox } from '../geometry/center.js';
@@ -16,16 +16,9 @@ function bounds(o) {
             ...o,
             mode: 2,
           }).edge;
-    const xs = edge.map((p) => p[0]),
-      ys = edge.map((p) => p[1]);
     // Include ink texture, outlines and the antialiasing fringe.
     const pad = 12 + Math.ceil(0.016 * dist(o.points[0], o.points.at(-1)));
-    boxes.set(o, [
-      Math.floor(Math.min(...xs)) - pad,
-      Math.floor(Math.min(...ys)) - pad,
-      Math.ceil(Math.max(...xs)) + pad,
-      Math.ceil(Math.max(...ys)) + pad,
-    ]);
+    boxes.set(o, pointBounds(edge, pad));
   }
   return boxes.get(o);
 }

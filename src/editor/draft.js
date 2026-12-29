@@ -1,5 +1,6 @@
 import { redRose } from '../catalog/rose.js';
-import { dist } from '../core/math.js';
+import { drawable, fitRunner } from '../geometry/runner.js';
+import { nearest } from './snapping.js';
 import { S, dc, draft } from './canvases.js';
 import { bladePaths, centerPaths } from './picking.js';
 import { paint } from './render.js';
@@ -15,7 +16,7 @@ const mask = surface(draft.width, draft.height),
 function paintDraft(a, o) {
   dc.clearRect(0, 0, S, S);
   if (!o) return;
-  if (o.kind !== 'center' && dist(o.points[0], o.points.at(-1)) < 3) return;
+  if (o.kind !== 'center' && !drawable(o)) return;
   paint(dc, o, 0.5, true);
   if (a.insert === studio.items.length) return;
   if (!a.masked) {
@@ -42,6 +43,13 @@ function paintDraft(a, o) {
 }
 function fittedStroke(a, tap) {
   let o = a.o;
+  if (o.freehand) {
+    // Snap only the current tip. Passing a flower must not pull the
+    // permanent path toward its base while drawing beyond it.
+    const samples = o.points.slice();
+    if (o.kind === 'stem' && !tap) samples[samples.length - 1] = nearest(samples.at(-1), 'stem');
+    return { ...o, points: fitRunner(samples) };
+  }
   if (tap && a.cupBase)
     o = {
       ...o,

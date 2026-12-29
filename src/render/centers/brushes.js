@@ -1,3 +1,4 @@
+import { smoothContour } from '../ink-contour.js';
 import { markerFill } from '../marker.js';
 import { centerFill, finishDab, finishFold } from './materials.js';
 import { centerSpec } from '../../catalog/species.js';
@@ -23,7 +24,8 @@ function centerBrushes(c, o, draft = false) {
     variation = 0.56 + v * 0.65;
   const dark = mix(col, '#240d28', 0.69),
     light = mix(col, '#fff7ba', 0.63);
-  const water = o.mode === 0,
+  const pen = o.mode === 6,
+    water = o.mode === 0,
     pencil = o.mode === 1 || o.mode === 7,
     oil = o.mode === 3,
     vector = o.mode === 2;
@@ -43,7 +45,7 @@ function centerBrushes(c, o, draft = false) {
     // must never move the perimeter of a later mark.
     const grain = randomSource(Math.floor(brushSeeds() * 4294967296));
     const small = width * R < 7,
-      n = o.mode === 5 && !small ? 32 : small ? 7 : 16,
+      n = (pen || o.mode === 5) && !small ? 32 : small ? 7 : 16,
       phase = grain() * TAU;
     const shade = mix(ink, '#260e29', 0.52),
       glint = mix(ink, '#fffdee', 0.65);
@@ -62,7 +64,8 @@ function centerBrushes(c, o, draft = false) {
       return list;
     }
     const area = (a, b, rough = 0) => path(a, 0, 1, rough).concat(path(b, 1, 0, rough));
-    const rim = area(-1, 1, vector || o.mode === 5 ? 0 : pencil ? 0.065 : 0.11);
+    const raw = area(-1, 1, vector || pen || o.mode === 5 ? 0 : pencil ? 0.065 : 0.11);
+    const rim = pen ? smoothContour(raw, thread || small) : raw;
     if (o.mode === 5 && width * R >= 4)
       return markerFill(c, o, rim, ink, Math.atan2(-dy, -dx), grain, alpha);
     fill(rim, centerFill(c, o, ink, p, q, width * R), alpha * (water ? 0.61 : pencil ? 0.79 : 1));
@@ -123,8 +126,9 @@ function centerBrushes(c, o, draft = false) {
       p[1] + size * R * u * Math.sin(a) + v * (q[1] - p[1]),
     ];
     const pts = [];
-    for (let j = 0; j < 11; j++) {
-      const t = (TAU * j) / 11,
+    const steps = pen ? (packed ? 16 : 32) : 11;
+    for (let j = 0; j < steps; j++) {
+      const t = (TAU * j) / steps,
         d = 1 + 0.16 * Math.sin(3 * t + b) + 0.07 * Math.cos(5 * t - b);
       pts.push(point(d * Math.cos(t), d * Math.sin(t)));
     }
@@ -188,7 +192,7 @@ function centerBrushes(c, o, draft = false) {
     const low = mix(ink, '#240d2d', depth),
       high = mix(ink, '#fff0a2', depth * 0.84);
     if (!water && !vector) {
-      const ring = outline(1, 0),
+      const ring = pen ? smoothContour(outline(1, 0)) : outline(1, 0),
         width = radius * R;
       if (o.mode === 5) return markerFill(c, o, ring, ink, rot, grain);
       fill(ring, centerFill(c, o, ink, ring[51], ring[11], width));

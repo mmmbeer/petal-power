@@ -10,6 +10,8 @@
 4. Tap the ring at the base four times to place the remaining petals. Follow the hint below the paper for the center. For freehand petals, turn snapping off and draw each stroke yourself.
 5. Select **Stem** and drag from below the flower toward its base. Choose **Leaf** and drag out from the stem. The selected species determines the leaf shape and center.
 
+With **Stem** or **Vine**, keep dragging to draw turns, loops and switchbacks as one layer. PetalPower adds points as you go. Lift to finish the stroke.
+
 For a tulip, draw upward from the bottom of the cup. Tap the guide for the side petals. Choose **Center** and tap the cup or drag from its base toward the rim. The stamens sit behind the side petals.
 
 ## Paint an upright red rose
@@ -49,7 +51,8 @@ The studio saves each style’s settings with your drawing. Switching styles pre
 [![A selected cosmos petal with two white bend points, end handles, and its highlighted layer](images/layers.jpg)](images/layers.jpg)
 
 - Choose **Select** and click a stroke. Choose its row in **Layers** if another part covers it. On smaller screens, open **Edit layers**.
-- Drag the part to move it. Drag an end to change the length or angle. Pull either white point sideways to bend the stroke.
+- Drag the part to move it. Drag an end to change the length or angle. Pull either white point sideways to bend a petal.
+- On a new stem or vine, drag any point in any direction to adjust that section. Zoom in to reveal points that are close together.
 - Drag a row by its dotted handle. The top row paints last, in front of everything below it.
 - Check **Reorder whole flower** to move petals and their center together in the stack. Deleting still removes only the selected part.
 - Click **Delete** or press Delete or Backspace. Undo restores the part and its layer position.

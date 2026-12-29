@@ -1,5 +1,5 @@
 import { redRose } from '../catalog/rose.js';
-import { clamp, pi } from '../core/math.js';
+import { clamp, dist, pi } from '../core/math.js';
 import { axis } from '../geometry/axis.js';
 
 // Edits are relative to the original gesture. Keep its pressure-independent
@@ -7,7 +7,10 @@ import { axis } from '../geometry/axis.js';
 function direction(o) {
   if (o.kind === 'center') return o.angle ?? -pi / 2;
   const [x, y] = o.points[0],
-    [X, Y] = o.points.at(-1);
+    tip = o.points.at(-1);
+  const [X, Y] = o.freehand && dist(o.points[0], tip) < 1
+    ? o.points.find(p => dist(p, o.points[0]) >= 1) ?? tip
+    : tip;
   return Math.atan2(Y - y, X - x);
 }
 function degrees(o) {
@@ -51,6 +54,14 @@ function reshape(o, handle, delta) {
       radius: clamp(Math.hypot(x, y), 6, centerLimit(o)),
       angle: Math.atan2(y, x),
     };
+  }
+  if (o.freehand) {
+    const index = handle === 'base' ? 0 : handle === 'tip' ? o.points.length - 1 : Number(handle.slice(4));
+    const points = o.points.slice();
+    if (!points[index]) return o;
+    points[index] = shift(points[index]);
+    if (!points.some(p => dist(p, points[0]) >= 3)) return o;
+    return { ...o, points };
   }
   if (handle === 'bend1' || handle === 'bend2') {
     const { len, dx, dy } = axis(o.points);

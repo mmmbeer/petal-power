@@ -85,11 +85,13 @@ function refreshEditor(rebuild = true) {
     return;
   }
   $('#selectedName').replaceChildren(chip(o), partName(o));
-  $('#editHelp').textContent = o.cupCenter
-    ? 'Drag the base to move. Drag the tip to resize and turn.'
-    : o.kind === 'center'
-      ? 'Drag the middle to move. Drag the outer point to resize and turn.'
-      : 'Drag the ends to change length and direction. Pull the white points sideways to bend. Zoom in for short strokes.';
+  $('#editHelp').textContent = o.freehand
+    ? 'Drag a point to reshape that section. Zoom in to see closely spaced points.'
+    : o.cupCenter
+      ? 'Drag the base to move. Drag the tip to resize and turn.'
+      : o.kind === 'center'
+        ? 'Drag the middle to move. Drag the outer point to resize and turn.'
+        : 'Drag the ends to change length and direction. Pull the white points sideways to bend. Zoom in for short strokes.';
   $('#groupLabel').hidden = flowerParts(studio.items, o).length < 2;
   if ($('#groupLabel').hidden) groupBox.checked = false;
   syncControls();

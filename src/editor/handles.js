@@ -71,6 +71,19 @@ function drawGuides() {
       start[1] + Math.sin(angle) * o.radius,
     ];
     line([start, studio.handles.radius], 'spine');
+  } else if (g.controls) {
+    line(g.path, 'spine');
+    studio.handles.tip = o.points.at(-1);
+    studio.handles.base = start;
+    const visible = [start, studio.handles.tip];
+    for (let i = 1; i < g.controls.length - 1; i++) {
+      const p = g.controls[i];
+      // Reveal close controls on zoom without covering the endpoints.
+      if (visible.every(q => dist(p, q) > 12 * unit)) {
+        studio.handles['bend' + i] = p;
+        visible.push(p);
+      }
+    }
   } else {
     studio.handles.base = start;
     studio.handles.tip = o.points.at(-1);

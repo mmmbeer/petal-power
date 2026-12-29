@@ -23,3 +23,16 @@ function interpolate(a, b, t) {
 }
 
 export { TAU, clamp, dist, interpolate, mix, pi, randomSource };
+
+// A long vine can have more outline vertices than a single JS call accepts.
+export function pointBounds(points, pad = 0) {
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const [x, y] of points) {
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x);
+    bottom = Math.max(bottom, y);
+  }
+  return [Math.floor(left) - pad, Math.floor(top) - pad,
+    Math.ceil(right) + pad, Math.ceil(bottom) + pad];
+}

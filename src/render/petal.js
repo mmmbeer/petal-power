@@ -1,3 +1,4 @@
+import { smoothContour } from './ink-contour.js';
 import { dryEdge, hatchSurface } from './dry-media.js';
 import { paintRose } from './rose.js';
 import { technique, usesOwnFill } from './techniques.js';
@@ -15,6 +16,7 @@ function renderPetal(c, o, g, draft = false) {
   if (g.parts) return paintStem(c, o, g, draft);
   if (g.mark === 'leaf') return leafPaint(c, o, g, draft);
   if (usesOwnFill(o.mode)) return technique(c,o,g,draft);
+  if (o.mode === 6) g = { ...g, edge: smoothContour(g.edge) };
   if (g.rose) {
     paintRose(c, o, g, draft);
     if (o.mode >= 4) technique(c, o, g, draft);
@@ -109,7 +111,7 @@ function renderPetal(c, o, g, draft = false) {
     } else if (water) {
       const ink = mix(color, '#54143e', 0.46);
       for (const side of [left, right]) washEdge(c, o, side, ink, L, r);
-    } else if (!oil) shape(c, edge, dark, 0.47, Math.min(1.85, L * 0.0028));
+    } else if (!oil && o.mode !== 6) shape(c, edge, dark, 0.47, Math.min(1.85, L * 0.0028));
   }
 }
 

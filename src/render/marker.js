@@ -1,5 +1,5 @@
 import { clamp, mix, pi, randomSource } from '../core/math.js';
-import { markerContour, nibPath } from './marker-contour.js';
+import { smoothContour, nibPath } from './ink-contour.js';
 import { markerPaths } from './marker-paths.js';
 import { gradient, shape } from './canvas.js';
 import { linePoints } from './marks.js';
@@ -66,7 +66,7 @@ function nibMarks(c, { at }, color, deep, alpha, r) {
 // The pale ground isolates the new mark from earlier petals. Subsequent
 // translucent chisel passes build up the ink twice only where they overlap.
 function paintMarker(c, o, raw, color, angle, r, alpha, base, maxRim, shaft = false) {
-  const edge = markerContour(raw, shaft);
+  const edge = smoothContour(raw, shaft);
   const bleed = (o.bleed ?? 100) / 100;
   const { passes, step } = markerPaths(raw, angle + .05 + .31 * r(), r, o.overlap);
   const { shadow, deep } = pigments(color);

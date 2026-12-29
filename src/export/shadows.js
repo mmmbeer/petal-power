@@ -1,3 +1,4 @@
+import { pointBounds } from '../core/math.js';
 import { shadowOffset, shadowBlur, shadowReach } from '../model/shadows.js';
 
 // Use editable layer references in each mask. Restrict the blur and the
@@ -7,11 +8,7 @@ export function svgShadows(settings) {
   const [dx, dy] = shadowOffset(settings);
   return (o, points) => {
     const id = prior.length;
-    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
-    const x = Math.floor(Math.min(...xs)) - shadowReach;
-    const y = Math.floor(Math.min(...ys)) - shadowReach;
-    const X = Math.ceil(Math.max(...xs)) + shadowReach;
-    const Y = Math.ceil(Math.max(...ys)) + shadowReach;
+    const [x, y, X, Y] = pointBounds(points, shadowReach);
     const below = prior.filter(b => b.x < X && b.X > x && b.y < Y && b.Y > y);
     prior.push({ id, x, y, X, Y });
     if (!below.length || !settings.strength || o.castShadow === false) return '';
