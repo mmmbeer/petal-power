@@ -7,7 +7,8 @@ import { dryEdge, hatchSurface } from './dry-media.js';
 import { mix, pi, randomSource } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
 import { contour, lead, loadedBrush, linePoints, sweepMark } from './marks.js';
-import { petalMarks, pullWash } from './petal-detail.js';
+import { petalMarks } from './petal-pigments.js';
+import { pullWash } from './petal-detail.js';
 
 // Project a rolled edge into the shallow ellipse visible inside the bud.
 export function coil(c, o, point, length) {

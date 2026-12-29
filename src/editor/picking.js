@@ -1,3 +1,4 @@
+import { outlineKey, outlineMode } from './outline.js';
 import { dist } from '../core/math.js';
 import { bounds } from './bounds.js';
 import { ctx } from './canvases.js';
@@ -10,8 +11,9 @@ function centerPaths(o) {
   // Use the actual painted shapes, so an eraser can reach between stamens.
   const leading = studio.mode === 8 ? studio.options[8]?.leading : undefined;
   const graffiti = studio.mode === 9 ? studio.options[9]?.graffiti : undefined;
+  const paper = studio.mode === 11 ? studio.options : undefined;
   const cached = hitPaths.get(o);
-  if (cached?.mode !== studio.mode || cached?.leading !== leading || cached?.graffiti !== graffiti) {
+  if (cached?.mode !== studio.mode || cached?.paper !== paper || cached?.leading !== leading || cached?.graffiti !== graffiti) {
     const fills = [],
       lines = [];
     let path;
@@ -43,6 +45,8 @@ function centerPaths(o) {
       {
         ...o,
         mode: studio.mode,
+        ...paper?.[11],
+        paperLight: paper?.shadow?.angle,
         leading,
         graffiti,
       },
@@ -51,6 +55,7 @@ function centerPaths(o) {
     hitPaths.set(o, {
       fills,
       lines,
+      paper,
       mode: studio.mode,
       leading,
       graffiti,
@@ -70,11 +75,12 @@ function centerHit(o, p) {
   ctx.restore();
   return hit;
 }
-function bladePaths(o) {
+function bladePaths(item) {
+  const o = outlineKey(item);
   if (!hitPaths.has(o)) {
     const geo = petalGeometry({
       ...o,
-      mode: 2,
+      mode: outlineMode(),
     });
     const shapes = geo.parts ? [geo.stalk, ...geo.parts.map((g) => g.edge)] : [geo.edge];
     hitPaths.set(

@@ -1,3 +1,4 @@
+import { paperPicker } from './paper-picker.js';
 import { onRangeCommit } from './range-commit.js';
 import { defaultShadow } from '../model/shadows.js';
 import { modes, snapshot, studio } from '../editor/state.js';
@@ -31,6 +32,7 @@ function makeControl([key, name]) {
   const input = document.createElement('input');
   input.id = 'style-' + key;
   input.setAttribute('aria-label', name);
+  if (key === 'paperType') return paperPicker(input, name, commit);
   if (key === 'overpaint') return overpaintPicker(input, name, commit);
   const label = document.createElement('label');
   const output = document.createElement('output');

@@ -5,7 +5,8 @@ import { gradient, shape } from './canvas.js';
 import { leafPaint } from './leaf.js';
 import { technique, usesOwnFill } from './techniques.js';
 import { dryEdge, hatchSurface } from './dry-media.js';
-import { petalMarks, pullWash, washEdge } from './petal-detail.js';
+import { petalMarks } from './petal-pigments.js';
+import { pullWash, washEdge } from './petal-detail.js';
 
 // A stem, the runner of a vine and the stalk of a compound leaf all have
 // a tapered ribbon. Paint it separately so clips never span its leaflets.

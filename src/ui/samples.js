@@ -73,7 +73,9 @@ function samplePart(id, part, can, color = naturalColors(id)[part]) {
       im = c.getImageData(-pad, -pad, can.width + 2 * pad, can.height + 2 * pad);
     const data = Media.finish({
       mode: studio.mode,
-      options: studio.options[studio.mode],
+      options: studio.mode === 3
+        ? { ...studio.options[3], angle: studio.options.shadow?.angle }
+        : studio.options[studio.mode],
       pixels: im.data,
       w: im.width,
       h: im.height,
@@ -108,6 +110,7 @@ function queueSamples() {
 // Refresh the selected specimen first. Only render other thumbnails when visible.
 function sampleStyle() {
   return studio.mode + ':' + JSON.stringify(studio.options[studio.mode]) +
+    (studio.mode === 11 || studio.mode === 3 ? ':' + (studio.options.shadow?.angle ?? 45) : '') +
     (studio.mode === 0 ? ':' + $('#brushWater').value : '');
 }
 function refreshSpecimen(target, kind, id, color) {

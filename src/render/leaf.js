@@ -112,14 +112,14 @@ function leafPaint(c, o, g, draft) {
       };
       const tone = grain() < (s === face ? 0.65 : 0.41) ? (grain() < 0.28 ? pale : lit) : dark;
       if (oil) {
-        const width = 0.012 + 0.052 * grain();
+        const width = .024 + .088 * grain();
         loadedBrush(
           c,
           (t, v) => flow(t, width * v),
           L * width,
-          mix(color, tone, 0.75),
-          dark,
-          lit,
+          mix(color, tone, .66),
+          mix(color,dark,.81),
+          mix(color,lit,.87),
           grain,
           draft,
           0.96,
@@ -131,13 +131,25 @@ function leafPaint(c, o, g, draft) {
           },
           (_, k) => flow(k / 14),
         );
-        if (pencil) lead(c, pts, tone, 0.63 + 0.78 * grain(), 0.22 + grain() * 0.32, grain);
-        else sweepMark(c, pts, L * (0.018 + 0.079 * grain()), tone, 0.07 + grain() * 0.16, o.mode);
+        if (pencil) {
+          const pressure = .17 + grain() * .28;
+          lead(c, pts, tone, .68 + .73 * grain(), pressure, grain);
+          if (!minor) {
+            const gap = (.84+grain())/L;
+            const lines = pts.map((_,k) => flow(k/14,gap*(1+.31*Math.sin(k*.42))));
+            lead(c, lines.slice(1,13), tone, .41+.37*grain(), pressure+.13, grain);
+          }
+        } else sweepMark(c, pts, L * (0.018 + 0.079 * grain()), tone, 0.07 + grain() * 0.16, o.mode);
       }
     }
   }
   if (pencil) hatchSurface(c, g, g.detailSeed, o.mode, draft);
   function vein(pts, width, strength, main = false) {
+    if (oil && !main) {
+      if (pts.length > 4) sweepMark(c, pts.slice(0,Math.ceil(pts.length*.78)),
+        L*width*2.4,lit,strength*.41,3);
+      return;
+    }
     const size = L * width * (pencil ? 0.83 : water ? 0.89 : 1);
     // Pigment gathers below the ridge. Preserve a fine paper-colored crest.
     if (!minor || main) {

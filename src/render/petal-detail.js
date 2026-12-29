@@ -1,8 +1,8 @@
 // Lay overlapping pulls of a loaded brush in blade coordinates. The wash
 // widens as the tuft opens. Separated hairs leave broken ends as it lifts.
-import { TAU, clamp, mix, pi, randomSource } from '../core/math.js';
+import { TAU, mix, pi, randomSource } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
-import { lead, loadedBrush, sweepMark } from './marks.js';
+import { lead, sweepMark } from './marks.js';
 import { Watercolor } from '../wash/dry.js';
 
 function pullWash(c, o, g, base, dark, draft) {
@@ -48,74 +48,7 @@ function pullWash(c, o, g, base, dark, draft) {
     }
   }
 }
-function petalMarks(c, g, base, dark, white, mode, draft) {
-  const {
-    pt,
-    len: L,
-    color,
-    r,
-    w,
-    form: { reach, phase, pleats },
-  } = g;
-  const pencil = mode === 1,
-    oil = mode === 3;
-  const breadth = L * w;
-  const count = pencil
-    ? clamp(Math.round(breadth * 1.45), 25, 365)
-    : clamp(Math.round(breadth * .18), 14, 43);
-  const n = Math.ceil(count * (draft ? 0.31 : 1));
-  // Work in bands of related hue. A second pass deepens the attachment,
-  // leaving the convex face lighter and the rolled edge in half shadow.
-  for (let i = 0; i < n; i++) {
-    const pass = i % 3,
-      u = ((i * 0.618034 + r() * 0.036) % 1) * 2 - 1;
-    const start = pass === 0 ? 0.02 + r() * 0.17 : pass === 1 ? 0.22 + r() * 0.47 : 0.57 + r() * 0.32;
-    const end = Math.min(0.998, start + (pass === 2 ? 0.25 : 0.38) + r() * 0.27);
-    const bow = (r() - .5) * (oil ? .25 : .07);
-    const turn = (r() - .5) * (oil ? .36 : .074);
-    const path = (t, offset = 0) =>
-      pt(start + (end - start) * t, u + turn * t + bow * Math.sin(pi * t) + offset);
-    const fold = Math.sin(phase + u * (4 + pleats) * 2.82) * 0.11;
-    const highlight = 0.25 + fold + 0.39 * Math.exp(-((u + 0.39) ** 2) / 0.12) - 0.22 * Math.abs(u);
-    const tint = pass === 0 && reach ? mix(base, color, clamp(0.33 + start / reach)) : color;
-    const high = r() < highlight;
-    const pigment = high
-      ? mix(tint, white, (oil ? 0.18 : 0.33) + r() * (oil ? 0.43 : 0.49))
-      : mix(tint, dark, 0.09 + r() * 0.67);
-    if (oil) {
-      // Broad, skewed brush faces pick up warm highlights on the
-      // convex side and the darker underpainting at each turn.
-      const width = .12 + r() * .23;
-      const skew = (r() - .5) * .18;
-      const load = mix(pigment, high ? '#ffebbd' : '#481532', .04 + .15 * r());
-      loadedBrush(
-        c,
-        (t, s) => path(clamp(t + skew*s), width * s),
-        width * breadth,
-        load,
-        mix(load, mix(dark, '#481532', .35), .65),
-        mix(load, white, .4),
-        r,
-        draft,
-      );
-    } else if (pencil) {
-      const steps = draft ? 9 : 21;
-      const drift = (r() - 0.5) * 0.034;
-      const pts = Array.from(
-        {
-          length: steps + 1,
-        },
-        (_, k) => path(k / steps, drift * Math.sin(((pi * k) / steps) * 1.8)),
-      );
-      const pressure = clamp(.25 + .34*r() + .19*u*u + (pass === 0 ? .16 : 0));
-      const pencilInk = high ? pigment : mix(pigment, '#5c193b', pressure*.25);
-      lead(c, pts, pencilInk, .42 + .94 * r(), pressure, r);
-    }
-  }
-}
-
-export { petalMarks, pullWash };
-
+export { pullWash };
 // A drying edge leaves broken deposits where the wash meets the paper.
 export function washEdge(c, o, pts, ink, L, r) {
   const wet = Watercolor.amount(o);

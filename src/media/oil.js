@@ -25,8 +25,8 @@ function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100, angl
       yy[i] = gy * gy;
       const X = x + x0 - pad,
         Y = y + y0 - pad;
-      fleck[i] = .72 * (paperNoise(X / 2.4, Y / 2.4, 174) - .5)
-        + .48 * (paperNoise(X / 5.4, Y / 5.4, 922) - .5) + .12 * (grain(X, Y, 341) - .5);
+      fleck[i] = .32 * (paperNoise(X / 2.4, Y / 2.4, 174) - .5)
+        + .35 * (paperNoise(X / 5.4, Y / 5.4, 922) - .5) + .065 * (grain(X, Y, 341) - .5);
     }
   for (const field of [xx, xy, yy]) integrate(field, w);
   // Principal axes of a local structure tensor. Blend in a gentle curving
@@ -91,7 +91,10 @@ function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100, angl
       // strands laid over the underpainting. Crown the brighter deposits.
       const normal = Math.round(dx[i]*2)*w - Math.round(dy[i]*2);
       const ridge = (2*l[i] - l[i-normal] - l[i+normal]) / 255;
-      const body = .39 + .58*z + (R+G+B)/1420 + .54*Math.max(-.3, Math.min(.45, ridge));
+      // Short steep ridges on top of a wider bead of wet paint.
+      const shoulder = (2*l[i]-l[i-2*normal]-l[i+2*normal])/510;
+      const body = .31 + .57*z + (R+G+B)/1510
+        + .49*Math.max(-.3, Math.min(.42, ridge)) + .48*Math.max(-.24,shoulder);
       relief[i] = depth / 100 * Math.max(.06, body) * p[k+3]/255;
       if (x < pad || x >= w - pad || y < pad || y >= h - pad) continue;
       const j = 4 * ((y - pad) * width + x - pad);
@@ -111,8 +114,8 @@ function oil(p, out, w, h, pad, x0, y0, { relief: depth = 100, gloss = 100, angl
       const inv = 1 / Math.sqrt(1 + u * u + v * v);
       const d = lx * u + ly * v,
         light = (1 + 0.92 * d) * inv;
-      const shine = (gloss / 100) * 53 * Math.max(0, (0.936 + 0.352 * d) * inv) ** 51;
-      for (let c = 0; c < 3; c++) out[j + c] = out[j + c] * (0.36 + 0.62 * light) + shine;
+      const shine = (gloss / 100) * 86 * Math.max(0, (.922 + .387 * d) * inv) ** 48;
+      for (let c = 0; c < 3; c++) out[j + c] = out[j + c] * (0.29 + 0.70 * light) + shine;
     }
 }
 

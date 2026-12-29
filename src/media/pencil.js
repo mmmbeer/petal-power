@@ -17,7 +17,7 @@ function pencil(p, out, w, h, pad, x0, y0, { grain: texture = 100, pressure: for
       // Fixed pulp and finer fibres. A crossing stroke fills the same
       // depressions as the previous pass. Light pressure skips the valleys.
       const tooth = .5 + texture / 100 * (
-        .55 * grain(X,Y,22) + .29 * paperNoise(X/2.1,Y/2.1,876)
+        .39 * grain(X,Y,22) + .45 * paperNoise(X/2.1,Y/2.1,876)
         + .16 * paperNoise((X+.26*Y)/5.8,Y/1.1,61) - .5);
       const local = (l[i-2]+l[i+2]+l[i-2*w]+l[i+2*w]-4*l[i])/255;
       const track = Math.max(-.42, Math.min(.42, local));
@@ -25,7 +25,7 @@ function pencil(p, out, w, h, pad, x0, y0, { grain: texture = 100, pressure: for
         (force / 100) * (0.18 + tone * 0.9 + edge * 0.17 + .47*track + 0.13 * (paperNoise(X / 9, Y / 9, 781) - 0.5)),
       );
       const gap = unit((tooth - .35 - .39 * pressure) * 3.6);
-      const density = Math.max(.42 + .34*pressure, unit(.75 + .28 * pressure - (.32 - .11*pressure)*gap - .12*(tooth-.5)));
+      const density = Math.max(.42 + .34*pressure, unit(.75 + .28 * pressure - (.40 - .23*pressure)*gap - .12*(tooth-.5)));
       // Bind like pigments together in the heavily worked areas. Do not
       // pull color from a different surface or transparent paper.
       let rr = 0,
@@ -39,12 +39,12 @@ function pencil(p, out, w, h, pad, x0, y0, { grain: texture = 100, pressure: for
         bb += weight * p[4 * z + 2];
         total += weight;
       }
-      const amount = (0.14 * pressure * (1 - edge)) / (total || 1);
-      const value = 1.025 - .1*edge - .09*pressure - .18*track + .29*(tooth-.5);
+      const amount = (0.36 * pressure**2 * (1 - edge)) / (total || 1);
+      const value = 1.018 - .054*edge - .07*pressure - .14*track + (.34-.21*pressure)*(tooth-.5);
       for (let c = 0; c < 3; c++) {
         const channel = p[k + c],
           adjacent = c === 0 ? rr : c === 1 ? gg : bb;
-        out[j + c] = (channel + amount * (adjacent - total * channel) + 0.16 * (channel - l[i])) * value;
+        out[j + c] = (channel + amount * (adjacent - total * channel) + (.09+.15*pressure) * (channel - l[i])) * value;
       }
       out[j + 3] = p[k + 3] * density;
     }

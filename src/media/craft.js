@@ -21,6 +21,8 @@ function fissure(x,y,density,wet) {
 function material(mode) {
   return (p,out,w,h,pad,x,y,options={}) => {
     const lum = light(p);
+    const pulp = options.paperType === 'construction';
+    const texture = (options.paperTexture ?? 100) * .01;
     const { sheen=100, paperHeight=100, dryness=100, fading=100,
       cracks=100, dye=100, pigment=100, bristles=100 } = options;
     for(let j=pad,k=0;j<h-pad;j++) for(let i=pad;i<w-pad;i++,k+=4) {
@@ -39,7 +41,15 @@ function material(mode) {
           break;
         }
         case 11:
-          delta=grainy*12+(paperNoise(X*.28,Y*.48,31)-.5)*8+21*slope-rim*6;
+          // The cut pieces carry their own fibers. Resolve the finer tooth
+          // here at output resolution, without embossing every color change.
+          delta = (grainy * (pulp ? 22 : 12) + (paperNoise(X*.63,Y*.54,31)-.5) *
+            (pulp ? 18 : 9)) * texture + 5*slope - 2*rim;
+          if (pulp) {
+            sat = .91;
+            gain = .967;
+            delta += 7;
+          }
           break;
         case 12: {
           const stain=paperNoise(X/47,Y/46,481)*.6+paperNoise(X/11,Y/12,994)*.4;

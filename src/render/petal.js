@@ -7,7 +7,8 @@ import { mix } from '../core/math.js';
 import { gradient, shape } from './canvas.js';
 import { leafPaint } from './leaf.js';
 import { contour, linePoints } from './marks.js';
-import { petalMarks, pullWash, washEdge } from './petal-detail.js';
+import { petalMarks } from './petal-pigments.js';
+import { pullWash, washEdge } from './petal-detail.js';
 import { paintThroat } from './pigment.js';
 import { paintStem } from './stem.js';
 import { paintSurface } from './surface.js';
@@ -66,9 +67,9 @@ function renderPetal(c, o, g, draft = false) {
       pencil
         ? gradient(c, origin, tip, [
             [0, mix(base, shade, 0.41)],
-            [0.38, mix(color, white, 0.24)],
-            [0.71, mix(color, white, 0.33)],
-            [1, mix(color, shade, 0.46)],
+            [0.32, mix(color, shade, .12)],
+            [0.68, mix(color, white, .56)],
+            [1, mix(color, white, .20)],
           ])
         : oil
           ? gradient(c, origin, tip, [
@@ -83,7 +84,7 @@ function renderPetal(c, o, g, draft = false) {
     c.save();
     c.clip();
     // Uneven pooling along the margins and a pale curled lip.
-    for (let sign of [-1, 1]) {
+    if (!oil && !pencil) for (let sign of [-1, 1]) {
       let e = sign === -1 ? left : right;
       for (let i = 0; i < 9; i++) {
         let t = i / 9;
@@ -106,7 +107,7 @@ function renderPetal(c, o, g, draft = false) {
   if (!vector) {
     if (pencil) {
       for (const side of [left, right]) {
-        dryEdge(c, side, mix(dark, '#3b1433', .31), L, r);
+        dryEdge(c, side, mix(color, '#36142c', .37), L, r);
       }
     } else if (water) {
       const ink = mix(color, '#54143e', 0.46);

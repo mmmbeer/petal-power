@@ -1,6 +1,14 @@
-# Comparing six illustration techniques
+# Comparing illustration techniques
 
-Use the [illustration settings](guide.md#choose-a-finish) to compare the same drawing across media. The [renderers](../src/render/craft/index.js) use the stroke paths, colors and seeds in the drawing. No photos, precomputed textures or third-party drawing engines ship with these techniques. The links below document the research, code and physical examples used for comparison.
+Use the [illustration settings](guide.md#choose-a-finish) to compare the same drawing across media. The [renderers](../src/render/) use the stroke paths, colors and seeds in the drawing. No photos, precomputed textures or third-party drawing engines ship with these techniques. The links below document the research, code and physical examples used for comparison.
+
+## Oil paint
+
+Look at the curved strokes and short ridges along the petals in [Blooming Bouquet](https://montcarta.com/products/blooming-bouquet-textured-floral-oil-painting). In PetalPower, [broad strokes](../src/render/petal-pigments.js) lay down mixed color from the tip inward. Shorter strokes cross the joins. The [brush](../src/render/marks.js) spreads at contact and separates into tufts as it lifts. The [oil finish](../src/media/oil.js) estimates paint height from the ridges across those strokes. The shadow direction determines which side catches the light.
+
+## Colored pencil
+
+Compare the pale margins and dark folds in [Neha Subramaniam’s Stargazer Lily](https://www.skillshare.com/en/classes/stargazer-lily-colored-pencil-tutorial/1384484211). Each [group of pencil strokes](../src/render/petal-pigments.js) follows the bend of the petal. Shorter strokes work back into the throat. The [paper finish](../src/media/pencil.js) leaves small gaps at light pressure. Heavier pressure fills them and blends nearby pigment to simulate burnishing.
 
 ## Embroidery
 
@@ -16,7 +24,9 @@ The [embroidery brush](../src/render/craft/embroidery.js) alternates diagonal [f
 
 [3D paper-cut modeling and animation](https://vis.cs.ucdavis.edu/papers/3d-papercut_2007.pdf) and [Paper.js](https://paperjs.org/features/) informed the use of separate contours for each layer. [Paper Fox](https://github.com/Leonxlnx/paper-fox) provided a procedural example.
 
-Compare the edges of the [layered tulip study](https://www.etsy.com/ca/listing/4456703041/3d-tulip-shadow-box-art-layered-paper). The first sheet looked flat. The [paper renderer](../src/render/craft/paper.js) now exposes a darker edge, a pale reverse side and a contact shadow. The crease catches light where the petal folds. Each floret has its own cut face. The sheet's adjustable cast shadow is separate from this edge relief.
+Compare the stacked petals in [Astrobrights’ tropical flowers](https://www.astrobrights.com/inspiration/tropical-flowers) with the shaped tips in [Lia Griffith’s paper cosmos](https://liagriffith.com/paper-cosmos-flowers/). The [paper renderer](../src/render/craft/paper.js) keeps each piece close to the selected color. A crease changes the shading across the face. A second edge in the stock color gives the cut thickness. The shadow broadens toward the lifted tip.
+
+The [stock profiles](../src/media/paper-stock.js) control thickness, fuzz and stiffness. The [paper grain](../src/render/craft/paper-grain.js) turns with each piece. Cardstock has a fine tooth. Construction paper has visible fibers and mottled pulp. Crepe paper has uneven parallel ridges. The [swatches](../src/ui/paper-picker.js) use the same red dye to show these differences.
 
 ## Pressed flowers
 

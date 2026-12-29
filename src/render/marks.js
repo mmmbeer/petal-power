@@ -99,48 +99,52 @@ function lead(c, pts, ink, size, pressure, r) {
   }
   shape(c, a.concat(b.reverse()), ink, pressure);
 }
-// A flat brush carries a band of mixed pigment. Its split ends leave
-// adjacent tracks that follow the same turn, with varying paint loads.
+// A filbert fans out on contact. Its outer hairs touch later and travel
+// less far. The tufts keep their positions across the brush as it turns.
 function loadedBrush(c, sample, width, ink, shade, glint, r, draft, opacity = 1) {
-  const phase = r() * TAU,
-    n = draft ? 7 : 19,
-    breaks = 0.07 + 0.15 * r(),
-    lift = 0.12 + 0.44 * r();
-  const track = (u, start, end) => {
-    const pts = [];
-    for (let j = 0; j <= n; j++) {
-      const t = clamp(start + ((end - start) * j) / n);
-      const trail =
-        breaks * (0.42 * Math.sin(8 * u + phase) + 0.24 * Math.sin(22 * u + phase) + 0.32 * u);
-      const s = clamp(t * (1 - breaks + trail) + (0.026 + 0.024 * Math.cos(6 * u + phase)) * (1 - t));
-      const w =
-        lift +
-        0.12 * (1 - t) +
-        (0.94 - lift) * Math.sin(t * pi) ** 0.54 +
-        0.062 * Math.cos(6 * t + phase);
-      pts.push(sample(s, w * u + 0.07 * Math.sin(t * 8 + phase)));
+  const phase = r()*TAU, n = draft ? 7 : 16;
+  const drag = .04+.19*r(), load = .45+.42*r(), slant = .17*(r()-.5);
+  const track = (u,start,end) => {
+    const points = [];
+    const last = start===end ? 0 : n;
+    const startAt = .008+.085*u*u+.012*Math.sin(19*u+phase);
+    const stopAt = 1-drag*(.51+.43*u*u+.23*Math.sin(9*u+phase)+.12*Math.sin(33*u));
+    for (let j=0; j<=last; j++) {
+      const t = start+(end-start)*j/n;
+      const a = clamp(startAt+(stopAt-startAt)*t+slant*u);
+      const spread = load*(1-t)+.17*t+(.95-load*.65)*Math.sin(pi*t)**.57;
+      const drift = .059*Math.sin(t*6+phase)+.018*Math.sin(16*t+phase+u*4);
+      points.push(sample(a,spread*u+drift));
     }
-    return pts;
+    return points;
   };
-  const ribbon = (u, v, tone, alpha) =>
-    shape(c, track(u, 0, 1).concat(track(v, 1, 0)), tone, opacity * alpha);
-  ribbon(-1, 1, ink, 0.74);
+  function ribbon(u,v,tone,strength,start=0,end=1) {
+    const steps = Math.max(2,Math.ceil((v-u)*7));
+    const points = track(u,start,end);
+    // Sample the rounded contact and the ragged, unloaded tail too.
+    for (let j=1; j<steps; j++) points.push(track(u+(v-u)*j/steps,end,end)[0]);
+    points.push(...track(v,end,start));
+    for (let j=1; j<steps; j++) points.push(track(v-(v-u)*j/steps,start,start)[0]);
+    shape(c,points,tone,opacity*strength);
+  }
+  ribbon(-1,1,ink,.94);
   if (draft) return;
-  ribbon(0.48, 0.95, shade, 0.21);
-  ribbon(-0.91, -0.43, glint, 0.23);
-  // A fan separates into tufts. Each ridge has a pigment-rich furrow
-  // beside it and a slightly longer, much finer trail at the lifting end.
-  const strands = clamp(Math.round(width / 4.8), 2, 8);
-  for (let j = 0; j < strands; j++) {
-    const u = ((j + .15 + .7*r()) / strands) * 2 - 1;
-    const start = r() * .29, end = .64 + .36*r();
-    const widthAtRoot = clamp(width*(.036 + .066*r()), .32, 1.55);
-    const strength = opacity * (.18 + .29*r());
-    sweepMark(c, track(u, start, end), widthAtRoot, shade, strength, 3);
-    const crest = u - .52 / strands;
-    sweepMark(c, track(crest, start + .04, Math.min(1, end + .09)),
-      widthAtRoot * .72, glint, strength, 3);
-    if (j % 3 === 0) sweepMark(c, track(u+.1/strands, .51, 1), .52, glint, .39*opacity, 3);
+  const split = r()-.5;
+  ribbon(-.99,split,glint,.16+.26*r(),0,.78+.22*r());
+  ribbon(split+.11,.99,shade,.14+.22*r(),.06*r());
+  // A thick bead at one edge, a broken run of pigment at the other.
+  sweepMark(c,track(-.94,.01,.55+.44*r()),clamp(width*.092,.43,2.4),glint,.74*opacity,3);
+  sweepMark(c,track(.93,0,.65+.35*r()),clamp(width*.072,.32,1.9),shade,.71*opacity,3);
+  const strands = clamp(Math.round(width/3.8),2,9);
+  for (let j=0; j<strands; j++) {
+    const u = ((j+.12+.76*r())/strands)*2-1;
+    const start = r()**2*.44, end = .58+.42*r();
+    const size = clamp(width*(.018+.054*r()),.24,1.66);
+    const pigment = r()<.49 ? shade : glint;
+    sweepMark(c,track(u,start,end),size,pigment,opacity*(.23+.42*r()),3);
+    if (j%2) {
+      sweepMark(c,track(u+.22/strands,start,.99),size*.43,pigment,.58*opacity,3);
+    }
   }
 }
 
