@@ -1,7 +1,8 @@
+import { pointBounds } from '../core/math.js';
 import { vectorPen } from '../media/options.js';
 import { sprayMargin, dripMargin } from './graffiti.js';
 import { recordShadow } from './shadows.js';
-import { dist } from '../core/math.js';
+import { drawable } from '../geometry/runner.js';
 import { centerBox } from '../geometry/center.js';
 import { petalGeometry } from '../geometry/shape.js';
 import { surface } from './canvas.js';
@@ -19,7 +20,7 @@ function prepareStamp() {
   });
 }
 function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting = null) {
-  if (o.kind !== 'center' && dist(o.points[0], o.points.at(-1)) < 0.01) return;
+  if (o.kind !== 'center' && !drawable(o, .01)) return;
   let center = o.kind === 'center',
     g = center ? null : petalGeometry(o);
   // Final editor layers always use the same isolated stamp, including
@@ -36,12 +37,8 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   const box = center ? centerBox(o) : g.edge;
   const mural = o.mode === 9 && !center && o.graffiti !== 0;
   const pad = mural ? sprayMargin : 6;
-  let xs = box.map((p) => p[0]),
-    ys = box.map((p) => p[1]),
-    l = Math.floor(Math.min(...xs)) - pad,
-    t = Math.floor(Math.min(...ys)) - pad;
-  let width = Math.ceil(Math.max(...xs) - l) + pad,
-    height = Math.ceil(Math.max(...ys) - t) + (mural ? dripMargin : 6);
+  const [l, t, right, bottom] = pointBounds(box, pad);
+  const width = right - l, height = bottom - t + (mural ? dripMargin - pad : 0);
   scale = Math.min(scale, (draft ? 900 : 2048) / Math.max(width, height));
   prepareStamp();
   const W = Math.ceil(width * scale),

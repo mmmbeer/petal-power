@@ -1,5 +1,6 @@
 import { hatchSurface, dryEdge, nibScale } from './dry-media.js';
 import { clamp, mix, randomSource } from '../core/math.js';
+import { penRibbon } from './ink-contour.js';
 import { shape } from './canvas.js';
 import { lead, linePoints, sweepMark } from './marks.js';
 
@@ -32,10 +33,6 @@ function sketch(c, g, r, o, draft) {
     }
   }
   if (graphite) dryEdge(c, edge, shade, len, r);
-  else {
-    const rim = clamp(len * .007, 1.3, 3.5);
-    shape(c, edge, shade, .96, (g.shaft ? Math.min(rim, len * w * .32) : rim) * width);
-  }
 }
 
 export function technique(c, o, g, draft) {
@@ -65,6 +62,14 @@ export function technique(c, o, g, draft) {
   }
   if (g.rose && !g.rose.side && usesOwnFill(o.mode)) coil(c,o,g.project,g.len);
   c.restore();
+  // Straddle the boundary after lifting the hatch clip so fine lines
+  // retain both sides of the nib, including at the petal tip.
+  if (o.mode === 6) {
+    const rim = clamp(g.len * .007, 1.25, 3.5);
+    const weight = (g.shaft ? Math.min(rim, g.len * g.w * .24) : rim) * nibScale(o);
+    const seed = g.detailSeed ?? (o.variation ? o.seed : 632);
+    shape(c, penRibbon(g.edge, weight, seed), '#151621', .98);
+  }
 }
 
 export const usesOwnFill = mode => mode === 4 || mode === 5 || mode === 8 || mode === 9;

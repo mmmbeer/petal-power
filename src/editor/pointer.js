@@ -59,6 +59,12 @@ function move(e) {
     }
     return;
   }
+  if (a.o?.freehand && e.type === 'pointermove') {
+    for (const sample of e.getCoalescedEvents?.() ?? []) {
+      const point = local(sample).map(v => clamp(v, -S * .5, S * 1.5));
+      extendStroke(a, point, e.type);
+    }
+  }
   extendStroke(a, p, e.type);
 }
 view.onpointerdown = (e) => {

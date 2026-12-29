@@ -1,4 +1,5 @@
 import { centerFill, finishFold } from './centers/materials.js';
+import { smoothContour } from './ink-contour.js';
 import { came, leadScale, sheet } from './glass.js';
 import { dryEdge, hatchSurface } from './dry-media.js';
 import { mix, pi, randomSource } from '../core/math.js';
@@ -33,7 +34,8 @@ export function coil(c, o, point, length) {
     return;
   }
   const width = length * .022;
-  const rim = spiral(0).concat(spiral(.044).reverse());
+  const roll = spiral(0).concat(spiral(.044).reverse());
+  const rim = o.mode === 6 ? smoothContour(roll, true) : roll;
   const path = (side, start = 0, end = 1) =>
     Array.from({ length: start === end ? 1 : 101 }, (_, i) =>
       turn(start + (end - start) * i / 100, .022 * (1 + side)));
@@ -100,5 +102,5 @@ export function paintRose(c, o, g, draft) {
   }
   c.restore();
   if (o.mode === 1) dryEdge(c, edge, dark, len, g.r);
-  else if (o.mode !== 3) shape(c, edge, dark, .68, Math.min(2.2, len * .005));
+  else if (o.mode !== 3 && o.mode !== 6) shape(c, edge, dark, .68, Math.min(2.2, len * .005));
 }

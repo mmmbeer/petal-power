@@ -9,13 +9,19 @@ import { renderPetal } from '../src/render/petal.js';
 // drawing with a different pixel filter must not pass this check.
 function marks(mode, kind, species, options = {}) {
   const result = [];
-  let vertices;
+  let vertices, first, last, area;
+  const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
   const c = {
     beginPath() {
-      vertices = 0;
+      vertices = area = 0;
+      first = last = null;
     },
     moveTo(x, y) {
       assert.ok(Number.isFinite(x + y));
+      const point = [x, y];
+      if (last) area += cross(last, point);
+      else first = point;
+      last = point;
       vertices++;
     },
     lineTo(x, y) {
@@ -35,6 +41,9 @@ function marks(mode, kind, species, options = {}) {
         typeof this.fillStyle === 'string' ? this.fillStyle : 'gradient',
         this.globalAlpha,
         vertices,
+        // Variable-width outlines are filled ribbons. Their area changes
+        // with nib size even when the vertex count stays the same.
+        first ? Math.abs(area + cross(last, first)) / 2 : 0,
       ]);
     },
     stroke() {
@@ -90,3 +99,12 @@ for (const [name, kind, species] of [
     assert.deepEqual(draw(5, { variation: 0 }), draw(5, { variation: 0, seed: 831 }));
   });
 }
+
+test('every illustration style paints the full looping stem and vine runner', () => {
+  const points = [[100, 350], [160, 270], [260, 270], [350, 200], [330, 90],
+    [230, 55], [160, 120], [170, 200], [230, 250], [150, 300], [100, 350]];
+  for (const kind of ['stem', 'vine']) {
+    for (let mode = 0; mode < 10; mode++)
+      marks(mode, kind, 0, { freehand: true, points });
+  }
+});

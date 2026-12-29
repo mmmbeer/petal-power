@@ -3,6 +3,7 @@ import { clamp, mix } from '../../core/math.js';
 import { gradient, shape } from '../canvas.js';
 import { lead, sweepMark } from '../marks.js';
 import { pigments } from '../palette.js';
+import { penRibbon } from '../ink-contour.js';
 import { nibScale } from '../dry-media.js';
 import { amount } from '../graffiti.js';
 
@@ -37,7 +38,8 @@ export function finishFold(c, o, rim, path, width, shade, glint, alpha, r) {
         Math.min(width * (0.09 + r() * 0.12), 3.3), paper, alpha, 4);
   } else if (o.mode === 6) {
     const weight = nibScale(o);
-    edge(nib, clamp(width * 0.125, 0.82, 2.1) * weight);
+    const line = clamp(width * 0.125, 0.82, 2.1) * weight;
+    shape(c, penRibbon(rim, line, o.variation ? o.seed : 632), nib, alpha);
     if (width < 3) return;
     const count = Math.round(clamp(Math.round(width * 0.7), 3, 25) * ((o.hatch ?? 100) / 100));
     for (let i = 0; i < count; i++) {
@@ -93,11 +95,13 @@ export function finishDab(c, o, pts, point, width, shadow, bright, r, packed) {
       );
       shape(c, pts.slice(1, 6), shadow, 0.43 * ((o.bleed ?? 100) / 100), width * 0.25);
       break;
-    case 6:
-      shape(c, outline, nib, 0.97, clamp(width * 0.17, 0.32, 1.9) * nibScale(o));
+    case 6: {
+      const line = clamp(width * 0.17, 0.32, 1.9) * nibScale(o);
+      shape(c, penRibbon(pts, line, o.variation ? o.seed : 632, packed), nib, 0.97);
       if (!packed)
-        sweepMark(c, pts.slice(1, 6), Math.min(width * 0.28, 1.7) * nibScale(o), nib, 0.93, 6);
+        sweepMark(c, pts.slice(3, 16), Math.min(width * 0.28, 1.7) * nibScale(o), nib, 0.93, 6);
       break;
+    }
     case 7:
       lead(c, pts.slice(0, 7), '#282631', width * 0.27, 0.82, r);
       lead(c, pts.slice(5), bright, width * 0.19, 0.58, r);

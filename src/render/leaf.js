@@ -1,4 +1,5 @@
 import { washEdge } from './petal-detail.js';
+import { smoothContour } from './ink-contour.js';
 import { dryEdge, hatchSurface } from './dry-media.js';
 import { technique, usesOwnFill } from './techniques.js';
 import { TAU, clamp, interpolate, mix, pi, randomSource } from '../core/math.js';
@@ -7,6 +8,7 @@ import { contour, lead, linePoints, loadedBrush, sweepMark } from './marks.js';
 
 function leafPaint(c, o, g, draft) {
   if (usesOwnFill(o.mode)) return technique(c,o,g,draft);
+  if (o.mode === 6) g = { ...g, edge: smoothContour(g.edge) };
   const { pt, len: L, edge, left, right, w, color, origin, tip, spec } = g;
   const type = spec?.[5] || 'branch',
     radial = type === 'radial',

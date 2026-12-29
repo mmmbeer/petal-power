@@ -8,6 +8,7 @@ import { schedulePreview } from './preview-frame.js';
 import { drawAll } from './render.js';
 import { nearest } from './snapping.js';
 import { studio } from './state.js';
+import { drawable } from '../geometry/runner.js';
 import { traceTip } from '../geometry/axis.js';
 import { bloomGuide, startAngle } from '../guides/bloom.js';
 import { tulipGuide } from '../guides/tulip.js';
@@ -18,6 +19,7 @@ import { showBrushHelp } from '../ui/help.js';
 export function beginStroke(type, raw) {
   studio.active.o = {
     kind: type,
+    ...(['stem', 'vine'].includes(type) && { freehand: true }),
     species: studio.profile,
     id: type === 'leaf' ? 30 : studio.profile,
     points: [nearest(raw)],
@@ -62,14 +64,16 @@ export function extendStroke(a, p, eventType) {
   ) {
     if (dist(p, a.raw) > Math.min(8, (3 * S) / (studio.fitSize * studio.zoom))) a.dragged = true;
     if (!a.dragged) return;
-    o.points = traceTip(o.points, o.kind === 'stem' ? nearest(p, 'stem') : p);
+    if (o.freehand) {
+      if (dist(o.points.at(-1), p) > 0) o.points.push(p);
+    } else o.points = traceTip(o.points, p);
   }
   schedulePreview(preview);
 }
 export function commitStroke(a) {
   let o = a.o,
     start = o.points[0];
-  if (a.dragged && (o.kind !== 'center' || o.species === redRose) && dist(start, o.points.at(-1)) < 3)
+  if (a.dragged && (o.kind !== 'center' || o.species === redRose) && !drawable(o))
     return;
   if (o.kind !== 'center' && !a.dragged) {
     let theta = o.kind === 'brush' && a.snap ? startAngle(o.id) : -pi / 2;
@@ -82,6 +86,7 @@ export function commitStroke(a) {
     showBrushHelp();
     return;
   }
+  if (o.freehand && !drawable(o)) return;
   paintDraft(a, o);
   pendingInk.drawImage(draft, 0, 0, S, S);
   dc.clearRect(0, 0, S, S);

@@ -1,23 +1,25 @@
-// Stalks share the gesture frame and path controls of petals. A vine grows
-// alternating leaf blades from the local tangent of that same editable path.
+// Existing drawings and studio artwork retain their original two-bend fit.
+// New strokes grow leaves along the full editable path.
 
 import { leafSpec } from '../catalog/species.js';
 import { TAU, clamp, dist, mix, randomSource } from '../core/math.js';
+import { runnerPath } from './runner.js';
 import { axis } from './axis.js';
 import { bladeGeometry } from './blade.js';
 import { petalBend } from './petal.js';
 
 function stemGeometry(o) {
-  const a = axis(o.points, o),
+  const a = o.freehand ? runnerPath(o) : axis(o.points, o),
     { dx, dy, len, sample } = a;
   const vine = o.kind === 'vine',
     v = o.variation / 100,
     r = randomSource(v ? o.seed : 632);
-  const bend = petalBend(o.points, a),
+  const bend = o.freehand ? 0 : petalBend(o.points, a),
     phase = r() * TAU;
   const width = (Math.min(17, Math.max(2.5, len * 0.012)) * o.size) / 100;
   function spine(t) {
     const p = sample(t);
+    if (o.freehand) return p;
     const h =
       4 *
       t *
@@ -25,10 +27,15 @@ function stemGeometry(o) {
       (bend * (1 - 2 * t) + v * len * (vine ? 0.053 : 0.008) * Math.sin(8 * t + phase));
     return [p[0] - dy * h, p[1] + dx * h];
   }
+  const step = o.freehand ? Math.min(.008, 3 / len) : .008;
   function tangent(t) {
-    const p = spine(clamp(t - 0.008)),
-      q = spine(clamp(t + 0.008)),
-      L = dist(p, q) || 1;
+    const p = spine(clamp(t - step)),
+      q = spine(clamp(t + step)),
+      L = dist(p, q);
+    if (!L) {
+      const mid = spine(t), d = dist(p, mid);
+      return d ? [(mid[0] - p[0]) / d, (mid[1] - p[1]) / d] : [1, 0];
+    }
     return [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
   }
   function pt(t, s = 0) {
@@ -43,25 +50,34 @@ function stemGeometry(o) {
         (1 + 0.05 * v * Math.sin(t * 31 + phase));
     return [p[0] - w * d, p[1] + u * d];
   }
+  const steps = o.freehand ? Math.max(80, Math.ceil(len / 4)) : 80;
   const rim = (s) =>
     Array.from(
       {
-        length: 81,
+        length: steps + 1,
       },
-      (_, i) => pt(i / 80, s),
+      (_, i) => pt(i / steps, s),
     );
   const stalk = rim(-1).concat(rim(1).reverse()),
     parts = [];
   if (vine) {
-    const count = clamp(Math.round(len / 113), 4, 12),
-      spec = leafSpec(o.species);
+    // Add one leaf at a time. Once the vine has reached full spacing,
+    // earlier joints stay put as the pointer extends the tip.
+    const spacing = Math.min(108, len / 5);
+    const count = o.freehand ? Math.max(4, Math.floor(len / spacing) - 1)
+      : clamp(Math.round(len / 113), 4, 12);
+    const spec = leafSpec(o.species);
     for (let j = 0; j < count; j++) {
-      const t = 0.06 + (0.83 * (j + 0.5)) / count,
+      const t = o.freehand ? ((j + .78) * spacing) / len : 0.06 + (0.83 * (j + 0.5)) / count,
         base = spine(t),
         [u, w] = tangent(t);
       const angle = (j % 2 ? -1 : 1) * (0.96 - 0.29 * t + (r() - 0.5) * v * 0.46);
+      // Leave room for the next blade where the stem turns back on itself.
+      const reach = o.freehand
+        ? clamp(dist(base, spine(Math.min(1, t + 1.45 * spacing / len))) * .69, spacing * .4, spacing)
+        : len / count;
       const L =
-        (len / count) *
+        reach *
         1.39 *
         (1.23 - 0.59 * t) *
         (0.67 + (0.33 * o.size) / 100) *
@@ -92,7 +108,9 @@ function stemGeometry(o) {
       );
     }
     // The terminal blade hides the cut end and follows the final tangent.
-    const joint = 1 - 0.92 / count;
+    let joint = o.freehand ? 1 - spacing / len : 1 - 0.92 / count;
+    // A tight final loop can put the leaf base directly on the tip.
+    if (o.freehand && dist(spine(joint), spine(1)) < 3) joint = 1 - 0.46 / count;
     parts.push(
       bladeGeometry(
         {
@@ -112,6 +130,7 @@ function stemGeometry(o) {
   }
   return {
     stem: true,
+    ...(o.freehand && { controls: a.controls, path: a.path, steps }),
     parts,
     stalk,
     pt,
