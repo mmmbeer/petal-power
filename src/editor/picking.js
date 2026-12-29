@@ -1,9 +1,8 @@
-import { outlineKey, outlineMode } from './outline.js';
+import { outlineKey, outlineShape } from './outline.js';
 import { dist } from '../core/math.js';
 import { bounds } from './bounds.js';
 import { ctx } from './canvases.js';
 import { studio } from './state.js';
-import { petalGeometry } from '../geometry/shape.js';
 import { renderCenter } from '../render/centers/index.js';
 
 const hitPaths = new WeakMap();
@@ -78,10 +77,7 @@ function centerHit(o, p) {
 function bladePaths(item) {
   const o = outlineKey(item);
   if (!hitPaths.has(o)) {
-    const geo = petalGeometry({
-      ...o,
-      mode: outlineMode(),
-    });
+    const geo = outlineShape(item);
     const shapes = geo.parts ? [geo.stalk, ...geo.parts.map((g) => g.edge)] : [geo.edge];
     hitPaths.set(
       o,

@@ -15,10 +15,7 @@ function sync() {
     sampleMode = studio.mode;
     queueSamples();
   }
-  for (let el of sliders) {
-    el.style.setProperty('--value', (100 * (el.value - el.min)) / (el.max - el.min) + '%');
-    el.previousElementSibling.textContent = el.value + '%';
-  }
+  sliders.forEach(syncBrush);
   all('#modes button').forEach((b, i) => {
     pressed(b, i === studio.mode);
     if (i === studio.mode && $('#mediumName').textContent !== modes[i]) {
@@ -38,7 +35,11 @@ function reset(activate) {
   sync();
   palette(activate);
 }
-sliders.forEach((el) => (el.oninput = sync));
+function syncBrush(el) {
+  el.style.setProperty('--value', (100 * (el.value - el.min)) / (el.max - el.min) + '%');
+  el.previousElementSibling.textContent = el.value + '%';
+}
+sliders.forEach(el => { el.oninput = () => syncBrush(el); });
 $('#brushWater').onchange = queueSamples;
 
 export { reset, sync };

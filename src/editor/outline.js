@@ -1,3 +1,4 @@
+import { petalGeometry } from '../geometry/shape.js';
 import { overlapsThroat } from '../geometry/petal.js';
 import { studio } from './state.js';
 
@@ -11,3 +12,10 @@ export function outlineKey(item) {
 }
 
 export const outlineMode = () => overlapsThroat(studio.mode) ? 11 : 2;
+
+const shapes = new WeakMap();
+export function outlineShape(item) {
+  const key = outlineKey(item);
+  if (!shapes.has(key)) shapes.set(key, petalGeometry({ ...key, mode: outlineMode() }));
+  return shapes.get(key);
+}

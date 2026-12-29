@@ -8,11 +8,17 @@ import { S, art, back, bc, ctx, pendingInk } from './canvases.js';
 import { modes, snapshot, studio } from './state.js';
 import { styledStroke, samePaint } from '../media/options.js';
 import { Media } from '../media/finish.js';
-import { drawStroke } from '../render/stroke.js';
+import { clearEditPreview, showingPreview } from './edit-preview.js';
+import { stamps } from './stamps.js';
+import { drawStroke, replayStroke } from '../render/stroke.js';
 import { $ } from '../ui/dom.js';
 
 const shadowMap = surface(S, S).getContext('2d', { willReadFrequently: true });
 function paint(c, o, draftScale = 1, isPreview = false) {
+  // Quilling also knocks out underlying pigment outside the painted strips.
+  const cacheable = !isPreview && c === bc;
+  const mark = cacheable && job.snapshot.mode !== 13 && stamps.get(o);
+  if (mark) return replayStroke(c, o, mark, job.lighting);
   drawStroke(
     c,
     styledStroke(o, isPreview ? studio : job?.snapshot ?? studio),
@@ -20,6 +26,7 @@ function paint(c, o, draftScale = 1, isPreview = false) {
     isPreview,
     null,
     !isPreview && c === bc ? job?.lighting : null,
+    cacheable ? (...args) => stamps.save(o, ...args) : null,
   );
 }
 // Draw in short batches off screen. A newer request supersedes the old job.
@@ -35,8 +42,10 @@ function schedule() {
 }
 function busy(on) {
   progress('render', on && 'Applying ' + modes[studio.mode].toLowerCase() + '…');
-  art.setAttribute('aria-busy', on);
-  $('#png').disabled = $('#transparent').disabled = on;
+  if (art.getAttribute('aria-busy') !== String(on)) {
+    art.setAttribute('aria-busy', on);
+    $('#png').disabled = $('#transparent').disabled = on;
+  }
 }
 // Filter the composite in tiles, including enough neighboring pixels for every
 // sample. The worker queue stays bounded even if the style changes repeatedly.
@@ -49,6 +58,7 @@ const finishes = new Map(),
   cacheLimit = 2;
 const pool = createTilePool({ current: () => job, collect, sourceTile, schedule, restart: drawAll });
 function drawAll() {
+  stamps.prepare(studio);
   const area = damage(displayed),
     pad = Media.reach[studio.mode];
   const target = area ? expand(area, pad) : [0, 0, S, S];
@@ -98,9 +108,17 @@ function complete() {
   pendingInk.clearRect(0, 0, S, S);
   displayed = job.snapshot;
   job = null;
-  if (displayed.items !== studio.items || displayed.mode !== studio.mode ||
-      displayed.options !== studio.options) drawAll();
-  else busy(false);
+  // A gesture may have begun while this job was running. Its release
+  // schedules the next render, never promote an intermediate preview.
+  const editing = studio.sliderEdit || ['select', 'eraser'].includes(studio.active?.type);
+  if (editing && showingPreview() && displayed.items !== studio.items) return;
+  clearEditPreview();
+  busy(false);
+}
+export function finishEdit(before) {
+  if (studio.items !== before.items) return drawAll();
+  clearEditPreview();
+  if (!job) busy(false);
 }
 function renderBatch() {
   if (!job) return;

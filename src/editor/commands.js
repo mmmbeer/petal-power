@@ -5,7 +5,9 @@ import { drawAll } from './render.js';
 import { setSelection } from './selection.js';
 import { commitSlider } from './slider-session.js';
 import { snapshot, studio } from './state.js';
-import { storeDrawing } from './storage.js';
+import { schedulePreview } from './preview-frame.js';
+import { replaceSelected } from './transform.js';
+import { refreshProgress } from '../ui/progress.js';
 import { outside } from './bounds.js';
 import { removeParts, relinkCopies } from '../model/attachments.js';
 import { updateParts } from '../model/selection.js';
@@ -13,10 +15,24 @@ import { insertAt } from '../model/layers.js';
 import { reshape } from '../model/transform.js';
 import { refreshEditor } from '../ui/inspector.js';
 
-let nudgeEnd = null;
-export function editSelected(action, delta, repeat = false) {
+// Key repeat shares the continuous edit session with inspector ranges.
+// Accumulate every step, preview once per frame and save on key release.
+function nudge(delta) {
+  if (!studio.sliderEdit?.nudge) {
+    commitSlider();
+    studio.hover = null;
+    studio.sliderEdit = { before: snapshot(), nudge: [0, 0], preview: true };
+    refreshProgress();
+  }
+  const { before, nudge: offset } = studio.sliderEdit;
+  offset[0] += delta[0];
+  offset[1] += delta[1];
+  schedulePreview(() => replaceSelected(o => reshape(o, 'move', offset), before, undefined, true));
+}
+export function editSelected(action, delta) {
   if (studio.tool !== 'select' || !studio.selection.length || studio.active || studio.layerDrag)
     return;
+  if (action === 'move') return nudge(delta);
   commitSlider();
   const before = snapshot(), indices = before.selection;
   if (action === 'smooth') {
@@ -32,23 +48,13 @@ export function editSelected(action, delta, repeat = false) {
     studio.items = removeParts(before.items, indices);
     setSelection([], -1);
   } else {
-    const move = o => reshape(o, 'move', delta);
-    if (action === 'duplicate') {
-      const moved = indices.map(i => move(before.items[i]));
-      if (moved.some(outside)) return;
-      const start = indices.at(-1) + 1;
-      studio.items = insertAt(before.items, start, ...relinkCopies(before.items, moved));
-      setSelection(indices.map((_, i) => start + i), start + indices.indexOf(before.selected));
-    } else {
-      const items = updateParts(before, move);
-      if (indices.some(i => outside(items[i]))) return;
-      studio.items = items;
-      studio.hover = null;
-    }
+    const moved = indices.map(i => reshape(before.items[i], 'move', delta));
+    if (moved.some(outside)) return;
+    const start = indices.at(-1) + 1;
+    studio.items = insertAt(before.items, start, ...relinkCopies(before.items, moved));
+    setSelection(indices.map((_, i) => start + i), start + indices.indexOf(before.selected));
   }
-  refreshEditor(action !== 'move');
+  refreshEditor();
   drawAll();
-  if (repeat && action === 'move' && nudgeEnd === before.items) storeDrawing();
-  else remember(before);
-  nudgeEnd = action === 'move' ? studio.items : null;
+  remember(before);
 }

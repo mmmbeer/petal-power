@@ -25,7 +25,16 @@ export function daisyMarkup() {
       </g>
     </g>`;
   });
-  return `<svg viewBox="0 0 1800 1800" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
-    <defs>${paths}</defs>${rays.join('')}<use href="#daisyDisk"/>
+  return `<svg viewBox="0 0 1800 2700" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+    <defs>${paths}</defs>
+    <g aria-hidden="true">
+      <path d="M900 930 C820 1470 1230 1930 926 2670" fill="none" stroke="#386443" stroke-width="54"/>
+      <path d="M892 930 C812 1470 1222 1930 918 2660" fill="none" stroke="#91ac56" stroke-width="17"/>
+      <path d="M1017 2170 Q1040 1730 1650 1680 Q1440 2135 1017 2170" fill="#49805a"/>
+      <path d="M1026 2160 Q1190 1910 1595 1710 Q1055 1775 1026 2160" fill="#9db759"/>
+      <path d="M1020 2380 Q570 2430 275 1935 Q990 1990 1020 2380" fill="#46734c"/>
+      <path d="M1000 2360 Q730 2110 300 1950 Q960 2020 1000 2360" fill="#90ac57"/>
+    </g>
+    ${rays.join('')}<use href="#daisyDisk"/>
   </svg>`;
 }

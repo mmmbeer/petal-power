@@ -43,7 +43,7 @@ function checkCycles(file, path = []) {
 
 for (const file of scripts(root)) inspect(file);
 // Link browser code without executing it or simulating a DOM.
-for (const entry of ['main.js', 'workers/finish.js', 'workers/studies.js']) {
+for (const entry of ['main.js', 'workers/finish.js', 'workers/studies.js', 'workers/swatches.js']) {
   const file = resolve('src', entry);
   await modules.get(file).link(resolveImport);
   checkCycles(file);

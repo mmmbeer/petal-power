@@ -12,14 +12,34 @@ import { Watercolor } from '../wash/dry.js';
 
 // Reuse one CPU-backed paint surface instead of allocating textures per move.
 let stamp, ink;
-function prepareStamp() {
-  if (stamp) return;
-  stamp = surface(256, 256);
-  ink = stamp.getContext('2d', {
-    willReadFrequently: true,
-  });
+function prepareStamp(W, H) {
+  if (!stamp) {
+    stamp = surface(256, 256);
+    ink = stamp.getContext('2d', { willReadFrequently: true });
+  }
+  if (W > stamp.width) stamp.width = Math.ceil(W / 256) * 256;
+  if (H > stamp.height) stamp.height = Math.ceil(H / 256) * 256;
+  ink.clearRect(0, 0, W + 3, H + 3);
 }
-function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting = null) {
+export function replayStroke(ctx, o, mark, lighting) {
+  const { canvas, x, y, scale, alpha } = mark;
+  const { width, height } = canvas;
+  if (lighting !== null) {
+    // Use the same cropped source and compositing path as a new stamp.
+    // recordShadow turns this temporary copy white after drawing.
+    prepareStamp(width, height);
+    ink.drawImage(canvas, 0, 0);
+  }
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(lighting === null ? canvas : stamp, 0, 0, width, height, x, y, width / scale, height / scale);
+  ctx.restore();
+  if (lighting) {
+    recordShadow(lighting.map, lighting.settings, o, ink, width, height, x, y, scale, alpha);
+  }
+}
+
+function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting = null, retain = null) {
   if (o.kind !== 'center' && !drawable(o, .01)) return;
   let center = o.kind === 'center',
     g = center ? null : petalGeometry(o);
@@ -40,13 +60,10 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
   const [l, t, right, bottom] = pointBounds(box, pad);
   const width = right - l, height = bottom - t + (mural ? dripMargin - pad : 0);
   scale = Math.min(scale, (draft ? 900 : 2048) / Math.max(width, height));
-  prepareStamp();
   const W = Math.ceil(width * scale),
-    H = Math.ceil(height * scale),
-    c = ink;
-  if (W > stamp.width) stamp.width = Math.ceil(W / 256) * 256;
-  if (H > stamp.height) stamp.height = Math.ceil(H / 256) * 256;
-  c.clearRect(0, 0, W + 3, H + 3);
+    H = Math.ceil(height * scale);
+  prepareStamp(W, H);
+  const c = ink;
   c.save();
   c.scale(scale, scale);
   c.translate(-l, -t);
@@ -82,6 +99,7 @@ function drawStroke(ctx, o, scale = 1, draft = false, capture = null, lighting =
       target.restore();
     }
   }
+  if (retain) retain(stamp, W, H, l, t, scale, ctx.globalAlpha);
   // Study playback taps the same wet mark before the next stroke reuses it.
   if (capture) capture(o, g, c.getImageData(0, 0, W, H), l, t, scale, ctx.globalAlpha);
   ctx.drawImage(stamp, 0, 0, W, H, l, t, W / scale, H / scale);

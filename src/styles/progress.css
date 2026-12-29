@@ -8,12 +8,15 @@
   place-items:center;
   overflow:clip;
   pointer-events:none;
+  background:rgba(248,249,239,.28);
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
   animation:showProgress .12s backwards;
 }
 #progress svg {
   width:clamp(108px,19vmin,184px);
   height:auto;
-  aspect-ratio:1;
+  aspect-ratio:2/3;
   overflow:visible;
   filter:drop-shadow(0 2px 2px #142b2359);
 }
@@ -31,7 +34,7 @@
    screen coordinates outside the radial rotation so every petal travels east. */
 .gust use {animation:paintDaisy 2.12s ease-out var(--when) infinite backwards}
 .gust {
-  transform-origin:50% 50%;
+  transform-origin:900px 900px;
   animation:carryPetal 2.12s linear var(--when) infinite backwards;
 }
 @keyframes paintDaisy {

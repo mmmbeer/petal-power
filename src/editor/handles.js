@@ -1,14 +1,25 @@
-import { outlineKey, outlineMode } from './outline.js';
+import { outlineShape } from './outline.js';
 import { TAU, dist } from '../core/math.js';
 import { S } from './canvases.js';
 import { guides } from './selection.js';
 import { studio } from './state.js';
-import { petalGeometry } from '../geometry/shape.js';
 import { flowers } from '../model/selection.js';
 import { direction } from '../model/transform.js';
 
-const shapes = new WeakMap();
+// A whole flower moves as a unit. Keep its existing SVG paths and dot
+// membership for the gesture. Re-evaluate contacts when it lands.
+let groupOrigin;
 function drawGuides() {
+  const move = studio.active;
+  if (move?.handle === 'move' && groupOrigin?.items === move.before.items &&
+      groupOrigin.selection === studio.selection && studio.selection.length > 1 &&
+      groupOrigin.zoom === studio.zoom && groupOrigin.fit === studio.fitSize) {
+    const [x, y] = studio.items[studio.selected].points[0];
+    const [u, v] = move.original.points[0];
+    guides.firstElementChild.setAttribute('transform', `translate(${x-u} ${y-v})`);
+    return;
+  }
+  groupOrigin = null;
   studio.handles = {};
   if (studio.tool !== 'select') {
     guides.replaceChildren();
@@ -57,9 +68,7 @@ function drawGuides() {
       ring(item);
       return;
     }
-    const key = outlineKey(item);
-    if (!shapes.has(key)) shapes.set(key, petalGeometry({ ...key, mode: outlineMode() }));
-    const geometry = shapes.get(key);
+    const geometry = outlineShape(item);
     if (item === o) g = geometry;
     if (geometry.parts) {
       line(geometry.stalk);
@@ -126,16 +135,21 @@ function drawGuides() {
       (anchor ? 6 : 5) * unit +
       '"/>';
   }
+  let fixed = '';
   const selected = new Set(studio.selection);
   for (const flower of flowers(studio.items)) {
     const [x, y] = flower.point;
     const active = flower.indices.every(i => selected.has(i));
     const hot = flower === hover?.dot;
     const cls = 'flowerDot' + (active ? ' picked' : '') + (hot ? ' hot' : '');
-    html += `<circle class="${cls}" cx="${x}" cy="${y}" r="${(hot ? 8 : 6) * unit}"/>`;
-    html += `<circle class="pollen" cx="${x}" cy="${y}" r="${2.4 * unit}"/>`;
+    let dot = `<circle class="${cls}" cx="${x}" cy="${y}" r="${(hot ? 8 : 6) * unit}"/>`;
+    dot += `<circle class="pollen" cx="${x}" cy="${y}" r="${2.4 * unit}"/>`;
+    if (active) html += dot;
+    else fixed += dot;
   }
-  guides.innerHTML = html;
+  guides.innerHTML = '<g>' + html + '</g>' + fixed;
+  if (studio.active?.type === 'select' && studio.selection.length > 1)
+    groupOrigin = { items: studio.items, selection: studio.selection, zoom: studio.zoom, fit: studio.fitSize };
 }
 function handleAt(p, touch) {
   let key = null,

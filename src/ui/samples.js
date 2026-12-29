@@ -125,8 +125,8 @@ function refreshSpecimen(target, kind, id, color) {
 }
 function refreshSamples() {
   sampleFrame = 0;
-  if (studio.active) {
-    queueSamples();
+  if (studio.active || studio.sliderEdit || studio.layerDrag) {
+    setTimeout(queueSamples, 100);
     return;
   }
   const start = performance.now();
@@ -142,9 +142,11 @@ function refreshSamples() {
       return;
     }
   }
+  if (!$('#library').classList.contains('open')) return;
+  const style = sampleStyle();
   for (const button of visibleSamples) {
     const id = +button.dataset.species,
-      key = [studio.part, sampleStyle(), id].join(':');
+      key = [studio.part, style, id].join(':');
     if (button.dataset.sample === key || button.hidden) continue;
     if (!samples.has(key)) {
       samples.set(key, samplePart(id, studio.part, sampleCanvas));
