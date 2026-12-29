@@ -25,7 +25,7 @@ Start at [index.html](../src/index.html) for the controls and [main.js](../src/m
 | Change watercolor | [Load](../src/wash/load.js), [settle](../src/wash/settle.js), [dry](../src/wash/dry.js), [paper effects](../src/media/watercolor.js) | Stroke drying precedes whole-image filtering |
 | Tune Red Rose | [Folds](../src/catalog/rose.js), [geometry](../src/geometry/rose.js), [paint](../src/render/rose.js) | Keep both margins attached to the same base and tip |
 | Tune pen, marker and graphite | [Stroke techniques](../src/render/techniques.js), [marker contours](../src/render/marker-contour.js), [marker paths](../src/render/marker-paths.js), [marker ink](../src/render/marker.js), [print](../src/media/print.js) | Keep tile noise in paper coordinates |
-| Tune woodblock | [Carved shapes](../src/render/woodcut.js), [ink contact](../src/media/woodcut.js) | Carve in stroke coordinates and apply grain in paper coordinates |
+| Tune woodblock | [Pigments](../src/render/block-ink.js), [carved shapes](../src/render/woodcut.js), [ink contact](../src/media/woodcut.js) | Carve in stroke coordinates and apply grain in paper coordinates |
 | Adjust glass and spray colour ramps | [Shared palette](../src/render/palette.js) | Preserve the selected hue through shaded folds and bright rims |
 | Tune stained glass | [Pane geometry](../src/render/glass.js), [glass lighting](../src/media/glass.js), [lead profile](../src/media/lead.js) | Changing lead width invalidates the stroke cache |
 | Tune spray paint | [Nozzle passes](../src/render/aerosol.js), [outlines and runs](../src/render/graffiti.js), [mist and droplets](../src/media/spray.js) | Allow three blur radii of padding at maximum overspray |

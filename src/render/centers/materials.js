@@ -1,3 +1,4 @@
+import { blockInks, keyInk as block, unprinted as paper } from '../block-ink.js';
 import { clamp, mix } from '../../core/math.js';
 import { gradient, shape } from '../canvas.js';
 import { lead, sweepMark } from '../marks.js';
@@ -5,14 +6,13 @@ import { pigments } from '../palette.js';
 import { nibScale } from '../dry-media.js';
 import { amount } from '../graffiti.js';
 
-const block = '#28212a',
-  paper = '#fff4d7',
-  nib = '#151621',
+const nib = '#151621',
   key = '#160c2b';
 
 // At pollen scale a whole petal's worth of detail closes the gaps between
 // florets. Keep one cut or nib turn, adding interior work on wider folds.
 export function centerFill(c, o, ink, a, b, width) {
+  if (o.mode === 4) return blockInks(ink).body;
   if (o.mode === 6) return mix(ink, '#fffdf4', 0.53);
   if (o.mode !== 9 || width < 2 || !c.createLinearGradient) return ink;
   const tones = pigments(ink);
@@ -30,10 +30,11 @@ export function finishFold(c, o, rim, path, width, shade, glint, alpha, r) {
   const edge = (tone, weight, load = 1) =>
     shape(c, rim.concat([rim[0]]), tone, alpha * load, weight);
   if (o.mode === 4) {
-    band(0.34, 1, 0.01, 0.97, shade);
-    edge(block, clamp(0.17 * width, 0.32, 4.8));
+    band(0.13 + r() * 0.42, 1, 0.01, 0.97, blockInks(shade).body);
+    edge(block, clamp((0.13 + r() * 0.09) * width, 0.32, 4.8));
     if (width > 2)
-      sweepMark(c, path(-0.56, 0.82, 0.12, 0.065), Math.min(width * 0.16, 3.3), paper, alpha, 4);
+      sweepMark(c, path(-0.44 - r() * 0.23, 0.72 + r() * 0.21, 0.14 + r() * 0.24, 0.1),
+        Math.min(width * (0.09 + r() * 0.12), 3.3), paper, alpha, 4);
   } else if (o.mode === 6) {
     const weight = nibScale(o);
     edge(nib, clamp(width * 0.125, 0.82, 2.1) * weight);
@@ -81,7 +82,7 @@ export function finishDab(c, o, pts, point, width, shadow, bright, r, packed) {
   switch (o.mode) {
     case 4:
       shape(c, outline, block, 1, clamp(width * 0.22, 0.42, 2.7));
-      shape(c, slash, paper);
+      if (r() < (packed ? 0.34 : 0.68)) shape(c, slash, paper);
       break;
     case 5:
       shape(

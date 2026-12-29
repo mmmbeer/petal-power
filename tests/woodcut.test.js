@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { blockInks } from '../src/render/block-ink.js';
+import { woodblock } from '../src/media/woodcut.js';
+import { petalGeometry } from '../src/geometry/shape.js';
+import { renderPetal } from '../src/render/petal.js';
+import { flowerIds } from '../src/catalog/species.js';
+
+test('woodblock shadow inks follow the chosen hue and keep ivory petals light', () => {
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  for (const [color, channel] of [['#75a6cc', 2], ['#e03c49', 0], ['#449958', 1]]) {
+    const { body, shade } = blockInks(color);
+    const shadow = rgb(shade);
+    assert.equal(Math.max(...shadow), shadow[channel]);
+    assert.ok(shadow[channel] < rgb(body)[channel]);
+  }
+  assert.ok(Math.min(...rgb(blockInks('#fffdf4').body)) > 210);
+});
+
+test('dry patches cluster across the plank and extra ink fills them', () => {
+  const n = 256, w = n + 4;
+  const pixels = new Uint8ClampedArray(w * w * 4).fill(255);
+  function contact(ink) {
+    const out = new Uint8ClampedArray(n * n * 4);
+    woodblock(pixels, out, w, w, 2, 0, 0, { ink });
+    return out.filter((_, i) => i % 4 === 3);
+  }
+  const normal = contact(100), wet = contact(180), dry = contact(40);
+  const gaps = new Array(64).fill(0);
+  for (let i = 0; i < normal.length; i++) {
+    assert.ok(dry[i] <= normal[i] && wet[i] >= normal[i]);
+    if (normal[i] < 170) gaps[Math.floor(i / (n * 32)) * 8 + Math.floor(i % n / 32)]++;
+  }
+  assert.ok(Math.max(...gaps) > 30 && Math.min(...gaps) === 0);
+  assert.ok(wet.filter(a => a < 170).length < normal.filter(a => a < 170).length);
+});
+
+test('carving is repeatable, follows each brush and varies between impressions', () => {
+  function cuts(id, seed, variation = 90) {
+    const o = { kind: 'brush', species: id, id, points: [[0, 0], [130, 90], [370, 30]],
+      size: 100, color: '#7aa4ca', mode: 4, variation, seed };
+    const marks = [];
+    const c = {
+      beginPath() {}, save() {}, restore() {}, clip() {}, closePath() {}, translate() {},
+      moveTo(x, y) { assert.ok(Number.isFinite(x + y)); },
+      lineTo(x, y) { this.moveTo(x, y); },
+      stroke() {},
+      fill() { marks.push([this.fillStyle, this.globalCompositeOperation]); },
+    };
+    renderPetal(c, o, petalGeometry(o));
+    return marks;
+  }
+  for (const id of flowerIds) {
+    const marks = cuts(id, 622);
+    assert.ok(marks.some(([, op]) => op === 'destination-out'));
+    assert.deepEqual(marks, cuts(id, 622));
+  }
+  assert.notDeepEqual(cuts(7, 123), cuts(7, 456));
+  assert.deepEqual(cuts(7, 123, 0), cuts(7, 456, 0));
+});
